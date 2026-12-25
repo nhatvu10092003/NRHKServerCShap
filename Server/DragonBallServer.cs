@@ -1,0 +1,160 @@
+// ============================================================================
+// Tệp: DragonBallServer.cs
+// Dự án: Ngọc Rồng Hoàn Ký Server (C# / .NET 10)
+// Tác giả: Nhật Vũ
+// Điện thoại: 0348253995
+// Email: nhatvu.nvstudio@gmail.com
+// Công dụng: Điểm khởi động trung tâm của máy chủ: nạp cấu hình, kết nối cơ sở dữ
+//            liệu, nạp dữ liệu game, cấu hình bảo mật ma trận, khởi động cổng TCP và
+//            các tác vụ định kỳ lưu dữ liệu, gửi xác nhận phiên.
+// ============================================================================
+
+using NgocRongHoanKy.Database;
+using NgocRongHoanKy.Game.World;
+using NgocRongHoanKy.Network;
+using NgocRongHoanKy.Repositories;
+using NgocRongHoanKy.Security;
+using NgocRongHoanKy.Utils;
+
+namespace NgocRongHoanKy.Server;
+
+public sealed class DragonBallServer
+{
+    private static readonly object InstanceLock = new();
+    private static DragonBallServer? _current;
+    private Timer? _autoSaveTimer;
+    private Timer? _confirmTimer;
+
+    public static DragonBallServer Current
+    {
+        get
+        {
+            if (_current is not null)
+            {
+                return _current;
+            }
+            lock (InstanceLock)
+            {
+                return _current ??= new DragonBallServer();
+            }
+        }
+    }
+
+    public ServerConfig Config { get; private set; } = new();
+    public ServerData? Data { get; private set; }
+    public GameServer? GameServer { get; private set; }
+    public bool IsRunning { get; private set; }
+    public DateTime StartedAt { get; private set; }
+
+    public void Start(string? configDirectory = null)
+    {
+        if (IsRunning)
+        {
+            return;
+        }
+        Config = ServerConfig.Load(configDirectory);
+        Database.Database.Initialize(Config);
+        try
+        {
+            var security = new SecurityRepository();
+            var securityData = security.FindById(1);
+            // Mô-đun ma trận phải khớp với hằng số trong client Unity (security.json).
+            long modPc = Config.Security.MatrixChallenge.PcMod > 0
+                ? Config.Security.MatrixChallenge.PcMod
+                : securityData is not null && securityData.ModPc > 0 ? securityData.ModPc : MatrixChallengeManager.DefaultModPc;
+            long modMobile = Config.Security.MatrixChallenge.MobileMod > 0
+                ? Config.Security.MatrixChallenge.MobileMod
+                : MatrixChallengeManager.DefaultModMobile;
+            MatrixChallengeManager.Configure(modPc, modMobile);
+            if (securityData is not null && !string.IsNullOrWhiteSpace(securityData.VersionPc))
+            {
+                Config.Versions.ClientVersionPc = securityData.VersionPc.Trim();
+            }
+            Log.Info($"Cấu hình ma trận: PC MOD={modPc}, Mobile MOD={modMobile}");
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"Không đọc được cấu hình bảo mật từ cơ sở dữ liệu: {ex.Message}");
+            MatrixChallengeManager.Configure(Config.Security.MatrixChallenge.PcMod, Config.Security.MatrixChallenge.MobileMod);
+        }
+
+        try
+        {
+            new PlayerRepository().SetOfflineAll();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"Không đặt lại trạng thái offline: {ex.Message}");
+        }
+
+        try
+        {
+            Data = ServerData.Load(Config);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.", ex);
+            Data = null;
+        }
+        try
+        {
+            NgocRongHoanKy.Game.Social.ClanService.EnsureLoaded();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"Không nạp được dữ liệu bang hội: {ex.Message}");
+        }
+        GameServer = new GameServer(Config);
+        GameServer.Start();
+        StartedAt = DateTime.Now;
+        IsRunning = true;
+
+        int saveDelay = (int)Math.Clamp(Config.Server.AutoSaveDelayMs, 30000L, int.MaxValue);
+        _autoSaveTimer = new Timer(_ => SessionManager.SaveAll(), null, saveDelay, saveDelay);
+        _confirmTimer = new Timer(_ => SessionManager.SendConfirmToAll(), null, 60000, 60000);
+        BlackDragonBallExpansion.StartSchedule();
+        NgocRongHoanKy.Game.Extras.BabidiService.StartSchedule();
+
+        Log.Success($"{Config.Server.Name} đã khởi động (phiên bản {Config.Game.DisplayServerVersion}).");
+    }
+
+    public void Stop()
+    {
+        if (!IsRunning)
+        {
+            return;
+        }
+        IsRunning = false;
+        _autoSaveTimer?.Dispose();
+        _confirmTimer?.Dispose();
+        BlackDragonBallExpansion.Stop();
+        NgocRongHoanKy.Game.Extras.BabidiService.Stop();
+        try
+        {
+            SessionManager.CloseAll();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("DragonBallServer.Stop đóng phiên", ex);
+        }
+        try
+        {
+            SessionManager.SaveAll();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("DragonBallServer.Stop lưu dữ liệu", ex);
+        }
+        try
+        {
+            NgocRongHoanKy.Game.Social.ClanService.SaveAll();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("DragonBallServer.Stop lưu bang hội", ex);
+        }
+        GameServer?.Stop();
+        GameServer?.Dispose();
+        Log.Info("Máy chủ đã dừng.");
+    }
+}

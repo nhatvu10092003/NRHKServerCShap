@@ -1,0 +1,135 @@
+// ============================================================================
+// Tệp: Player.Potential.cs
+// Dự án: Ngọc Rồng Hoàn Ký Server (C# / .NET 10)
+// Tác giả: Nhật Vũ
+// Điện thoại: 0348253995
+// Email: nhatvu.nvstudio@gmail.com
+// Công dụng: Xử lý cộng tiềm năng vào HP, MP, sát thương, giáp và chí mạng theo
+//            công thức và giới hạn mốc sức mạnh của nhân vật.
+// ============================================================================
+
+using NgocRongHoanKy.Game.Tasks;
+using NgocRongHoanKy.Server;
+using NgocRongHoanKy.Utils;
+
+namespace NgocRongHoanKy.Game.Players;
+
+public sealed partial class Player
+{
+    /// <summary>Cộng tiềm năng theo loại chỉ số (0 HP, 1 MP, 2 sát thương, 3 giáp, 4 chí mạng).</summary>
+    public void PotentialUp(byte type, short num)
+    {
+        if (IsDead())
+        {
+            return;
+        }
+        var info = Info;
+        PowerLimitMark limit = PowerLimitMark.Get(info.NumberOpenLimitedPower);
+        switch (type)
+        {
+            case 0:
+                if (num != 1 && num != 10 && num != 100 && num != 1000 && num != 10000)
+                {
+                    return;
+                }
+                if (info.OriginalHp >= limit.Hp + 2000 || info.OriginalHp + num * PlayerInfo.HpFrom1000Potential >= limit.Hp + 2000)
+                {
+                    Service.ServerMessage2("HP của bạn đã đạt mức tối đa");
+                    return;
+                }
+                long pointNeedHp = num * (2 * (info.OriginalHp + 1000) + ((num * PlayerInfo.HpFrom1000Potential) - 20)) / 2;
+                if (info.Potential < pointNeedHp)
+                {
+                    return;
+                }
+                info.Potential -= pointNeedHp;
+                info.OriginalHp += num * PlayerInfo.HpFrom1000Potential;
+                break;
+            case 1:
+                if (num != 1 && num != 10 && num != 100 && num != 1000 && num != 10000)
+                {
+                    return;
+                }
+                if (info.OriginalMp >= limit.Mp + 2000 || info.OriginalMp + num * PlayerInfo.MpFrom1000Potential >= limit.Mp + 2000)
+                {
+                    Service.ServerMessage2("MP của bạn đã đạt mức tối đa");
+                    return;
+                }
+                long pointNeedMp = num * (2 * (info.OriginalMp + 1000) + ((num * PlayerInfo.MpFrom1000Potential) - 20)) / 2;
+                if (info.Potential < pointNeedMp)
+                {
+                    return;
+                }
+                info.Potential -= pointNeedMp;
+                info.OriginalMp += num * PlayerInfo.MpFrom1000Potential;
+                break;
+            case 2:
+                if (num != 1 && num != 10 && num != 100 && num != 1000 && num != 10000)
+                {
+                    return;
+                }
+                if (info.OriginalDamage >= limit.Damage + 100 || info.OriginalDamage + num * PlayerInfo.DamageFrom1000Potential >= limit.Damage + 100)
+                {
+                    Service.ServerMessage2("Sức đánh của bạn đã đạt mức tối đa");
+                    return;
+                }
+                long pointNeedDamage = num * (2 * info.OriginalDamage + ((num * PlayerInfo.DamageFrom1000Potential) - 1)) / 2 * PlayerInfo.ExpForOneAdd;
+                if (info.Potential < pointNeedDamage)
+                {
+                    return;
+                }
+                info.Potential -= pointNeedDamage;
+                info.OriginalDamage += num * PlayerInfo.DamageFrom1000Potential;
+                break;
+            case 3:
+                if (num != 1 && num != 10 && num != 100 && num != 1000 && num != 10000)
+                {
+                    return;
+                }
+                if (info.OriginalDefense >= limit.Defense + 100 || info.OriginalDefense + num >= limit.Defense + 100)
+                {
+                    Service.ServerMessage2("Giáp của bạn đã đạt mức tối đa");
+                    return;
+                }
+                long pointNeedDefense = num * 2L * (info.OriginalDefense + 5) / 2 * 100000L;
+                if (info.Potential < pointNeedDefense)
+                {
+                    Service.ServerMessage2($"Còn thiếu {Utils.Utils.FormatNumber(pointNeedDefense - info.Potential)} tiềm năng mới có thể cộng");
+                    return;
+                }
+                info.Potential -= pointNeedDefense;
+                info.OriginalDefense += num;
+                break;
+            case 4:
+                if (num != 1)
+                {
+                    return;
+                }
+                if (info.OriginalCritical > limit.Critical)
+                {
+                    Service.ServerMessage2("Chí mạng của bạn đã đạt mức tối đa");
+                    return;
+                }
+                long pointNeedCritical = 50000000L;
+                for (int i = 0; i < info.OriginalCritical; i++)
+                {
+                    pointNeedCritical *= 5L;
+                }
+                if (info.Potential < pointNeedCritical)
+                {
+                    return;
+                }
+                info.Potential -= pointNeedCritical;
+                info.OriginalCritical += 1;
+                break;
+            default:
+                return;
+        }
+        info.SetInfo(ItemBody, ServerData.Current?.ItemOptionTemplates.Count ?? 0);
+        Service.LoadPoint();
+        if (TaskMain is not null && TaskMain.Id == 3 && TaskMain.Index == 0)
+        {
+            TaskService.TaskNext(this);
+        }
+    }
+}

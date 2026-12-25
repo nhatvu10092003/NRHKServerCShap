@@ -1,0 +1,177 @@
+// ============================================================================
+// Tệp: MapNames.cs
+// Dự án: Ngọc Rồng Hoàn Ký Server (C# / .NET 10)
+// Tác giả: Nhật Vũ
+// Điện thoại: 0348253995
+// Email: nhatvu.nvstudio@gmail.com
+// Công dụng: Tập hợp mã định danh bản đồ trong thế giới game.
+// ============================================================================
+
+namespace NgocRongHoanKy.Constants;
+
+/// <summary>
+/// Tập hợp mã định danh bản đồ trong thế giới game.
+/// </summary>
+public static class MapNames
+{
+    public const int LANG_ARU = 0;
+    public const int DOI_HOA_CUC = 1;
+    public const int THUNG_LUNG_TRE = 2;
+    public const int RUNG_NAM = 3;
+    public const int RUNG_XUONG = 4;
+    public const int DAO_KAME = 5;
+    public const int DONG_KARIN = 6;
+    public const int LANG_MORI = 7;
+    public const int DOI_NAM_TIM = 8;
+    public const int THI_TRAN_MOORI = 9;
+    public const int THUNG_LUNG_NAMEC = 10;
+    public const int THUNG_LUNG_MAIMA = 11;
+    public const int VUC_MAIMA = 12;
+    public const int DAO_GURU = 13;
+    public const int LANG_KAKAROT = 14;
+    public const int DOI_HOANG = 15;
+    public const int LANG_PLANT = 16;
+    public const int RUNG_NGUYEN_SINH = 17;
+    public const int RUNG_THONG_XAYDA = 18;
+    public const int THANH_PHO_VEGETA = 19;
+    public const int VACH_NUI_DEN = 20;
+    public const int NHA_GOHAN = 21;
+    public const int NHA_MOORI = 22;
+    public const int NHA_BROLY = 23;
+    public const int TRAM_TAU_VU_TRU = 24;
+    public const int TRAM_TAU_VU_TRU_2 = 25;
+    public const int TRAM_TAU_VU_TRU_3 = 26;
+    public const int RUNG_BAMBOO = 27;
+    public const int RUNG_DUONG_XI = 28;
+    public const int NAM_KAME = 29;
+    public const int DAO_BULONG = 30;
+    public const int NUI_HOA_VANG = 31;
+    public const int NUI_HOA_TIM = 32;
+    public const int NAM_GURU = 33;
+    public const int DONG_NAM_GURU = 34;
+    public const int RUNG_CO = 35;
+    public const int RUNG_DA = 36;
+    public const int THUNG_LUNG_DEN = 37;
+    public const int BO_VUC_DEN = 38;
+    public const int VACH_NUI_ARU = 39;
+    public const int VACH_NUI_MOORI = 40;
+    public const int VUC_PLANT = 41;
+    public const int VACH_NUI_ARU_2 = 42;
+    public const int VACH_NUI_MOORI_2 = 43;
+    public const int VACH_NUI_KAKAROT = 44;
+    public const int THAN_DIEN = 45;
+    public const int THAP_KARIN = 46;
+    public const int RUNG_KARIN = 47;
+    public const int HANH_TINH_KAIO = 48;
+    public const int PHONG_TAP_THOI_GIAN = 49;
+    public const int THANH_DIA_KAIO = 50;
+    public const int DAU_TRUONG = 51;
+    public const int DAI_HOI_VO_THUAT = 52;
+    public const int TUONG_THANH_1 = 53;
+    public const int TANG_3 = 54;
+    public const int TANG_1 = 55;
+    public const int TANG_2 = 56;
+    public const int TANG_4 = 57;
+    public const int TUONG_THANH_2 = 58;
+    public const int TUONG_THANH_3 = 59;
+    public const int TRAI_DOC_NHAN_1 = 60;
+    public const int TRAI_DOC_NHAN_2 = 61;
+    public const int TRAI_DOC_NHAN_3 = 62;
+    public const int TRAI_LINH_FIDE = 63;
+    public const int NUI_DAY_LEO = 64;
+    public const int NUI_CAY_QUY = 65;
+    public const int TRAI_QUY_GIA = 66;
+    public const int VUC_CHET = 67;
+    public const int THUNG_LUNG_NAPPA = 68;
+    public const int VUC_CAM = 69;
+    public const int NUI_APPULE = 70;
+    public const int CAN_CU_RASPBERRY = 71;
+    public const int THUNG_LUNG_RASPBERRY = 72;
+    public const int THUNG_LUNG_CHET = 73;
+    public const int DOI_CAY_FIDE = 74;
+    public const int KHE_NUI_TU_THAN = 75;
+    public const int NUI_DA = 76;
+    public const int RUNG_DA_FIDE = 77;
+    public const int LANH__DIA_FIZE = 78;
+    public const int NUI_KHI_DO = 79;
+    public const int NUI_KHI_VANG = 80;
+    public const int HANG_QUY_CHIM = 81;
+    public const int NUI_KHI_DEN = 82;
+    public const int HANG_KHI_DEN = 83;
+    public const int SIEU_THI = 84;
+    public const int HANH_TINH_M_2 = 85;
+    public const int HANH_TINH_POLARIS = 86;
+    public const int HANH_TINH_CRETACEOUS = 87;
+    public const int HANH_TINH_MONMAASU = 88;
+    public const int HANH_TINH_RUDEEZE = 89;
+    public const int HANH_TINH_GELBO = 90;
+    public const int HANH_TINH_TIGERE = 91;
+    public const int THANH_PHO_PHIA_DONG = 92;
+    public const int THANH_PHO_PHIA_NAM = 93;
+    public const int DAO_BALE = 94;
+    public const int MAP_95 = 95;
+    public const int CAO_NGUYEN = 96;
+    public const int THANH_PHO_PHIA_BAC = 97;
+    public const int NGON_NUI_PHIA_BAC = 98;
+    public const int THUNG_LUNG_PHIA_BAC = 99;
+    public const int THI_TRAN_GINDER = 100;
+    public const int MAP_101 = 101;
+    public const int NHA_BUNMA = 102;
+    public const int VO_DAI_XEN_BO_HUNG = 103;
+    public const int SAN_SAU_SIEU_THI = 104;
+    public const int CANH_DONG_TUYET = 105;
+    public const int RUNG_TUYET = 106;
+    public const int NUI_TUYET = 107;
+    public const int DONG_SONG_BANG = 108;
+    public const int RUNG_BANG = 109;
+    public const int HANG_BANG = 110;
+    public const int DONG_NAM_KARIN = 111;
+    public const int VO_DAI_HAT_MIT = 112;
+    public const int DAI_HOI_VO_THUAT_2 = 113;
+    public const int CONG_PHI_THUYEN = 114;
+    public const int PHONG_CHO = 115;
+    public const int THANH_DIA_KAIO_2 = 116;
+    public const int CUA_AI_1 = 117;
+    public const int CUA_AI_2 = 118;
+    public const int CUA_AI_3 = 119;
+    public const int PHONG_CHI_HUY = 120;
+    public const int DAU_TRUONG_2 = 121;
+    public const int NGU_HANH_SON = 122;
+    public const int NGU_HANH_SON_2 = 123;
+    public const int NGU_HANH_SON_3 = 124;
+    public const int VO_DAI_BANG = 125;
+    public const int THANH_PHO_SANTA = 126;
+    public const int CONG_PHI_THUYEN_2 = 127;
+    public const int BUNG_MABU = 128;
+    public const int DAI_HOI_VO_THUAT_3 = 129;
+    public const int DAI_HOI_VO_THUAT_VU_TRU = 130;
+    public const int HANH_TINH_YARDART = 131;
+    public const int HANH_TINH_YARDART_2 = 132;
+    public const int HANH_TINH_YARDART_3 = 133;
+    public const int DAI_HOI_VO_THUAT_VU_TRU_6_7 = 134;
+    public const int DONG_HAI_TAC = 135;
+    public const int HANG_BACH_TUOC = 136;
+    public const int DONG_KHO_BAU = 137;
+    public const int CANG_HAI_TAC = 138;
+    public const int HANH_TINH_POTAUFEU = 139;
+    public const int HANG_DONG_POTAUFEU = 140;
+    public const int CON_DUONG_RAN_DOC = 141;
+    public const int CON_DUONG_RAN_DOC_2 = 142;
+    public const int CON_DUONG_RAN_DOC_3 = 143;
+    public const int HOANG_MAC = 144;
+    public const int VO_DAI_SIEU_CAP = 145;
+    public const int TAY_KARIN = 146;
+    public const int SA_MAC = 147;
+    public const int LAU_DAI_LYCHEE = 148;
+    public const int THANH_PHO_SANTA_2 = 149;
+    public const int LOI_DAI = 150;
+    public const int HANH_TINH_BONG_TOI = 151;
+    public const int VUNG_DAT_BANG_GIA = 152;
+    public const int LANH_DIA_BANG_HOI = 153;
+    public const int HANH_TINH_BILL = 154;
+    public const int HANH_TINH_NGUC_TU = 155;
+    public const int BAI_BIEN_NGAY_HE = 181;
+    public const int VUNG_DAT_MA = 182;
+    public const int THIEN_TU = 183;
+    public const int THIEN_TU_2 = 184;
+}

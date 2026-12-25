@@ -1,0 +1,756 @@
+// ============================================================================
+// Tệp: Player.cs
+// Dự án: Ngọc Rồng Hoàn Ký Server (C# / .NET 10)
+// Tác giả: Nhật Vũ
+// Điện thoại: 0348253995
+// Email: nhatvu.nvstudio@gmail.com
+// Công dụng: Đại diện cho nhân vật đang chơi: nạp và lưu dữ liệu, tính chỉ số
+//            chiến đấu, vào/rời khu vực bản đồ và đồng bộ dữ liệu với cơ sở dữ liệu.
+// ============================================================================
+
+using System.Text.Json;
+using NgocRongHoanKy.Constants;
+using NgocRongHoanKy.Game.Extras;
+using NgocRongHoanKy.Game.Items;
+using NgocRongHoanKy.Game.Skills;
+using NgocRongHoanKy.Game.World;
+using NgocRongHoanKy.Models;
+using NgocRongHoanKy.Network;
+using NgocRongHoanKy.Repositories;
+using NgocRongHoanKy.Server;
+using NgocRongHoanKy.Utils;
+
+namespace NgocRongHoanKy.Game.Players;
+
+public sealed partial class Player
+{
+    private readonly Service _localService;
+    private bool _loggedOut;
+
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public byte Gender { get; set; }
+    public byte ClassId { get; set; }
+    public short Head { get; set; }
+    public short HeadDefault { get; set; }
+    public short Body { get; set; } = -1;
+    public short Leg { get; set; } = -1;
+    public short Bag { get; set; } = -1;
+    public short X { get; set; }
+    public short Y { get; set; }
+    public int MapId { get; set; } = 21;
+    public int LastZoneId { get; set; }
+    public byte PointPk { get; set; }
+    public byte TypePk { get; set; }
+    public byte Flag { get; set; }
+    public byte Teleport { get; set; }
+    public BabidiPoint? AccumulatedPoint { get; set; }
+    public short MapPhuHo { get; set; } = -1;
+    public short PercentPhuHo { get; set; }
+    public int ClanId { get; set; } = -1;
+    public int TaskIndex { get; set; }
+    public bool IsNewMember { get; set; }
+    public short IdAuraEff { get; set; } = -1;
+    public short IdEffSetItem { get; set; } = -1;
+    public short Eff5BuffHp { get; set; }
+    public short Eff5BuffMp { get; set; }
+    public short PetAvatar { get; set; }
+
+    public long Gold { get; set; }
+    public int Diamond { get; set; }
+    public int DiamondLock { get; set; }
+    public int NumberCellBag { get; set; } = 20;
+    public int NumberCellBox { get; set; } = 20;
+
+    public PlayerInfo Info { get; set; } = new();
+    public VoiceSetting VoiceSetting { get; } = new();
+    public TaskState TaskMain { get; set; } = new();
+    public MagicTree MagicTree { get; set; } = new();
+    public List<Skill> Skills { get; set; } = new();
+    public short[] ItemDrop { get; set; } = new short[6];
+    public Item?[] ItemBody { get; set; } = new Item?[15];
+    public Item?[] ItemBag { get; set; } = new Item?[20];
+    public Item?[] ItemBox { get; set; } = new Item?[20];
+    public int[] Shortcut { get; set; } = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+    public List<Friend> Friends { get; set; } = new();
+    public List<Achievement> Achievements { get; set; } = new();
+    public List<EffectChar> Effects { get; set; } = new();
+    public string BoxCrackBall { get; set; } = "[]";
+    public string DataDHVT23 { get; set; } = "[0,0,0,0,0,0,0,0,0,0,0,0,0]";
+    public string DropItem { get; set; } = "{}";
+    public int Thoivang { get; set; }
+    public int CountNumberOfSpecialSkillChanges { get; set; }
+    public string? CollectionBook { get; set; }
+    public string? SpecialSkill { get; set; }
+    public int ShipData { get; set; }
+    public bool IsAutoPlay { get; set; }
+    public int NumberVongQuay { get; set; }
+    public int RewardMoc { get; set; }
+    public bool IsNoNeedToConfirm { get; set; }
+    public int FusionType { get; set; } = 1;
+    public int TypePorata { get; set; }
+    public string? ItemTimeData { get; set; }
+    public string? AmuletData { get; set; }
+    public string? StudyingData { get; set; }
+    public string? EnemyData { get; set; }
+    public string? AchievementData { get; set; }
+    public DateTime? ResetTime { get; set; }
+
+    public long LastSaveData { get; set; } = JavaTime.CurrentTimeMillis();
+    public int TimePlayed { get; set; }
+    public int TypeTrainning { get; set; }
+    public MabuEggState? MabuEgg { get; set; }
+    public MiniDiscipleState? MiniDisciple { get; set; }
+
+    public bool IsBot { get; set; }
+    public int TestCharId { get; set; } = -1;
+    public int KillCharId { get; set; } = -1;
+
+    public Session? Session { get; private set; }
+    public Service Service => (Session?.Service as Service) ?? _localService;
+    public Zone? Zone { get; set; }
+    public TMap? Map => ServerData.Current?.GetMap(MapId);
+    public bool IsHuman => !IsBot;
+    public bool IsOnline => Session is not null;
+
+    public Player()
+    {
+        _localService = new Service(this);
+    }
+
+    public void AttachSession(Session session)
+    {
+        Session = session;
+    }
+
+    public static Player FromData(PlayerData data)
+    {
+        var player = new Player
+        {
+            Id = data.Id,
+            UserId = data.UserId,
+            Name = data.Name,
+            Gender = (byte)data.Gender,
+            ClassId = (byte)data.ClassId,
+            Head = (short)data.Head,
+            HeadDefault = (short)data.Head,
+            Gold = data.Gold,
+            Diamond = data.Gem,
+            DiamondLock = data.GemLock,
+            ClanId = data.Clan,
+            NumberCellBag = data.NumberCellBag > 0 ? data.NumberCellBag : 20,
+            NumberCellBox = data.NumberCellBox > 0 ? data.NumberCellBox : 20,
+            BoxCrackBall = string.IsNullOrEmpty(data.BoxCrackBall) ? "[]" : data.BoxCrackBall,
+            DataDHVT23 = string.IsNullOrEmpty(data.DataDHVT23) ? "[0,0,0,0,0,0,0,0,0,0,0,0,0]" : data.DataDHVT23,
+            DropItem = string.IsNullOrEmpty(data.DropItem) ? "{}" : data.DropItem,
+            Thoivang = data.Thoivang,
+            CountNumberOfSpecialSkillChanges = data.CountNumberOfSpecialSkillChanges,
+            CollectionBook = data.CollectionBook,
+            SpecialSkill = data.SpecialSkill,
+            ShipData = data.Ship,
+            FusionType = data.Fusion,
+            TypePorata = data.Porata,
+            IsNhapThe = data.Fusion != 1,
+            ItemTimeData = data.ItemTime,
+            AmuletData = data.Amulet,
+            StudyingData = data.Studying,
+            EnemyData = data.Enemy,
+            AchievementData = data.Achievement,
+            TimePlayed = data.TimePlayed,
+            TypeTrainning = data.TypeTrainning,
+            ResetTime = data.ResetTime
+        };
+
+        player.ItemBody = new Item?[15];
+        player.ItemBag = new Item?[player.NumberCellBag];
+        player.ItemBox = new Item?[player.NumberCellBox];
+
+        try
+        {
+            player.Info = string.IsNullOrWhiteSpace(data.Info)
+                ? new PlayerInfo(player.Gender)
+                : JsonSerializer.Deserialize<PlayerInfo>(data.Info) ?? new PlayerInfo(player.Gender);
+        }
+        catch
+        {
+            player.Info = new PlayerInfo(player.Gender);
+        }
+        if (player.Info.Power <= 0)
+        {
+            player.Info.Power = 1500000;
+        }
+
+        LoadItems(player.ItemBody, data.ItemBody, true);
+        LoadItems(player.ItemBag, data.ItemBag, false);
+        LoadItems(player.ItemBox, data.ItemBox, false);
+        player.Info.SetInfo(player.ItemBody, ServerData.Current?.ItemOptionTemplates.Count ?? 0, player);
+        if (player.Info.Hp <= 0)
+        {
+            player.Info.Hp = player.Info.HpFull;
+        }
+        else if (player.Info.Hp > player.Info.HpFull)
+        {
+            player.Info.Hp = player.Info.HpFull;
+        }
+        if (player.Info.Mp <= 0)
+        {
+            player.Info.Mp = player.Info.MpFull;
+        }
+        else if (player.Info.Mp > player.Info.MpFull)
+        {
+            player.Info.Mp = player.Info.MpFull;
+        }
+
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(data.Skill))
+            {
+                using var doc = JsonDocument.Parse(data.Skill);
+                if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var element in doc.RootElement.EnumerateArray())
+                    {
+                        int templateId;
+                        int point = 1;
+                        long lastTimeUse = 0;
+                        if (element.ValueKind == JsonValueKind.Number)
+                        {
+                            templateId = (int)element.GetDouble();
+                        }
+                        else if (element.ValueKind == JsonValueKind.Object)
+                        {
+                            templateId = element.TryGetProperty("id", out var idProp) ? idProp.GetInt32()
+                                : element.TryGetProperty("templateId", out var tp) ? tp.GetInt32() : 0;
+                            if (element.TryGetProperty("level", out var levelProp))
+                            {
+                                point = levelProp.GetInt32();
+                            }
+                            else if (element.TryGetProperty("point", out var pProp))
+                            {
+                                point = pProp.GetInt32();
+                            }
+                            if (element.TryGetProperty("last_time_use", out var lastUseProp) && lastUseProp.ValueKind == JsonValueKind.Number)
+                            {
+                                lastTimeUse = lastUseProp.GetInt64();
+                            }
+                        }
+                        else
+                        {
+                            continue;
+                        }
+                        var skill = ServerData.Current?.FindSkill(player.ClassId, templateId, point)?.Clone();
+                        if (skill is not null)
+                        {
+                            if (player.Id != 1)
+                            {
+                                skill.LastTimeUseThisSkill = lastTimeUse;
+                            }
+                            player.Skills.Add(skill);
+                        }
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Bỏ qua dữ liệu kỹ năng hỏng
+        }
+        if (player.Skills.Count == 0)
+        {
+            player.LoadDefaultSkills();
+        }
+
+        if (!string.IsNullOrWhiteSpace(data.Task))
+        {
+            try
+            {
+                player.TaskMain = JsonSerializer.Deserialize<TaskState>(data.Task) ?? new TaskState();
+            }
+            catch
+            {
+                player.TaskMain = new TaskState();
+            }
+        }
+        else
+        {
+            player.TaskMain = new TaskState();
+        }
+
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(data.MagicTree))
+            {
+                player.MagicTree = JsonSerializer.Deserialize<MagicTree>(data.MagicTree) ?? new MagicTree();
+            }
+        }
+        catch
+        {
+            player.MagicTree = new MagicTree();
+        }
+
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(data.Friend))
+            {
+                player.Friends = JsonSerializer.Deserialize<List<Friend>>(data.Friend) ?? new List<Friend>();
+            }
+        }
+        catch
+        {
+            player.Friends = new List<Friend>();
+        }
+
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(data.Shortcut))
+            {
+                var arr = JsonSerializer.Deserialize<int[]>(data.Shortcut);
+                if (arr is not null && arr.Length > 0)
+                {
+                    player.Shortcut = arr;
+                }
+            }
+        }
+        catch
+        {
+            // Giữ mặc định
+        }
+
+        ParsePosition(player, data.Map);
+        player.HeadDefault = (short)(data.Head > 0 ? data.Head : data.Head2 > 0 ? data.Head2 : player.Head);
+        player.Head = (short)(data.Head2 > 0 ? data.Head2 : player.HeadDefault);
+        if (data.Body > 0) player.Body = (short)data.Body;
+        if (data.Leg > 0) player.Leg = (short)data.Leg;
+        return player;
+    }
+
+    private void LoadDefaultSkills()
+    {
+        var classInfo = ServerData.Current?.Classes.FirstOrDefault(c => c.ClassId == ClassId);
+        if (classInfo is null)
+        {
+            return;
+        }
+        foreach (var template in classInfo.SkillTemplates)
+        {
+            var templateSkill = template.Skills.FirstOrDefault();
+            if (templateSkill is not null)
+            {
+                Skills.Add(templateSkill.Clone());
+            }
+        }
+    }
+
+    private static int MapBodySlot(int type)
+    {
+        int slot = type;
+        if (type == 32)
+        {
+            slot = 6;
+        }
+        else if (type == 23 || type == 24)
+        {
+            slot = 7;
+        }
+        else if (type == 11)
+        {
+            slot = 8;
+        }
+        else if (type == 37)
+        {
+            slot = 9;
+        }
+        else if (type == Item.TypePetTheo)
+        {
+            slot = 10;
+        }
+        else if (type == Item.TypePetBay || type == Item.TypePetBayBac1 || type == Item.TypePetBayBac2)
+        {
+            slot = 11;
+        }
+        else if (type == Item.TypeDanhHieu)
+        {
+            slot = 12;
+        }
+        else if (type == Item.TypeNgocBoi)
+        {
+            slot = 13;
+        }
+        else if (type == Item.TypeHaoQuang)
+        {
+            slot = 14;
+        }
+        if (slot > 35)
+        {
+            slot = 17;
+        }
+        return slot;
+    }
+
+    private static void LoadItems(Item?[] slots, string? json, bool isBody)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return;
+        }
+        List<Item> items;
+        try
+        {
+            items = ItemJson.ParseArray(json);
+        }
+        catch
+        {
+            return;
+        }
+        foreach (var item in items)
+        {
+            if (item is null || item.IsNull())
+            {
+                continue;
+            }
+            int slot = isBody ? MapBodySlot(item.Template.Type) : item.IndexUI;
+            if (slot < 0)
+            {
+                slot = item.IndexUI;
+            }
+            if (slot < 0 || slot >= slots.Length)
+            {
+                slot = Array.IndexOf(slots, null);
+            }
+            if (slot >= 0 && slot < slots.Length)
+            {
+                slots[slot] = item;
+            }
+        }
+    }
+
+    private static void ParsePosition(Player player, string? mapJson)
+    {
+        if (string.IsNullOrWhiteSpace(mapJson))
+        {
+            ApplyDefaultPosition(player);
+            return;
+        }
+        try
+        {
+            using var doc = JsonDocument.Parse(mapJson);
+            if (doc.RootElement.ValueKind == JsonValueKind.Number)
+            {
+                player.MapId = doc.RootElement.GetInt32();
+                ApplyDefaultPosition(player);
+                return;
+            }
+            if (doc.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                var arr = doc.RootElement;
+                if (arr.GetArrayLength() >= 1) player.MapId = arr[0].GetInt32();
+                if (arr.GetArrayLength() >= 2) player.X = (short)arr[1].GetInt32();
+                if (arr.GetArrayLength() >= 3) player.Y = (short)arr[2].GetInt32();
+                return;
+            }
+            if (doc.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                if (TryGetInt(doc.RootElement, out int mapId, "map", "mapId", "id"))
+                {
+                    player.MapId = mapId;
+                }
+                if (TryGetInt(doc.RootElement, out int zoneId, "zone", "zoneId"))
+                {
+                    player.LastZoneId = zoneId;
+                }
+                if (TryGetInt(doc.RootElement, out int x, "x"))
+                {
+                    player.X = (short)x;
+                }
+                if (TryGetInt(doc.RootElement, out int y, "y"))
+                {
+                    player.Y = (short)y;
+                }
+                if (player.X == 0 && player.Y == 0)
+                {
+                    ApplyDefaultPosition(player);
+                }
+                return;
+            }
+        }
+        catch
+        {
+            // Rơi xuống vị trí mặc định
+        }
+        ApplyDefaultPosition(player);
+    }
+
+    private static bool TryGetInt(JsonElement element, out int value, params string[] names)
+    {
+        value = 0;
+        foreach (string name in names)
+        {
+            if (element.TryGetProperty(name, out var prop) && prop.ValueKind == JsonValueKind.Number)
+            {
+                value = prop.GetInt32();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void ApplyDefaultPosition(Player player)
+    {
+        short[] defX = { 100, 100, 100 };
+        short[] defY = { 336, 336, 336 };
+        int g = Math.Clamp((int)player.Gender, 0, 2);
+        if (player.X == 0) player.X = defX[g];
+        if (player.Y == 0) player.Y = defY[g];
+    }
+
+    public string MapPositionJson()
+    {
+        return JsonSerializer.Serialize(new[] { MapId, (int)X, (int)Y });
+    }
+
+    public PlayerData ToData()
+    {
+        return new PlayerData
+        {
+            Id = Id,
+            UserId = UserId,
+            Name = Name,
+            Gender = Gender,
+            ClassId = ClassId,
+            Head = HeadDefault,
+            Task = JsonSerializer.Serialize(TaskMain),
+            Gold = Gold,
+            Gem = Diamond,
+            GemLock = DiamondLock,
+            ItemBag = ItemJson.ToJson(ItemBag.Where(i => i is not null).Select(i => i!)),
+            ItemBody = ItemJson.ToJson(ItemBody.Where(i => i is not null).Select(i => i!)),
+            ItemBox = ItemJson.ToJson(ItemBox.Where(i => i is not null).Select(i => i!)),
+            BoxCrackBall = BoxCrackBall,
+            Map = MapPositionJson(),
+            Skill = JsonSerializer.Serialize(Skills.Select(s => new
+            {
+                id = s.Template.Id,
+                level = s.Point,
+                last_time_use = s.LastTimeUseThisSkill
+            })),
+            Info = JsonSerializer.Serialize(Info),
+            Clan = ClanId,
+            Shortcut = JsonSerializer.Serialize(Shortcut),
+            MagicTree = JsonSerializer.Serialize(MagicTree),
+            NumberCellBag = NumberCellBag,
+            NumberCellBox = NumberCellBox,
+            Friend = JsonSerializer.Serialize(Friends),
+            Enemy = EnemyData,
+            Ship = ShipData,
+            Fusion = FusionType,
+            Porata = TypePorata,
+            ItemTime = ItemTimeData,
+            Amulet = AmuletData,
+            Achievement = AchievementData,
+            Studying = StudyingData,
+            TimePlayed = TimePlayed,
+            TypeTrainning = TypeTrainning,
+            Head2 = Head,
+            Body = Body,
+            Leg = Leg,
+            CollectionBook = CollectionBook,
+            CountNumberOfSpecialSkillChanges = CountNumberOfSpecialSkillChanges,
+            SpecialSkill = SpecialSkill,
+            ResetTime = ResetTime ?? DateTime.Now,
+            DataDHVT23 = DataDHVT23,
+            Thoivang = Thoivang,
+            DropItem = DropItem
+        };
+    }
+
+    public void SaveData()
+    {
+        try
+        {
+            LastSaveData = JavaTime.CurrentTimeMillis();
+            new PlayerRepository().Save(ToData());
+            MabuEggService.SaveIfPresent(this);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Player.SaveData", ex);
+        }
+    }
+
+    public void Enter()
+    {
+        if (_loggedOut)
+        {
+            return;
+        }
+        if (IsHuman)
+        {
+            MabuEgg = MabuEggService.Load(this);
+        }
+        var map = Map;
+        if (map is null)
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    var data = new PlayerRepository().FindById(Id);
+                    if (data is not null)
+                    {
+                        MapId = 21;
+                        ApplyDefaultPosition(this);
+                    }
+                }
+                catch { }
+                await Task.CompletedTask;
+            });
+            MapId = 21;
+        }
+        map = Map ?? ServerData.Current?.GetMap(21);
+        if (map is not null)
+        {
+            if (map.IsBlackDragonBall())
+            {
+                if (!BlackDragonBallExpansion.IsActive || !BlackDragonBallExpansion.TryJoin(map, this, out _))
+                {
+                    int homeMapId = Gender switch
+                    {
+                        0 => MapNames.NHA_GOHAN,
+                        1 => MapNames.NHA_MOORI,
+                        _ => MapNames.NHA_BROLY
+                    };
+                    MapId = homeMapId;
+                    X = 100;
+                    Y = 336;
+                    map = ServerData.Current?.GetMap(homeMapId) ?? map;
+                    if (map.IsBlackDragonBall())
+                    {
+                        map = ServerData.Current?.GetMap(MapNames.NHA_GOHAN) ?? map;
+                    }
+                    if (map is not null)
+                    {
+                        ZoneManager.Join(map, this);
+                    }
+                }
+            }
+            else
+            {
+                ZoneManager.Join(map, this);
+            }
+        }
+
+        new PlayerRepository().SetOnline(Id, 1);
+        LastSaveData = JavaTime.CurrentTimeMillis();
+
+        if (Session is null)
+        {
+            return;
+        }
+        var service = Service;
+        NgocRongHoanKy.Game.Minigames.LuckyRoundService.LoadPoint(this);
+        service.LoadAll();
+        service.LoadPoint();
+        service.LoadSkill();
+        service.LoadHP();
+        service.LoadMP();
+        service.SetItemBody();
+        service.SetItemBag();
+        service.SetTask();
+        service.GameInfo();
+        service.SetMapInfo();
+        service.SendMapRuntimeInfo();
+        if (MabuEgg is not null && Zone?.MapId == 21 + Gender)
+        {
+            MabuEggService.Send(this);
+        }
+        service.UpdateSkill();
+        service.UpdateMap();
+        service.UpdateItem(100);
+        service.UpdateData();
+        service.SetTileSet();
+        NgocRongHoanKy.Game.Social.ClanService.ReceivePendingItems(this);
+
+        if (Zone is not null)
+        {
+            foreach (var other in Zone.Players.ToList())
+            {
+                if (other == this || other.Session is null)
+                {
+                    continue;
+                }
+                other.Session.SendMessage(Service.BuildPlayerAddMessage(this));
+            }
+            if (Zone.IsBlackDragonBallZone)
+            {
+                Zone.HandleBlackDragonBallEnter(this);
+            }
+        }
+    }
+
+    public void ChatMap(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return;
+        }
+        if (text.Length > 100)
+        {
+            text = text[..100];
+        }
+        if (Zone is not null)
+        {
+            foreach (var other in Zone.Players.ToList())
+            {
+                other.Service.Chat(this, text);
+            }
+        }
+    }
+
+    public void Move(short x, short y)
+    {
+        X = x;
+        Y = y;
+        if (Zone is not null)
+        {
+            foreach (var other in Zone.Players.ToList())
+            {
+                if (other != this)
+                {
+                    other.Service.Move(this);
+                }
+            }
+        }
+    }
+
+    public void Logout()
+    {
+        if (_loggedOut)
+        {
+            return;
+        }
+        _loggedOut = true;
+        try
+        {
+            SaveData();
+            if (ItemLoot is not null && IsDragonBallNamecId(ItemLoot.Id))
+            {
+                DropItemLoot();
+            }
+            var zone = Zone;
+            if (zone is not null)
+            {
+                MiniDiscipleService.Detach(this);
+                BossManager.OnPlayerLeaveMap(this);
+                Game.Combat.DuelService.ResolveOnLeave(this);
+                zone.RuntimeRemovePlayer(this);
+            }
+            new PlayerRepository().SetOffline(Id);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Player.Logout", ex);
+        }
+        Session = null;
+    }
+}

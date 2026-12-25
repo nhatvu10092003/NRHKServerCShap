@@ -1,0 +1,199 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|d:\\nro\\ngocronghoanky_server_cshap\\network\\service.social.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|solutionrelative:network\\service.social.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|d:\\nro\\ngocronghoanky_server_cshap\\network\\service.world.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|solutionrelative:network\\service.world.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|d:\\nro\\ngocronghoanky_server_cshap\\game\\world\\mobruntime.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|solutionrelative:game\\world\\mobruntime.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|d:\\nro\\ngocronghoanky_server_cshap\\game\\world\\worldmodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|solutionrelative:game\\world\\worldmodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|d:\\nro\\ngocronghoanky_server_cshap\\game\\world\\blackdragonballexpansion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|solutionrelative:game\\world\\blackdragonballexpansion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|d:\\nro\\ngocronghoanky_server_cshap\\logs\\server-20261222.log||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|solutionrelative:logs\\server-20261222.log||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|d:\\nro\\ngocronghoanky_server_cshap\\network\\messagehandler.world.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|solutionrelative:network\\messagehandler.world.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|d:\\nro\\ngocronghoanky_server_cshap\\game\\social\\tradeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|solutionrelative:game\\social\\tradeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|d:\\nro\\ngocronghoanky_server_cshap\\network\\messagehandler.dragon.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|solutionrelative:network\\messagehandler.dragon.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|d:\\nro\\ngocronghoanky_server_cshap\\server\\serverdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|solutionrelative:server\\serverdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Service.Social.cs",
+              "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\Service.Social.cs",
+              "RelativeDocumentMoniker": "Network\\Service.Social.cs",
+              "ToolTip": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\Service.Social.cs",
+              "RelativeToolTip": "Network\\Service.Social.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-24T16:16:02.729Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Service.World.cs",
+              "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\Service.World.cs",
+              "RelativeDocumentMoniker": "Network\\Service.World.cs",
+              "ToolTip": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\Service.World.cs",
+              "RelativeToolTip": "Network\\Service.World.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-24T16:16:02.037Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "MobRuntime.cs",
+              "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\World\\MobRuntime.cs",
+              "RelativeDocumentMoniker": "Game\\World\\MobRuntime.cs",
+              "ToolTip": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\World\\MobRuntime.cs",
+              "RelativeToolTip": "Game\\World\\MobRuntime.cs",
+              "ViewState": "AgIAADEBAAAAAAAAAAAqwEwBAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-24T15:52:20.718Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "WorldModels.cs",
+              "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\World\\WorldModels.cs",
+              "RelativeDocumentMoniker": "Game\\World\\WorldModels.cs",
+              "ToolTip": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\World\\WorldModels.cs",
+              "RelativeToolTip": "Game\\World\\WorldModels.cs",
+              "ViewState": "AgIAAKcAAAAAAAAAAADwv7oAAAAbAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-24T15:51:06.731Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "BlackDragonBallExpansion.cs",
+              "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\World\\BlackDragonBallExpansion.cs",
+              "RelativeDocumentMoniker": "Game\\World\\BlackDragonBallExpansion.cs",
+              "ToolTip": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\World\\BlackDragonBallExpansion.cs",
+              "RelativeToolTip": "Game\\World\\BlackDragonBallExpansion.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-24T15:39:17.372Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "server-20261222.log",
+              "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Logs\\server-20261222.log",
+              "RelativeDocumentMoniker": "Logs\\server-20261222.log",
+              "ToolTip": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Logs\\server-20261222.log",
+              "RelativeToolTip": "Logs\\server-20261222.log",
+              "ViewState": "AgIAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-12-24T15:38:54.819Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "MessageHandler.World.cs",
+              "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\MessageHandler.World.cs",
+              "RelativeDocumentMoniker": "Network\\MessageHandler.World.cs",
+              "ToolTip": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\MessageHandler.World.cs",
+              "RelativeToolTip": "Network\\MessageHandler.World.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-24T15:09:03.611Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "TradeService.cs",
+              "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\Social\\TradeService.cs",
+              "RelativeDocumentMoniker": "Game\\Social\\TradeService.cs",
+              "ToolTip": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\Social\\TradeService.cs",
+              "RelativeToolTip": "Game\\Social\\TradeService.cs",
+              "ViewState": "AgIAADoAAAAAAAAAAAAIwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-24T15:08:58.523Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "MessageHandler.Dragon.cs",
+              "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\MessageHandler.Dragon.cs",
+              "RelativeDocumentMoniker": "Network\\MessageHandler.Dragon.cs",
+              "ToolTip": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\MessageHandler.Dragon.cs",
+              "RelativeToolTip": "Network\\MessageHandler.Dragon.cs",
+              "ViewState": "AgIAAAwAAAAAAAAAAAAAABMAAABMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-23T15:49:04.998Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "ServerData.cs",
+              "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Server\\ServerData.cs",
+              "RelativeDocumentMoniker": "Server\\ServerData.cs",
+              "ToolTip": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Server\\ServerData.cs",
+              "RelativeToolTip": "Server\\ServerData.cs",
+              "ViewState": "AgIAAMUAAAAAAAAAAAAQwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-23T15:48:52.589Z",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

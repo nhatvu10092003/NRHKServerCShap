@@ -1,0 +1,152 @@
+[00:01:30] [INFO] Đang lưu dữ liệu toàn bộ người chơi...
+[00:06:30] [INFO] Đang lưu dữ liệu toàn bộ người chơi...
+[00:11:30] [INFO] Đang lưu dữ liệu toàn bộ người chơi...
+[00:12:35] [INFO] Cấu hình ma trận: PC MOD=1247892793, Mobile MOD=4294967291
+[00:12:35] [ERROR] Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+System.InvalidOperationException: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+   at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.TryGetValue(Int32 index, Int32& value)
+   at System.Text.Json.JsonElement.GetInt32()
+   at NgocRongHoanKy.Repositories.GameDataRepository.LoadItemTemplates() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\GameDataRepository.cs:line 107
+   at NgocRongHoanKy.Server.ServerData.Load(ServerConfig config) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\ServerData.cs:line 89
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 87
+[00:12:35] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[00:12:35] [INFO] Ngọc Rồng Sao Đen sẽ mở lúc 20:00 23/12/2026
+[00:12:35] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản 0.0.7).
+[21:36:08] [WARN] Không đọc được cấu hình bảo mật từ cơ sở dữ liệu: Unable to connect to any of the specified MySQL hosts.
+[21:36:12] [WARN] Không đặt lại trạng thái offline: Unable to connect to any of the specified MySQL hosts.
+[21:36:17] [ERROR] Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Unable to connect to any of the specified MySQL hosts.
+Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Unable to connect to any of the specified MySQL hosts.
+MySqlConnector.MySqlException (0x80004005): Unable to connect to any of the specified MySQL hosts.
+   at MySqlConnector.Core.ServerSession.OpenTcpSocketAsync(ConnectionSettings cs, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1398
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 443
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 714
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 719
+   at MySqlConnector.Core.ConnectionPool.CreateMinimumPooledSessions(MySqlConnection connection, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 423
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 41
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1118
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 585
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 512
+   at NgocRongHoanKy.Database.Database.OpenConnection() in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 36
+   at NgocRongHoanKy.Database.Database.Query(String sql, MySqlParameter[] parameters) in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 43
+   at NgocRongHoanKy.Repositories.GameDataRepository.LoadItemOptionTemplates() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\GameDataRepository.cs:line 25
+   at NgocRongHoanKy.Server.ServerData.Load(ServerConfig config) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\ServerData.cs:line 88
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 87
+[21:36:20] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[21:36:20] [INFO] Ngọc Rồng Sao Đen sẽ mở lúc 20:00 24/12/2026
+[21:36:20] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản 0.0.7).
+[21:38:59] [INFO] Cấu hình ma trận: PC MOD=1247892793, Mobile MOD=4294967291
+[21:39:00] [ERROR] Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+System.InvalidOperationException: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+   at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.TryGetValue(Int32 index, Int32& value)
+   at System.Text.Json.JsonElement.GetInt32()
+   at NgocRongHoanKy.Repositories.GameDataRepository.LoadItemTemplates() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\GameDataRepository.cs:line 107
+   at NgocRongHoanKy.Server.ServerData.Load(ServerConfig config) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\ServerData.cs:line 89
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 87
+[21:39:00] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[21:39:00] [INFO] Ngọc Rồng Sao Đen sẽ mở lúc 20:00 24/12/2026
+[21:39:00] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản 0.0.7).
+[21:42:19] [INFO] Cấu hình ma trận: PC MOD=1247892793, Mobile MOD=4294967291
+[21:42:19] [ERROR] Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+System.InvalidOperationException: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+   at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.TryGetValue(Int32 index, Int32& value)
+   at System.Text.Json.JsonElement.GetInt32()
+   at NgocRongHoanKy.Repositories.GameDataRepository.LoadItemTemplates() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\GameDataRepository.cs:line 107
+   at NgocRongHoanKy.Server.ServerData.Load(ServerConfig config) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\ServerData.cs:line 89
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 87
+[21:42:19] [ERROR] Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
+   at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
+   at System.Net.Sockets.Socket.DoBind(EndPoint endPointSnapshot, SocketAddress socketAddress)
+   at System.Net.Sockets.Socket.Bind(EndPoint localEP)
+   at System.Net.Sockets.TcpListener.Start(Int32 backlog)
+   at NgocRongHoanKy.Server.GameServer.Start() in D:\NRO\NgocRongHoanKy_Server_CShap\Server\GameServer.cs:line 49
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 103
+   at NgocRongHoanKy.Program.Main(String[] args) in D:\NRO\NgocRongHoanKy_Server_CShap\Program.cs:line 28
+[21:43:10] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
+[21:43:10] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[21:43:10] [INFO] Ngọc Rồng Sao Đen sẽ mở lúc 20:00 24/12/2026
+[21:43:10] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản 0.0.7).
+[21:43:48] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
+[21:43:49] [ERROR] Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
+   at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
+   at System.Net.Sockets.Socket.DoBind(EndPoint endPointSnapshot, SocketAddress socketAddress)
+   at System.Net.Sockets.Socket.Bind(EndPoint localEP)
+   at System.Net.Sockets.TcpListener.Start(Int32 backlog)
+   at NgocRongHoanKy.Server.GameServer.Start() in D:\NRO\NgocRongHoanKy_Server_CShap\Server\GameServer.cs:line 49
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 108
+   at NgocRongHoanKy.Program.Main(String[] args) in D:\NRO\NgocRongHoanKy_Server_CShap\Program.cs:line 28
+[21:43:58] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
+[21:43:58] [ERROR] Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
+   at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
+   at System.Net.Sockets.Socket.DoBind(EndPoint endPointSnapshot, SocketAddress socketAddress)
+   at System.Net.Sockets.Socket.Bind(EndPoint localEP)
+   at System.Net.Sockets.TcpListener.Start(Int32 backlog)
+   at NgocRongHoanKy.Server.GameServer.Start() in D:\NRO\NgocRongHoanKy_Server_CShap\Server\GameServer.cs:line 49
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 108
+   at NgocRongHoanKy.Program.Main(String[] args) in D:\NRO\NgocRongHoanKy_Server_CShap\Program.cs:line 28
+[21:46:00] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
+[21:46:00] [ERROR] Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
+   at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
+   at System.Net.Sockets.Socket.DoBind(EndPoint endPointSnapshot, SocketAddress socketAddress)
+   at System.Net.Sockets.Socket.Bind(EndPoint localEP)
+   at System.Net.Sockets.TcpListener.Start(Int32 backlog)
+   at NgocRongHoanKy.Server.GameServer.Start() in D:\NRO\NgocRongHoanKy_Server_CShap\Server\GameServer.cs:line 49
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 108
+   at NgocRongHoanKy.Program.Main(String[] args) in D:\NRO\NgocRongHoanKy_Server_CShap\Program.cs:line 28
+[21:46:12] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
+[21:46:13] [ERROR] Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
+   at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
+   at System.Net.Sockets.Socket.DoBind(EndPoint endPointSnapshot, SocketAddress socketAddress)
+   at System.Net.Sockets.Socket.Bind(EndPoint localEP)
+   at System.Net.Sockets.TcpListener.Start(Int32 backlog)
+   at NgocRongHoanKy.Server.GameServer.Start() in D:\NRO\NgocRongHoanKy_Server_CShap\Server\GameServer.cs:line 49
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 108
+   at NgocRongHoanKy.Program.Main(String[] args) in D:\NRO\NgocRongHoanKy_Server_CShap\Program.cs:line 28
+[21:47:16] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
+[21:47:17] [ERROR] Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+Khởi động máy chủ thất bại: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
+   at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
+   at System.Net.Sockets.Socket.DoBind(EndPoint endPointSnapshot, SocketAddress socketAddress)
+   at System.Net.Sockets.Socket.Bind(EndPoint localEP)
+   at System.Net.Sockets.TcpListener.Start(Int32 backlog)
+   at NgocRongHoanKy.Server.GameServer.Start() in D:\NRO\NgocRongHoanKy_Server_CShap\Server\GameServer.cs:line 49
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 108
+   at NgocRongHoanKy.Program.Main(String[] args) in D:\NRO\NgocRongHoanKy_Server_CShap\Program.cs:line 28
+[21:48:10] [INFO] Đang lưu dữ liệu toàn bộ người chơi...
+[21:50:14] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
+[21:50:15] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[21:50:15] [INFO] Ngọc Rồng Sao Đen sẽ mở lúc 20:00 24/12/2026
+[21:50:15] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản 0.0.7).
+[22:04:03] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
+[22:04:03] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[22:04:03] [INFO] Ngọc Rồng Sao Đen sẽ mở lúc 20:00 24/12/2026
+[22:04:03] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản nv_1.0.0-beta).
+[22:09:03] [INFO] Đang lưu dữ liệu toàn bộ người chơi...
+[22:14:03] [INFO] Đang lưu dữ liệu toàn bộ người chơi...
+[22:19:03] [INFO] Đang lưu dữ liệu toàn bộ người chơi...
+[22:24:03] [INFO] Đang lưu dữ liệu toàn bộ người chơi...
+[22:40:14] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
+[22:40:14] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[22:40:14] [INFO] Ngọc Rồng Sao Đen sẽ mở lúc 20:00 24/12/2026
+[22:40:14] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản nv_1.0.0-beta).
+[22:45:14] [INFO] Đang lưu dữ liệu toàn bộ người chơi...
+[22:53:31] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
+[22:53:32] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[22:53:32] [INFO] Ngọc Rồng Sao Đen sẽ mở lúc 20:00 24/12/2026
+[22:53:32] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản nv_1.0.0-beta).

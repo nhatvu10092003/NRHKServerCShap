@@ -1,0 +1,15 @@
+{
+  "host": "127.0.0.1",
+  "port": 3306,
+  "database": "ngocrong",
+  "user": "root",
+  "password": "",
+  "pool": {
+    "minSize": 32,
+    "maxSize": 128,
+    "connectionTimeoutMs": 30000,
+    "idleTimeoutMs": 600000,
+    "maxLifetimeMs": 1800000
+  },
+  "charset": "utf8mb4"
+}

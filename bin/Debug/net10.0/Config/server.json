@@ -1,0 +1,33 @@
+{
+  "server": {
+    "id": 1,
+    "name": "Ngọc Rồng Hoàn Ký",
+    "host": "0.0.0.0",
+    "port": 14445,
+    "voicePort": 14446,
+    "redirect": false,
+    "backlog": 10000,
+    "maxSessionsPerIp": 5,
+    "whitelistIp": "222.252.0.116",
+    "autoSaveDelayMs": 300000,
+    "pingIntervalMs": 600000,
+    "timeoutMs": 600000,
+    "heartbeatIntervalSeconds": 5,
+    "sendQueueLimit": 2048,
+    "sendBatchWindowMs": 2,
+    "sendBatchMaxMessages": 50
+  },
+  "versions": {
+    "clientVersionPc": "0.0.7",
+    "clientVersionMobile": "0.0.7",
+    "dataVersion": 1,
+    "itemVersion": 1,
+    "mapVersion": 4,
+    "skillVersion": 1
+  },
+  "cluster": {
+    "servers": [
+      { "name": "Ngọc Rồng Hoàn Ký 1", "host": "127.0.0.1", "port": 14445, "flag": 0 }
+    ]
+  }
+}

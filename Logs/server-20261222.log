@@ -1,0 +1,175 @@
+[22:11:35] [WARN] Không đọc được cấu hình bảo mật từ cơ sở dữ liệu: Connect Timeout expired.
+[22:11:37] [WARN] Không đặt lại trạng thái offline: Connect Timeout expired.
+[22:11:38] [ERROR] Khởi động máy chủ thất bại: Connect Timeout expired.
+Khởi động máy chủ thất bại: Connect Timeout expired.
+MySqlConnector.MySqlException (0x80004005): Connect Timeout expired.
+ ---> MySqlConnector.MySqlException (0x80004005): Connect Timeout expired.
+   at MySqlConnector.Core.ServerSession.OpenTcpSocketAsync(ConnectionSettings cs, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1266
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 427
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 697
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 702
+   at MySqlConnector.Core.ConnectionPool.CreateMinimumPooledSessions(MySqlConnection connection, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 413
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 39
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1092
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1114
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 567
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 522
+   at NgocRongHoanKy.Database.Database.OpenConnection() in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 36
+   at NgocRongHoanKy.Database.Database.Query(String sql, MySqlParameter[] parameters) in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 43
+   at NgocRongHoanKy.Repositories.GameDataRepository.LoadItemOptionTemplates() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\GameDataRepository.cs:line 25
+   at NgocRongHoanKy.Server.ServerData.Load(ServerConfig config) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\ServerData.cs:line 86
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 84
+   at NgocRongHoanKy.Program.Main(String[] args) in D:\NRO\NgocRongHoanKy_Server_CShap\Program.cs:line 28
+[22:11:58] [WARN] Không đọc được cấu hình bảo mật từ cơ sở dữ liệu: Connect Timeout expired.
+[22:11:59] [WARN] Không đặt lại trạng thái offline: Connect Timeout expired.
+[22:12:00] [ERROR] Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Connect Timeout expired.
+Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Connect Timeout expired.
+MySqlConnector.MySqlException (0x80004005): Connect Timeout expired.
+ ---> MySqlConnector.MySqlException (0x80004005): Connect Timeout expired.
+   at MySqlConnector.Core.ServerSession.OpenTcpSocketAsync(ConnectionSettings cs, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1266
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 427
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 697
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 702
+   at MySqlConnector.Core.ConnectionPool.CreateMinimumPooledSessions(MySqlConnection connection, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 413
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 39
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1092
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1114
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 567
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 522
+   at NgocRongHoanKy.Database.Database.OpenConnection() in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 36
+   at NgocRongHoanKy.Database.Database.Query(String sql, MySqlParameter[] parameters) in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 43
+   at NgocRongHoanKy.Repositories.GameDataRepository.LoadItemOptionTemplates() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\GameDataRepository.cs:line 25
+   at NgocRongHoanKy.Server.ServerData.Load(ServerConfig config) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\ServerData.cs:line 86
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 86
+[22:12:00] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14455
+[22:12:00] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản 0.0.7).
+[22:18:30] [WARN] Không đọc được cấu hình bảo mật từ cơ sở dữ liệu: Unable to connect to any of the specified MySQL hosts.
+[22:18:34] [WARN] Không đặt lại trạng thái offline: Unable to connect to any of the specified MySQL hosts.
+[22:18:38] [ERROR] Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Unable to connect to any of the specified MySQL hosts.
+Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Unable to connect to any of the specified MySQL hosts.
+MySqlConnector.MySqlException (0x80004005): Unable to connect to any of the specified MySQL hosts.
+   at MySqlConnector.Core.ServerSession.OpenTcpSocketAsync(ConnectionSettings cs, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1398
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 443
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 714
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 719
+   at MySqlConnector.Core.ConnectionPool.CreateMinimumPooledSessions(MySqlConnection connection, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 423
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 41
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1118
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 585
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 512
+   at NgocRongHoanKy.Database.Database.OpenConnection() in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 36
+   at NgocRongHoanKy.Database.Database.Query(String sql, MySqlParameter[] parameters) in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 43
+   at NgocRongHoanKy.Repositories.GameDataRepository.LoadItemOptionTemplates() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\GameDataRepository.cs:line 25
+   at NgocRongHoanKy.Server.ServerData.Load(ServerConfig config) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\ServerData.cs:line 88
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 86
+[22:18:38] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[22:18:38] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản 0.0.7).
+[22:58:19] [WARN] Không đọc được cấu hình bảo mật từ cơ sở dữ liệu: Unable to connect to any of the specified MySQL hosts.
+[22:58:23] [WARN] Không đặt lại trạng thái offline: Unable to connect to any of the specified MySQL hosts.
+[22:58:27] [ERROR] Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Unable to connect to any of the specified MySQL hosts.
+Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Unable to connect to any of the specified MySQL hosts.
+MySqlConnector.MySqlException (0x80004005): Unable to connect to any of the specified MySQL hosts.
+   at MySqlConnector.Core.ServerSession.OpenTcpSocketAsync(ConnectionSettings cs, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1398
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 443
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 714
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 719
+   at MySqlConnector.Core.ConnectionPool.CreateMinimumPooledSessions(MySqlConnection connection, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 423
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 41
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1118
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 585
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 512
+   at NgocRongHoanKy.Database.Database.OpenConnection() in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 36
+   at NgocRongHoanKy.Database.Database.Query(String sql, MySqlParameter[] parameters) in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 43
+   at NgocRongHoanKy.Repositories.GameDataRepository.LoadItemOptionTemplates() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\GameDataRepository.cs:line 25
+   at NgocRongHoanKy.Server.ServerData.Load(ServerConfig config) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\ServerData.cs:line 88
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 86
+[22:58:28] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[22:58:28] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản 0.0.7).
+[22:59:56] [WARN] Không đọc được cấu hình bảo mật từ cơ sở dữ liệu: Unable to connect to any of the specified MySQL hosts.
+[23:02:05] [WARN] Không đọc được cấu hình bảo mật từ cơ sở dữ liệu: Unable to connect to any of the specified MySQL hosts.
+[23:53:57] [WARN] Không đọc được cấu hình bảo mật từ cơ sở dữ liệu: Unknown database 'nrobaby'
+[23:53:57] [WARN] Không đặt lại trạng thái offline: Unknown database 'nrobaby'
+[23:53:57] [ERROR] Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Unknown database 'nrobaby'
+Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Unknown database 'nrobaby'
+MySqlConnector.MySqlException (0x80004005): Unknown database 'nrobaby'
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1203
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 543
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 714
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 719
+   at MySqlConnector.Core.ConnectionPool.CreateMinimumPooledSessions(MySqlConnection connection, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 423
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 41
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1118
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 585
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 512
+   at NgocRongHoanKy.Database.Database.OpenConnection() in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 36
+   at NgocRongHoanKy.Database.Database.Query(String sql, MySqlParameter[] parameters) in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 43
+   at NgocRongHoanKy.Repositories.GameDataRepository.LoadItemOptionTemplates() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\GameDataRepository.cs:line 25
+   at NgocRongHoanKy.Server.ServerData.Load(ServerConfig config) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\ServerData.cs:line 88
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 86
+[23:53:57] [ERROR] ClanService.EnsureLoaded: Unknown database 'nrobaby'
+ClanService.EnsureLoaded: Unknown database 'nrobaby'
+MySqlConnector.MySqlException (0x80004005): Unknown database 'nrobaby'
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1203
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 543
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 714
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 719
+   at MySqlConnector.Core.ConnectionPool.CreateMinimumPooledSessions(MySqlConnection connection, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 423
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 41
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1118
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 585
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 512
+   at NgocRongHoanKy.Database.Database.OpenConnection() in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 36
+   at NgocRongHoanKy.Database.Database.Query(String sql, MySqlParameter[] parameters) in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 43
+   at NgocRongHoanKy.Repositories.ClanRepository.LoadClans() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\ClanRepository.cs:line 23
+   at NgocRongHoanKy.Game.Social.ClanService.EnsureLoaded() in D:\NRO\NgocRongHoanKy_Server_CShap\Game\Social\ClanService.cs:line 51
+[23:53:57] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[23:53:57] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản 0.0.7).
+[23:55:40] [WARN] Không đọc được cấu hình bảo mật từ cơ sở dữ liệu: Unknown database 'nrobaby'
+[23:55:40] [WARN] Không đặt lại trạng thái offline: Unknown database 'nrobaby'
+[23:55:40] [ERROR] Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Unknown database 'nrobaby'
+Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: Unknown database 'nrobaby'
+MySqlConnector.MySqlException (0x80004005): Unknown database 'nrobaby'
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1203
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 543
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 714
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 719
+   at MySqlConnector.Core.ConnectionPool.CreateMinimumPooledSessions(MySqlConnection connection, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 423
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 41
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1118
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 585
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 512
+   at NgocRongHoanKy.Database.Database.OpenConnection() in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 36
+   at NgocRongHoanKy.Database.Database.Query(String sql, MySqlParameter[] parameters) in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 43
+   at NgocRongHoanKy.Repositories.GameDataRepository.LoadItemOptionTemplates() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\GameDataRepository.cs:line 25
+   at NgocRongHoanKy.Server.ServerData.Load(ServerConfig config) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\ServerData.cs:line 88
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 86
+[23:55:40] [ERROR] ClanService.EnsureLoaded: Unknown database 'nrobaby'
+ClanService.EnsureLoaded: Unknown database 'nrobaby'
+MySqlConnector.MySqlException (0x80004005): Unknown database 'nrobaby'
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1203
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 543
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 714
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 719
+   at MySqlConnector.Core.ConnectionPool.CreateMinimumPooledSessions(MySqlConnection connection, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 423
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 41
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1118
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 585
+   at MySqlConnector.MySqlConnection.Open() in /_/src/MySqlConnector/MySqlConnection.cs:line 512
+   at NgocRongHoanKy.Database.Database.OpenConnection() in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 36
+   at NgocRongHoanKy.Database.Database.Query(String sql, MySqlParameter[] parameters) in D:\NRO\NgocRongHoanKy_Server_CShap\Database\Database.cs:line 43
+   at NgocRongHoanKy.Repositories.ClanRepository.LoadClans() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\ClanRepository.cs:line 23
+   at NgocRongHoanKy.Game.Social.ClanService.EnsureLoaded() in D:\NRO\NgocRongHoanKy_Server_CShap\Game\Social\ClanService.cs:line 51
+[23:55:40] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[23:55:40] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản 0.0.7).
+[23:56:30] [INFO] Cấu hình ma trận: PC MOD=1247892793, Mobile MOD=4294967291
+[23:56:30] [ERROR] Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+Không thể nạp dữ liệu game từ cơ sở dữ liệu. Máy chủ sẽ chạy ở chế độ thiếu dữ liệu.: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+System.InvalidOperationException: The requested operation requires an element of type 'Number', but the target element has type 'String'.
+   at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.TryGetValue(Int32 index, Int32& value)
+   at System.Text.Json.JsonElement.GetInt32()
+   at NgocRongHoanKy.Repositories.GameDataRepository.LoadItemTemplates() in D:\NRO\NgocRongHoanKy_Server_CShap\Repositories\GameDataRepository.cs:line 107
+   at NgocRongHoanKy.Server.ServerData.Load(ServerConfig config) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\ServerData.cs:line 89
+   at NgocRongHoanKy.Server.DragonBallServer.Start(String configDirectory) in D:\NRO\NgocRongHoanKy_Server_CShap\Server\DragonBallServer.cs:line 86
+[23:56:30] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[23:56:30] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản 0.0.7).

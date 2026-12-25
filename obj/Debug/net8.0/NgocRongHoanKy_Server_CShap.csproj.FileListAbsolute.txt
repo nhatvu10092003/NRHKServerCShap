@@ -1,0 +1,16 @@
+D:\NRO\NgocRongHoanKy_Server_CShap\obj\Debug\net8.0\NgocRongHoanKy_Server_CShap.GeneratedMSBuildEditorConfig.editorconfig
+D:\NRO\NgocRongHoanKy_Server_CShap\obj\Debug\net8.0\NgocRongHoanKy_Server_CShap.AssemblyInfoInputs.cache
+D:\NRO\NgocRongHoanKy_Server_CShap\obj\Debug\net8.0\NgocRongHoanKy_Server_CShap.AssemblyInfo.cs
+D:\NRO\NgocRongHoanKy_Server_CShap\obj\Debug\net8.0\NgocRongHoanKy_Server_CShap.csproj.CoreCompileInputs.cache
+D:\NRO\NgocRongHoanKy_Server_CShap\bin\Debug\net8.0\NgocRongHoanKy_Server_CShap.exe
+D:\NRO\NgocRongHoanKy_Server_CShap\bin\Debug\net8.0\NgocRongHoanKy_Server_CShap.deps.json
+D:\NRO\NgocRongHoanKy_Server_CShap\bin\Debug\net8.0\NgocRongHoanKy_Server_CShap.runtimeconfig.json
+D:\NRO\NgocRongHoanKy_Server_CShap\bin\Debug\net8.0\NgocRongHoanKy_Server_CShap.runtimeconfig.dev.json
+D:\NRO\NgocRongHoanKy_Server_CShap\bin\Debug\net8.0\NgocRongHoanKy_Server_CShap.dll
+D:\NRO\NgocRongHoanKy_Server_CShap\bin\Debug\net8.0\NgocRongHoanKy_Server_CShap.pdb
+D:\NRO\NgocRongHoanKy_Server_CShap\obj\Debug\net8.0\NgocRongHoanKy_Server_CShap.dll
+D:\NRO\NgocRongHoanKy_Server_CShap\obj\Debug\net8.0\refint\NgocRongHoanKy_Server_CShap.dll
+D:\NRO\NgocRongHoanKy_Server_CShap\obj\Debug\net8.0\NgocRongHoanKy_Server_CShap.pdb
+D:\NRO\NgocRongHoanKy_Server_CShap\obj\Debug\net8.0\NgocRongHoanKy_Server_CShap.genruntimeconfig.cache
+D:\NRO\NgocRongHoanKy_Server_CShap\obj\Debug\net8.0\ref\NgocRongHoanKy_Server_CShap.dll
+D:\NRO\NgocRongHoanKy_Server_CShap\obj\Debug\net8.0\NgocRong.7B386F12.Up2Date

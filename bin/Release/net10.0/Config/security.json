@@ -1,0 +1,31 @@
+{
+  "matrixChallenge": {
+    "enabled": true,
+    "matrixSize": 5,
+    "pcMod": 4294967291,
+    "mobileMod": 4294967291,
+    "pcSecret": "",
+    "mobileSecret": "",
+    "pc": {
+      "deviceIds": [0],
+      "mod": 4294967291,
+      "keyFile": "Config/Security/matrix_pc.key"
+    },
+    "mobile": {
+      "deviceIds": [1, 2],
+      "mod": 4294967291,
+      "key": "NRO_HOAN_KY_MOBILE_MATRIX_SECRET_2026"
+    }
+  },
+  "ecc": {
+    "enabled": false,
+    "curve": "NIST P-256"
+  },
+  "multiLayerCrypto": {
+    "enabled": true,
+    "challengeTimeoutSeconds": 30,
+    "maxFailures": 5
+  },
+  "validDllCheck": true,
+  "bcryptEnabled": false
+}

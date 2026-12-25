@@ -1,0 +1,34 @@
+{
+  "exp": 5,
+  "itemQuantityMax": 1000000,
+  "dataVersion": 1,
+  "itemVersion": 1,
+  "mapVersion": 4,
+  "skillVersion": 1,
+  "displayServerVersion": "nv_1.0.0-beta",
+  "websiteUrl": "nrhk.nvstudio.site",
+  "slogan": "Chào mừng bạn đến với Ngọc Rồng Hoàn Ký",
+  "abbreviation": "NRHK",
+  "features": {
+    "maintenance": false,
+    "modeAdmin": false,
+    "modeComingSoon": false,
+    "comingSoonYear": 2025,
+    "comingSoonMonth": 8,
+    "comingSoonDay": 31,
+    "comingSoonHour": 17,
+    "comingSoonMinute": 30,
+    "npcBoMong": true,
+    "modeMapTet": true,
+    "modeMapNoel": false,
+    "guestLoginEnabled": true,
+    "guestLoginMessage": "Vui lòng đăng ký tài khoản tại nrhk.nvstudio.site"
+  },
+  "messages": {
+    "registerAtWebsite": "Vui lòng đăng ký tài khoản tại nrhk.nvstudio.site",
+    "inputCard": "Bạn hãy truy cập trang nrhk.nvstudio.site để nạp tiền nhé",
+    "modeAdmin": "Quản trị viên đang can thiệp game, vui lòng không sử dụng lỗi hoặc công cụ thứ ba",
+    "comingSoon": "Games sắp ra mắt rồi đó, chờ thêm chút nhé",
+    "login2": "Vui lòng đăng ký tài khoản tại sieusaongocrong.com"
+  }
+}

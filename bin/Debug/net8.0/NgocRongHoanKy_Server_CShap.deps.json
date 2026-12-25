@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "NgocRongHoanKy_Server_CShap/1.0.0": {
+        "runtime": {
+          "NgocRongHoanKy_Server_CShap.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "NgocRongHoanKy_Server_CShap/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
