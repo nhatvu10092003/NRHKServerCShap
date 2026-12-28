@@ -58,6 +58,7 @@ public sealed partial class Player
     public short PetAvatar { get; set; }
 
     public long Gold { get; set; }
+    public long BoxCoin { get; set; }
     public int Diamond { get; set; }
     public int DiamondLock { get; set; }
     public int NumberCellBag { get; set; } = 20;
@@ -102,6 +103,14 @@ public sealed partial class Player
     public int TypeTrainning { get; set; }
     public MabuEggState? MabuEgg { get; set; }
     public MiniDiscipleState? MiniDisciple { get; set; }
+    public int PointBoMong { get; set; }
+    public int CountNhiemVuBoMong { get; set; }
+    public long LastResetNvBoMong { get; set; }
+    public int LastCoinValue { get; set; }
+    public int CountTaskCompletedToday { get; set; }
+    public BoMongMission? CurrentNhiemVuBoMong { get; set; }
+    public long TrainStartTime { get; set; }
+    public long TrainDurationAccumulated { get; set; }
 
     public bool IsBot { get; set; }
     public int TestCharId { get; set; } = -1;
@@ -159,7 +168,12 @@ public sealed partial class Player
             AchievementData = data.Achievement,
             TimePlayed = data.TimePlayed,
             TypeTrainning = data.TypeTrainning,
-            ResetTime = data.ResetTime
+            ResetTime = data.ResetTime,
+            PointBoMong = data.PointBoMong,
+            CountNhiemVuBoMong = data.CountNhiemVuBoMong,
+            LastResetNvBoMong = data.LastResetNvBoMong,
+            LastCoinValue = data.LastCoinValue,
+            CountTaskCompletedToday = data.CountTaskCompletedToday
         };
 
         player.ItemBody = new Item?[15];
@@ -560,7 +574,12 @@ public sealed partial class Player
             ResetTime = ResetTime ?? DateTime.Now,
             DataDHVT23 = DataDHVT23,
             Thoivang = Thoivang,
-            DropItem = DropItem
+            DropItem = DropItem,
+            PointBoMong = PointBoMong,
+            CountNhiemVuBoMong = CountNhiemVuBoMong,
+            LastResetNvBoMong = LastResetNvBoMong,
+            LastCoinValue = LastCoinValue,
+            CountTaskCompletedToday = CountTaskCompletedToday
         };
     }
 
@@ -587,6 +606,8 @@ public sealed partial class Player
         if (IsHuman)
         {
             MabuEgg = MabuEggService.Load(this);
+            BoMongService.LoadMission(this);
+            BoMongService.SyncDatSm(this);
         }
         var map = Map;
         if (map is null)
@@ -640,6 +661,10 @@ public sealed partial class Player
             }
         }
 
+        if (IsHuman)
+        {
+            BoMongService.CheckDatSmAfterLogin(this);
+        }
         new PlayerRepository().SetOnline(Id, 1);
         LastSaveData = JavaTime.CurrentTimeMillis();
 

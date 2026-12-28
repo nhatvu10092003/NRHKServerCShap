@@ -43,6 +43,9 @@ public sealed partial class MessageHandler
                 case Command.CHAT_PLAYER:
                     ChatService.ChatPlayer(player, reader);
                     break;
+                case Command.CHAT_PRIVATE:
+                    ChatService.ChatPrivate(player, reader);
+                    break;
                 case Command.CHANGE_FLAG:
                     FlagService.HandleChangeFlag(player, reader);
                     break;
@@ -135,6 +138,7 @@ public sealed partial class MessageHandler
         {
             case Command.CHAT_THEGIOI_CLIENT:
             case Command.CHAT_PLAYER:
+            case Command.CHAT_PRIVATE:
             case Command.CHANGE_FLAG:
             case Command.FRIEND:
             case Command.FRIEND_INVITE:

@@ -8,6 +8,7 @@
 //            công thức và giới hạn mốc sức mạnh của nhân vật.
 // ============================================================================
 
+using NgocRongHoanKy.Game.Skills;
 using NgocRongHoanKy.Game.Tasks;
 using NgocRongHoanKy.Server;
 using NgocRongHoanKy.Utils;
@@ -131,5 +132,51 @@ public sealed partial class Player
         {
             TaskService.TaskNext(this);
         }
+    }
+
+    /// <summary>Nâng cấp kỹ năng đã học bằng tiềm năng theo mã mẫu kỹ năng.</summary>
+    public void UpSkill(short templateId, byte point)
+    {
+        if (IsDead() || point == 0)
+        {
+            return;
+        }
+        Skill? skill = GetSkill(templateId);
+        if (skill?.Template is null)
+        {
+            return;
+        }
+        int levels = Math.Min(point, Math.Max(1, skill.Template.Skills.Count));
+        bool changed = false;
+        for (int i = 0; i < levels; i++)
+        {
+            Skill? next = skill.Template.FindSkill(skill.Point + 1);
+            if (next is null)
+            {
+                Service.SendThongBao($"{skill.Template.Name} đã đạt cấp tối đa");
+                break;
+            }
+            long require = next.PowerRequire;
+            if (Info.Potential < require)
+            {
+                Service.ServerMessage2($"Bạn còn thiếu {Utils.Utils.FormatNumber(require - Info.Potential)} tiềm năng để nâng {skill.Template.Name}");
+                break;
+            }
+            Info.Potential -= require;
+            int index = Skills.IndexOf(skill);
+            skill = next.Clone();
+            if (index >= 0)
+            {
+                Skills[index] = skill;
+            }
+            changed = true;
+        }
+        if (!changed)
+        {
+            return;
+        }
+        Service.LoadSkill();
+        Service.LoadPoint();
+        SaveData();
     }
 }

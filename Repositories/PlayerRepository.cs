@@ -96,18 +96,25 @@ public sealed class PlayerRepository
             Database.Database.Param("@thoivang", data.Thoivang),
             Database.Database.Param("@drop_item", data.DropItem),
             Database.Database.Param("@create_time", data.CreateTime ?? DateTime.Now),
-            Database.Database.Param("@reset_time", data.ResetTime ?? DateTime.Now)
+            Database.Database.Param("@reset_time", data.ResetTime ?? DateTime.Now),
+            Database.Database.Param("@point_bo_mong", data.PointBoMong),
+            Database.Database.Param("@count_nhiem_vu_bo_mong", data.CountNhiemVuBoMong),
+            Database.Database.Param("@last_reset_nv_bo_mong", data.LastResetNvBoMong),
+            Database.Database.Param("@last_coin_value", data.LastCoinValue),
+            Database.Database.Param("@count_task_completed_today", data.CountTaskCompletedToday)
         };
         const string sql = "INSERT INTO nr_player (user_id, server_id, name, gender, class_id, head, task, gold, gem, gem_lock, " +
             "item_bag, item_body, item_box, box_crack_ball, map, skill, info, clan, shortcut, magic_tree, number_cell_bag, " +
             "number_cell_box, friend, enemy, ship, fusion, porata, item_time, amulet, achievement, time_played, " +
             "type_trainning, online, time_at_split_fusion, head2, body, leg, collection_book, " +
-            "count_number_of_specialskill_changes, special_skill, dataDHVT23, thoivang, drop_item, create_time, reset_time) VALUES (" +
+            "count_number_of_specialskill_changes, special_skill, dataDHVT23, thoivang, drop_item, create_time, reset_time, " +
+            "point_bo_mong, count_nhiem_vu_bo_mong, last_reset_nv_bo_mong, last_coin_value, count_task_completed_today) VALUES (" +
             "@user_id, @server_id, @name, @gender, @class_id, @head, @task, @gold, @gem, @gem_lock, " +
             "@item_bag, @item_body, @item_box, @box_crack_ball, @map, @skill, @info, @clan, @shortcut, @magic_tree, @number_cell_bag, " +
             "@number_cell_box, @friend, @enemy, @ship, @fusion, @porata, @item_time, @amulet, @achievement, @time_played, " +
             "@type_trainning, @online, @time_at_split_fusion, @head2, @body, @leg, @collection_book, " +
-            "@count_number_of_specialskill_changes, @special_skill, @dataDHVT23, @thoivang, @drop_item, @create_time, @reset_time)";
+            "@count_number_of_specialskill_changes, @special_skill, @dataDHVT23, @thoivang, @drop_item, @create_time, @reset_time, " +
+            "@point_bo_mong, @count_nhiem_vu_bo_mong, @last_reset_nv_bo_mong, @last_coin_value, @count_task_completed_today)";
         return (int)Database.Database.ExecuteInsert(sql, parameters.ToArray());
     }
 
@@ -175,7 +182,10 @@ public sealed class PlayerRepository
             "time_at_split_fusion = @time_at_split_fusion, head2 = @head2, body = @body, leg = @leg, porata = @porata, " +
             "collection_book = @collection_book, special_skill = @special_skill, " +
             "count_number_of_specialskill_changes = @count_number_of_specialskill_changes, reset_time = @reset_time, " +
-            "dataDHVT23 = @dataDHVT23, thoivang = @thoivang, drop_item = @drop_item WHERE id = @id";
+            "dataDHVT23 = @dataDHVT23, thoivang = @thoivang, drop_item = @drop_item, " +
+            "point_bo_mong = @point_bo_mong, count_nhiem_vu_bo_mong = @count_nhiem_vu_bo_mong, " +
+            "last_reset_nv_bo_mong = @last_reset_nv_bo_mong, last_coin_value = @last_coin_value, " +
+            "count_task_completed_today = @count_task_completed_today WHERE id = @id";
         Database.Database.Execute(sql,
             Database.Database.Param("@task", d.Task),
             Database.Database.Param("@gold", d.Gold),
@@ -216,6 +226,11 @@ public sealed class PlayerRepository
             Database.Database.Param("@dataDHVT23", d.DataDHVT23),
             Database.Database.Param("@thoivang", d.Thoivang),
             Database.Database.Param("@drop_item", d.DropItem),
+            Database.Database.Param("@point_bo_mong", d.PointBoMong),
+            Database.Database.Param("@count_nhiem_vu_bo_mong", d.CountNhiemVuBoMong),
+            Database.Database.Param("@last_reset_nv_bo_mong", d.LastResetNvBoMong),
+            Database.Database.Param("@last_coin_value", d.LastCoinValue),
+            Database.Database.Param("@count_task_completed_today", d.CountTaskCompletedToday),
             Database.Database.Param("@id", d.Id));
     }
 }

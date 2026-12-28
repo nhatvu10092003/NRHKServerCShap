@@ -299,11 +299,92 @@ public sealed partial class Player
                 _lastThirtySecondsTick = now;
                 TickThirtySeconds();
             }
+            UpdateResetDay(now);
         }
         catch (Exception ex)
         {
             Log.Error("Player.TickEffects", ex);
         }
+    }
+
+    /// <summary>Đặt lại trừ điểm hoạt động và vật phẩm có thời hạn khi sang ngày mới.</summary>
+    private void UpdateResetDay(long now)
+    {
+        if (!IsHuman)
+        {
+            return;
+        }
+        if (ResetTime is null)
+        {
+            ResetTime = DateTime.Now;
+            return;
+        }
+        int day = Utils.Utils.GetCountDay(ResetTime.Value);
+        if (day <= 0)
+        {
+            return;
+        }
+        ResetTime = DateTime.Now;
+        if (Info.ActivePoint > 0)
+        {
+            Info.ActivePoint--;
+            Service.UpdateActivePoint();
+        }
+        bool isUpdateBag = false;
+        for (int i = 0; i < ItemBag.Length; i++)
+        {
+            Item? item = ItemBag[i];
+            if (item is null)
+            {
+                continue;
+            }
+            foreach (ItemOption option in item.ItemOptions)
+            {
+                if (option is null || option.Id != 93)
+                {
+                    continue;
+                }
+                option.Param -= day;
+                if (option.Param <= 0)
+                {
+                    ItemBag[i] = null;
+                }
+                isUpdateBag = true;
+                break;
+            }
+        }
+        if (isUpdateBag)
+        {
+            Service.SetItemBag();
+        }
+        bool isUpdateBox = false;
+        for (int i = 0; i < ItemBox.Length; i++)
+        {
+            Item? item = ItemBox[i];
+            if (item is null)
+            {
+                continue;
+            }
+            foreach (ItemOption option in item.ItemOptions)
+            {
+                if (option is null || option.Id != 93)
+                {
+                    continue;
+                }
+                option.Param -= day;
+                if (option.Param <= 0)
+                {
+                    ItemBox[i] = null;
+                }
+                isUpdateBox = true;
+                break;
+            }
+        }
+        if (isUpdateBox)
+        {
+            Service.SetItemBox();
+        }
+        _ = now;
     }
 
     private void UpdateAutoTaskProgress()
@@ -1246,48 +1327,45 @@ public sealed partial class Player
             {
                 return;
             }
-            int id = reader.ReadInt();
-            if (id == 0)
+            while (reader.Available >= 8)
             {
-                // Tấn công quái phụ thể (mobMe) của người chơi khác
-                if (reader.Available < 4)
+                int id = reader.ReadInt();
+                int tempId = reader.ReadInt();
+                if (id == 0)
                 {
-                    return;
-                }
-                int ownerId = reader.ReadInt();
-                var owner = zone.FindCharById(ownerId);
-                if (owner is not null && MeCanAttackOtherPlayer(owner))
-                {
-                    var mobMe = owner.MobMe;
-                    if (mobMe is not null)
+                    // Tấn công quái phụ thể (mobMe) của người chơi khác
+                    var owner = zone.FindCharById(tempId);
+                    if (owner is not null && MeCanAttackOtherPlayer(owner))
                     {
-                        CombatService.AttackNpc(zone, this, mobMe, true);
-                        if (mobMe.Hp <= 0)
+                        var mobMe = owner.MobMe;
+                        if (mobMe is not null && !mobMe.IsDead())
                         {
-                            Service.MobMeUpdate(owner, null, -1, (byte)255, (byte)6);
-                            owner.MobMe = null;
+                            Hold?.Close();
+                            IsHeld = false;
+                            CombatService.AttackNpc(zone, this, mobMe, true);
+                            if (mobMe.Hp <= 0)
+                            {
+                                Service.MobMeUpdate(owner, null, -1, (byte)255, (byte)6);
+                                owner.MobMe = null;
+                            }
                         }
                     }
+                    continue;
                 }
-                return;
+                var mob = zone.FindMobById(id);
+                if (mob is null)
+                {
+                    mob = zone.FindMobByTemplateId(tempId, false);
+                }
+                if (mob is null || mob.Status != 4 || mob.IsDead())
+                {
+                    continue;
+                }
+                Hold?.Close();
+                IsHeld = false;
+                CombatService.AttackNpc(zone, this, mob, false);
             }
-            var mob = zone.FindMobById(id);
-            if (reader.Available < 4)
-            {
-                return;
-            }
-            int tempId = reader.ReadInt();
-            if (mob is null)
-            {
-                mob = zone.FindMobByTemplateId(tempId, false);
-            }
-            if (mob is null || mob.Status != 4)
-            {
-                return;
-            }
-            Hold?.Close();
-            IsHeld = false;
-            CombatService.AttackNpc(zone, this, mob, false);
+            ConsumeTrailingDirection(reader);
         }
         catch (Exception ex)
         {
@@ -1313,8 +1391,43 @@ public sealed partial class Player
             {
                 return;
             }
-            int id = reader.ReadInt();
-            if (id == Id)
+            var zone = Zone;
+            if (zone is null)
+            {
+                return;
+            }
+            while (reader.Available >= 4)
+            {
+                int id = reader.ReadInt();
+                if (id == Id || id < 0)
+                {
+                    continue;
+                }
+                AttackPlayerById(zone, id);
+            }
+            ConsumeTrailingDirection(reader);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Player.AttackPlayer", ex);
+        }
+    }
+
+    /// <summary>Tấn công cả quái và người chơi trong một gói tin (PLAYER_ATTACK_N_P / PLAYER_ATTACK_P_N).</summary>
+    public void AttackNpcAndPlayer(Message message)
+    {
+        try
+        {
+            if (!MeCanAttack())
+            {
+                return;
+            }
+            if (IsRecoveryEnergy)
+            {
+                StopRecoveryEnergy();
+            }
+            var reader = message.Reader;
+            if (reader.Available < 1)
             {
                 return;
             }
@@ -1323,22 +1436,115 @@ public sealed partial class Player
             {
                 return;
             }
-            var target = zone.FindCharById(id);
-            if (target is null || ReferenceEquals(target, this))
+            int mobCount = reader.ReadByte();
+            var mobIds = new List<int>(mobCount);
+            for (int i = 0; i < mobCount && reader.Available >= 4; i++)
             {
-                return;
+                mobIds.Add(reader.ReadInt());
             }
-            var select = Select;
-            if (MeCanAttackOtherPlayer(target) || (select is not null && select.Template.Id == SkillIds.TriThuong))
+            foreach (int mobId in mobIds)
             {
-                Hold?.Close();
-                IsHeld = false;
-                CombatService.AttackPlayer(zone, this, target);
+                AttackMobById(zone, mobId);
             }
+            while (reader.Available >= 5)
+            {
+                int charId = reader.ReadInt();
+                if (charId <= 0 || charId == Id)
+                {
+                    continue;
+                }
+                AttackPlayerById(zone, charId);
+            }
+            ConsumeTrailingDirection(reader);
         }
         catch (Exception ex)
         {
-            Log.Error("Player.AttackPlayer", ex);
+            Log.Error("Player.AttackNpcAndPlayer", ex);
+        }
+    }
+
+    private void AttackMobById(Zone zone, int mobId)
+    {
+        if (mobId <= 0)
+        {
+            return;
+        }
+        var mob = zone.FindMobById(mobId);
+        if (mob is null)
+        {
+            mob = zone.FindMobByTemplateId(mobId, false);
+        }
+        if (mob is null || mob.Status != 4 || mob.IsDead())
+        {
+            return;
+        }
+        Hold?.Close();
+        IsHeld = false;
+        CombatService.AttackNpc(zone, this, mob, false);
+    }
+
+    private void AttackPlayerById(Zone zone, int charId)
+    {
+        var target = zone.FindCharById(charId);
+        if (target is null || ReferenceEquals(target, this))
+        {
+            return;
+        }
+        var select = Select;
+        if (MeCanAttackOtherPlayer(target) || (select is not null && select.Template.Id == SkillIds.TriThuong))
+        {
+            Hold?.Close();
+            IsHeld = false;
+            CombatService.AttackPlayer(zone, this, target);
+        }
+    }
+
+    private static void ConsumeTrailingDirection(FastDataInputStream reader)
+    {
+        if (reader.Available >= 1)
+        {
+            reader.ReadByte();
+        }
+    }
+
+    /// <summary>Ném một vật phẩm trong hành trang xuống đất (lệnh ME_THROW).</summary>
+    public void ThrowBagItem(byte index)
+    {
+        try
+        {
+            if (IsDeadFlag || Zone?.Map is null)
+            {
+                return;
+            }
+            if (index < 0 || index >= ItemBag.Length)
+            {
+                return;
+            }
+            var item = ItemBag[index];
+            if (item is null || item.IsNull())
+            {
+                return;
+            }
+            item.IndexUI = index;
+            ItemBag[index] = null;
+            short x = X;
+            short y = Zone.Map.CollisionLand(x, Y);
+            var itemMap = new ItemMapRuntime(Zone.NextItemMapId())
+            {
+                Item = item,
+                X = x,
+                Y = y,
+                PlayerId = Id,
+                ThrowTime = JavaTime.CurrentTimeMillis()
+            };
+            Zone.AddItemMap(itemMap);
+            Service.ThrowItem(this, itemMap);
+            Service.UpdateBag(index, 0);
+            SaveData();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Player.ThrowBagItem", ex);
         }
     }
 

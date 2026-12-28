@@ -9,6 +9,7 @@
 // ============================================================================
 
 using System.Text.Json;
+using NgocRongHoanKy.Game.Extras;
 using NgocRongHoanKy.Game.Items;
 using NgocRongHoanKy.Game.Players;
 using NgocRongHoanKy.Game.Skills;
@@ -338,6 +339,7 @@ public static class TaskService
                 if (oldTemplate.RewardPower > 0)
                 {
                     player.Info.Power += oldTemplate.RewardPower;
+                    BoMongService.CheckDatSm(player, 0);
                     player.Service.SendThongBao($"Bạn được thưởng {oldTemplate.RewardPower} sức mạnh");
                 }
                 if (oldTemplate.RewardPotential > 0)
@@ -361,6 +363,7 @@ public static class TaskService
         player.TaskMain = new TaskState { Id = taskId, Count = 0, Index = 0, LastTask = NowStamp() };
         player.Service.SendTask();
         player.Service.LoadPoint();
+        BoMongService.OnTaskAssigned(player);
         player.SaveData();
     }
 

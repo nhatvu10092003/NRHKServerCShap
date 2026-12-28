@@ -10,6 +10,7 @@
 
 using NgocRongHoanKy.Constants;
 using NgocRongHoanKy.Game.Combat;
+using NgocRongHoanKy.Game.Extras;
 using NgocRongHoanKy.Game.Items;
 using NgocRongHoanKy.Game.Players;
 using NgocRongHoanKy.Game.Tasks;
@@ -50,6 +51,7 @@ public sealed class MobRuntime
     public bool IsIce { get; set; }
     public bool IsWind { get; set; }
     public bool IsBoss { get; set; }
+    public string BossClassName { get; set; } = string.Empty;
     public long Damage1 { get; set; }
     public long Damage2 { get; set; }
     public long DeadTime { get; set; }
@@ -583,6 +585,10 @@ public sealed class MobRuntime
         try
         {
             killer?.KillMob(this);
+            if (killer is not null)
+            {
+                BoMongService.OnKillMob(killer, this);
+            }
             if (TemplateId != MobNames.MOC_NHAN)
             {
                 ThrowItem(killer);

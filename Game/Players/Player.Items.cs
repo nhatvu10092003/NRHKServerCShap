@@ -63,6 +63,41 @@ public sealed partial class Player
         return 351;
     }
 
+    /// <summary>Gửi vàng trong ví vào rương xu.</summary>
+    public void InputBoxCoin(int amount)
+    {
+        if (IsDead() || amount <= 0 || Gold < amount)
+        {
+            return;
+        }
+        AddGold(-amount);
+        BoxCoin += amount;
+    }
+
+    /// <summary>Rút vàng từ rương xu về ví.</summary>
+    public void OutputBoxCoin(int amount)
+    {
+        if (IsDead() || amount <= 0)
+        {
+            return;
+        }
+        if (BoxCoin < amount)
+        {
+            Service.ServerMessage2("Không đủ vàng trong rương");
+            return;
+        }
+        BoxCoin -= amount;
+        Gold += amount;
+        Service.LoadInfo();
+        using var message = Service.MessageSubCommand(Command.BOX_COIN_OUT);
+        if (message is not null)
+        {
+            message.Writer.WriteInt(amount);
+            message.Writer.Flush();
+            Service.SendMessage(message);
+        }
+    }
+
     public long GetTotalGem() => (long)Diamond + DiamondLock;
 
     public bool IsDead() => Info.Hp <= 0;

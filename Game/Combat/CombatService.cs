@@ -206,6 +206,7 @@ public static class CombatService
                 p.Info.ApplyCharLevelPercent(ServerData.Current.Powers);
             }
             TopService.UpdatePower(p);
+            BoMongService.CheckDatSm(p, type);
             if (p.TaskMain is not null)
             {
                 if (p.TaskMain.Id == 7 && p.TaskMain.Index == 0 && p.Info.Power >= 16000) p.TaskNext();

@@ -49,6 +49,19 @@ public sealed partial class MessageHandler
                         player.AttackPlayer(message);
                     }
                     break;
+                case Command.PLAYER_ATTACK_N_P:
+                case Command.PLAYER_ATTACK_P_N:
+                    if (player.Zone is not null)
+                    {
+                        player.AttackNpcAndPlayer(message);
+                    }
+                    break;
+                case Command.ME_THROW:
+                    if (player.Zone is not null && reader.Available >= 1)
+                    {
+                        player.ThrowBagItem(reader.ReadByte());
+                    }
+                    break;
                 case Command.PLAYER_VS_PLAYER:
                     if (player.Zone is not null)
                     {
@@ -105,7 +118,10 @@ public sealed partial class MessageHandler
         {
             case Command.PLAYER_ATTACK_NPC:
             case Command.PLAYER_ATTACK_PLAYER:
+            case Command.PLAYER_ATTACK_N_P:
+            case Command.PLAYER_ATTACK_P_N:
             case Command.PLAYER_VS_PLAYER:
+            case Command.ME_THROW:
             case Command.SKILL_SELECT:
             case Command.SKILL_NOT_FOCUS:
             case Command.ME_LIVE:

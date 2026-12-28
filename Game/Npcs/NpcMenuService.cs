@@ -269,7 +269,12 @@ public static class NpcMenuService
                     (617, "Cửa hàng", null));
                 break;
             case NpcNames.BO_MONG:
-                service.DialogMessage("Tính năng đang được phát triển. vui lòng quay lại sau");
+                if (DragonBallServer.Current?.Config.Game.Features.NpcBoMong == false)
+                {
+                    service.DialogMessage("Tính năng đang được phát triển. vui lòng quay lại sau");
+                    break;
+                }
+                BoMongService.OpenMenu(player, npcTemplateId, avatar);
                 break;
             case NpcNames.THAN_MEO_KARIN:
                 OpenKarinMenu(player, npcTemplateId, avatar);
@@ -827,6 +832,10 @@ public static class NpcMenuService
             return;
         }
         if (MabuEggService.HandleMenu(player, key))
+        {
+            return;
+        }
+        if (BoMongService.HandleConfirm(player, key))
         {
             return;
         }

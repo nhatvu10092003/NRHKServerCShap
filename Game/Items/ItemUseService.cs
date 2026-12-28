@@ -392,6 +392,16 @@ public static partial class ItemUseService
         }
     }
 
+    /// <summary>Dùng sách kỹ năng theo ô vật phẩm được máy khách xác nhận.</summary>
+    public static void UseBookSkill(Player player, Item item)
+    {
+        if (player is null || item is null || player.IsDead())
+        {
+            return;
+        }
+        HandleSkillBook(player, item);
+    }
+
     private static void HandleSkillBook(Player player, Item item)
     {
         var book = GetSkillBook(item.Id);
@@ -603,11 +613,60 @@ public static partial class ItemUseService
         player.Service.SendThongBao($"Đã bán {player.Name} thu được {Utils.Utils.CurrencyFormat(gold)} vàng");
     }
 
-    /// <summary>Xử lý gói ITEM_SPLIT (byte 40). Máy chủ gốc không xử lý riêng, ở đây làm mới hành trang.</summary>
+    /// <summary>Tách một chồng vật phẩm trong hành trang theo gói NOT_MAP 40 (byte ô, int số lượng tách).</summary>
     public static void ItemSplit(Player player, Message message)
     {
-        // Ghi chú: tách chồng vật phẩm do máy khách thực hiện; gói tin chỉ đồng bộ lại hành trang
-        player?.Service.SetItemBag();
+        if (player is null || message is null)
+        {
+            return;
+        }
+        try
+        {
+            var reader = message.Reader;
+            if (reader.Available < 5)
+            {
+                return;
+            }
+            int index = reader.ReadByte();
+            int numSplit = reader.ReadInt();
+            if (index < 0 || index >= player.ItemBag.Length)
+            {
+                return;
+            }
+            var item = player.ItemBag[index];
+            if (item is null || item.IsNull() || item.Quantity <= 1)
+            {
+                return;
+            }
+            if (numSplit <= 0 || numSplit >= item.Quantity)
+            {
+                return;
+            }
+            int slot = -1;
+            for (int i = 0; i < player.ItemBag.Length; i++)
+            {
+                if (player.ItemBag[i] is null)
+                {
+                    slot = i;
+                    break;
+                }
+            }
+            if (slot < 0)
+            {
+                player.Service.SendThongBao("Hành trang đã đầy");
+                return;
+            }
+            var clone = item.Clone();
+            clone.Quantity = numSplit;
+            clone.IndexUI = slot;
+            item.Quantity -= numSplit;
+            player.ItemBag[slot] = clone;
+            player.Service.SetItemBag();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("ItemUseService.ItemSplit", ex);
+        }
     }
 
     /// <summary>Sắp xếp hành trang: dồn các ô trống về cuối, cập nhật lại chỉ số ô.</summary>

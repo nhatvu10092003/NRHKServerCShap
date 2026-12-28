@@ -10,6 +10,7 @@
 
 using NgocRongHoanKy.Constants;
 using NgocRongHoanKy.Game.Extras;
+using NgocRongHoanKy.Game.Items;
 using NgocRongHoanKy.Game.Npcs;
 using NgocRongHoanKy.Game.Players;
 using NgocRongHoanKy.Game.World;
@@ -308,10 +309,78 @@ public sealed partial class MessageHandler : IMessageHandler
                     }
                     break;
                 case Command.PLAYER_MENU_ACTION:
-                    if (player is not null && message.Reader.Available >= 2)
+                    if (player is not null && message.Reader.Available >= 6)
                     {
+                        int targetId = message.Reader.ReadInt();
                         short select = message.Reader.ReadShort();
+                        player.PlayerMenuTargetId = targetId;
                         NpcMenuService.PlayerMenuAction(player, select);
+                    }
+                    break;
+                case Command.SKILL_UP:
+                    if (player is not null && message.Reader.Available >= 3)
+                    {
+                        short templateId = message.Reader.ReadShort();
+                        byte point = message.Reader.ReadByte();
+                        player.UpSkill(templateId, point);
+                    }
+                    break;
+                case Command.BAG_SORT:
+                    ItemUseService.BagSort(player!, message);
+                    break;
+                case Command.BOX_SORT:
+                    ItemUseService.BoxSort(player!, message);
+                    break;
+                case Command.BOX_COIN_IN:
+                    if (player is not null && message.Reader.Available >= 4)
+                    {
+                        player.InputBoxCoin(message.Reader.ReadInt());
+                    }
+                    break;
+                case Command.BOX_COIN_OUT:
+                    if (player is not null && message.Reader.Available >= 4)
+                    {
+                        player.OutputBoxCoin(message.Reader.ReadInt());
+                    }
+                    break;
+                case Command.REQUEST_ITEM:
+                    if (player is not null && message.Reader.Available >= 1)
+                    {
+                        byte typeUI = message.Reader.ReadByte();
+                        if (typeUI == 0)
+                        {
+                            player.Service.SetItemBody();
+                        }
+                        else if (typeUI == 2)
+                        {
+                            player.Service.SetItemBox();
+                        }
+                        else
+                        {
+                            player.Service.SetItemBag();
+                        }
+                    }
+                    break;
+                case Command.USE_BOOK_SKILL:
+                    if (player is not null && message.Reader.Available >= 1)
+                    {
+                        byte index = message.Reader.ReadByte();
+                        if (index >= 0 && index < player.ItemBag.Length && player.ItemBag[index] is { } book)
+                        {
+                            ItemUseService.UseBookSkill(player, book);
+                        }
+                    }
+                    break;
+                case Command.SAVE_RMS:
+                    if (player is not null)
+                    {
+                        RmsService.Save(player, message.Reader);
+                    }
+                    break;
+                case Command.LOAD_RMS:
+                    if (player is not null)
+                    {
+                        RmsService.Load(player, message.Reader);
                     }
                     break;
                 case Command.ENEMY_LIST:
@@ -337,6 +406,16 @@ public sealed partial class MessageHandler : IMessageHandler
         byte type = message.Reader.ReadByte();
         switch (type)
         {
+            case 5:
+                if (message.Reader.Available >= 1)
+                {
+                    message.Reader.ReadByte();
+                    if (player is not null)
+                    {
+                        ItemUseService.BagSort(player, message);
+                    }
+                }
+                break;
             case 6:
             {
                 var bossList = BossManager.GetBossInfo(player);

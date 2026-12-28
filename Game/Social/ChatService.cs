@@ -106,6 +106,35 @@ public static class ChatService
         }
     }
 
+    /// <summary>Trò chuyện riêng theo tên nhân vật (lệnh CHAT_PRIVATE).</summary>
+    public static void ChatPrivate(Player player, FastDataInputStream reader)
+    {
+        try
+        {
+            string targetName = reader.ReadUTF() ?? string.Empty;
+            string text = reader.ReadUTF() ?? string.Empty;
+            if (string.IsNullOrEmpty(targetName) || string.IsNullOrEmpty(text))
+            {
+                return;
+            }
+            Player? target = SessionManager.FindFirstPlayer(targetName.Trim());
+            if (target is null)
+            {
+                player.Service.SendThongBao("Người chơi này không online");
+                return;
+            }
+            ChatPrivateTo(player, target, text);
+        }
+        catch (EndOfStreamException)
+        {
+            // Gói tin thiếu dữ liệu
+        }
+        catch (Exception ex)
+        {
+            Log.Error("ChatService.ChatPrivate", ex);
+        }
+    }
+
     public static void ChatPrivateTo(Player sender, Player target, string text)
     {
         try

@@ -8,6 +8,7 @@
 // ============================================================================
 
 using NgocRongHoanKy.Constants;
+using NgocRongHoanKy.Game.Extras;
 using NgocRongHoanKy.Game.Items;
 using NgocRongHoanKy.Game.Players;
 
@@ -253,6 +254,7 @@ public sealed class NangCap : Combine
             itemOption2.Param++;
             itemOption.Param += add;
             Result(2);
+            BoMongService.OnEquipmentUpgraded(Player);
             if (itemOption2.Param > 7)
             {
                 Player.SaveData();
