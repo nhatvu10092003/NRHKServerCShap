@@ -338,7 +338,8 @@ public sealed class MobRuntime
                     int closest = -1;
                     foreach (var enemy in Zone.GetPlayersSnapshot())
                     {
-                        if (enemy.IsDeadFlag || enemy.Session is null)
+                        if (enemy.IsDeadFlag || enemy.IsInvisible || enemy.IsVoHinh
+                            || enemy.CheckEffectOfSatellite(344) > 0)
                         {
                             continue;
                         }
@@ -371,6 +372,22 @@ public sealed class MobRuntime
             {
                 dameHp = 1;
             }
+            if (target.CheckEffectOfSatellite(344) > 0)
+            {
+                dameHp -= dameHp / 5;
+            }
+            if (target.IsBuaDaTrau)
+            {
+                dameHp /= 2;
+            }
+            if (target.Master?.IsBuaDeTu == true)
+            {
+                dameHp /= 2;
+            }
+            if (target.IsGiapXen)
+            {
+                dameHp /= 2;
+            }
             dameHp -= Utils.Utils.PercentOf(dameHp, target.Info.GetOption(94));
             if (target.Info.GetOption(157) > 0)
             {
@@ -380,6 +397,10 @@ public sealed class MobRuntime
                     dameHp -= Utils.Utils.PercentOf(dameHp, target.Info.GetOption(157));
                 }
             }
+            if (target.Master?.IsBuaManhMe == true)
+            {
+                dameHp /= 2;
+            }
             if (LevelBoss != 0)
             {
                 dameHp = target.Info.HpFull / 10;
@@ -388,9 +409,29 @@ public sealed class MobRuntime
             {
                 dameHp = target.Info.Hp / 20;
             }
+            if (target.IsBuaBatTu)
+            {
+                if (target.Info.Hp == 1)
+                {
+                    isMiss = true;
+                }
+                if (dameHp >= target.Info.Hp)
+                {
+                    dameHp = target.Info.Hp - 1;
+                }
+            }
+            dameHp = target.Injure(null, this, dameHp);
+            if (target.LimitDame != -1)
+            {
+                isMiss = true;
+            }
+            if (target.IsMiniDisciple && Zone.Map?.IsMapPet() == true)
+            {
+                isMiss = true;
+            }
             if (dameHp > 0)
             {
-                // Phản đòn theo option 97
+                dameHp = target.Injure(null, this, dameHp);
                 long reactDame = Utils.Utils.PercentOf(dameHp, target.Info.GetOption(97));
                 if (reactDame >= Hp)
                 {
@@ -478,10 +519,15 @@ public sealed class MobRuntime
                 }
                 lock (Zone.SyncRoot)
                 {
+                    if (target.LimitDame != -1)
+                    {
+                        return;
+                    }
                     if (target.IsProtected && dame >= target.Info.Hp)
                     {
                         dame = target.Info.Hp - 1;
                     }
+                    dame = target.Injure(null, this, dame);
                     target.Info.Hp -= dame;
                     if (target.Info.Hp <= 0)
                     {
@@ -554,7 +600,18 @@ public sealed class MobRuntime
             ClearBody();
             ClearEffect();
             DeadTime = JavaTime.CurrentTimeMillis();
-            Zone.BroadcastMobDie(this, dame, isCrit, Items.ToList());
+            List<ItemMapRuntime> deathItems = Items.ToList();
+            Zone.BroadcastMobDie(this, dame, isCrit, deathItems);
+            if (killer is not null && (killer.IsBuaThuHut || killer.IsAutoPlay))
+            {
+                foreach (var itemMap in deathItems)
+                {
+                    if (!itemMap.IsPickedUp)
+                    {
+                        killer.PickItemRuntime(itemMap, 10);
+                    }
+                }
+            }
         }
         catch (Exception ex)
         {

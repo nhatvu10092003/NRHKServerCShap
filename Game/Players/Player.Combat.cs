@@ -68,10 +68,20 @@ public sealed partial class Player
     public int HpPercent { get; set; }
     public int TimeIsMonkey { get; set; }
     public int PercentDamageBonus { get; set; }
+    public long LimitDame { get; set; } = -1;
+    public long PercentDame { get; set; } = -1;
+    public bool CanReactDame { get; set; } = true;
+    public Player? Master { get; set; }
+    public byte TypeDisciple { get; set; }
+    public bool IsBuaTriTue => HasActiveAmulet(ItemNames.BUA_TRI_TUE) || HasActiveAmulet(ItemNames.BUA_TRI_TUE_X3)
+        || HasActiveAmulet(ItemNames.BUA_TRI_TUE_X4) || HasActiveAmulet(ItemNames.BUA_TRI_TUE_BANG_HOI);
     public bool IsBuaManhMe => HasActiveAmulet(ItemNames.BUA_MANH_ME);
-    public bool IsBuaOaiHung => HasActiveAmulet(216);
-    public bool IsBuaBatTu => HasActiveAmulet(217);
-    public bool IsBuaDeoDai => HasActiveAmulet(218);
+    public bool IsBuaDaTrau => HasActiveAmulet(ItemNames.BUA_DA_TRAU);
+    public bool IsBuaOaiHung => HasActiveAmulet(ItemNames.BUA_OAI_HUNG);
+    public bool IsBuaBatTu => HasActiveAmulet(ItemNames.BUA_BAT_TU);
+    public bool IsBuaDeoDai => HasActiveAmulet(ItemNames.BUA_DEO_DAI);
+    public bool IsBuaThuHut => HasActiveAmulet(ItemNames.BUA_THU_HUT);
+    public bool IsBuaDeTu => HasActiveAmulet(ItemNames.BUA_DE_TU);
     public byte DameSTC { get; set; }
     public SpecialSkillState? GetSpecialSkill() => SpecialSkillService.LoadState(this);
     public int FreezSeconds { get; set; }
@@ -254,6 +264,7 @@ public sealed partial class Player
                 }
             }
             UpdateItemTimeExpiry(now);
+            UpdateAmulet();
             UpdateAmbientEffect();
             CheckInvisible();
             UpdateAutoTaskProgress();
@@ -1090,6 +1101,28 @@ public sealed partial class Player
             }
         }
         return number;
+    }
+
+    /// <summary>Tính sát thương thực nhận sau khi áp dụng bùa bất tử (khuôn mẫu Player.injure).</summary>
+    public long Injure(Player? attacker, MobRuntime? mob, long dameInput)
+    {
+        if (dameInput <= 0)
+        {
+            return -1;
+        }
+        long dame = dameInput;
+        if (IsBuaBatTu)
+        {
+            if (Info.Hp <= 1)
+            {
+                return 0;
+            }
+            if (dame >= Info.Hp)
+            {
+                dame = Info.Hp - 1;
+            }
+        }
+        return dame;
     }
 
     /// <summary>Nhân vật có thể ra đòn hay không (khuôn mẫu Player.meCanAttack).</summary>

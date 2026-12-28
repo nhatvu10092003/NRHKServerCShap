@@ -142,6 +142,7 @@ public static class MiniDiscipleService
             Bag = -1,
             IsBot = true,
             IsMiniDisciple = true,
+            Master = owner,
             TypePk = 0,
             TestCharId = -1,
             KillCharId = -1,

@@ -531,6 +531,26 @@ public sealed partial class Player
         AmuletData = JsonSerializer.Serialize(list);
     }
 
+    /// <summary>Loại bỏ bùa đã hết hạn khỏi danh sách bùa đang sở hữu (khuôn mẫu Player.updateAmulet).</summary>
+    public void UpdateAmulet()
+    {
+        if (string.IsNullOrWhiteSpace(AmuletData))
+        {
+            return;
+        }
+        var list = GetAmulets();
+        if (list.Count == 0)
+        {
+            return;
+        }
+        long now = JavaTime.CurrentTimeMillis();
+        int removed = list.RemoveAll(a => a.Expires < now);
+        if (removed > 0)
+        {
+            AmuletData = JsonSerializer.Serialize(list);
+        }
+    }
+
     /// <summary>Đọc danh sách hiệu ứng vật phẩm theo thời gian đã lưu.</summary>
     public List<ItemTime> GetItemTimes()
     {

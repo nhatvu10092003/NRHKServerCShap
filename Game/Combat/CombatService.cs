@@ -412,6 +412,10 @@ public static class CombatService
                 {
                     dame *= 3;
                 }
+                if (p.Master?.IsBuaDeTu == true && p.TypeDisciple != 2)
+                {
+                    dame *= 2;
+                }
                 if (noitai is not null)
                 {
                     bool bonusSkill = (noitai.Id == 1 && skillTemplateId == SkillIds.ChieuDamGalick)
@@ -873,6 +877,7 @@ public static class CombatService
                     dame += Utils.Utils.PercentOf(dame, p.PercentDamageBonus);
                     p.PercentDamageBonus = 0;
                 }
+                bool flag = false;
                 if (skillTemplateId == SkillIds.Makankosappo)
                 {
                     dame = Utils.Utils.PercentOf(p.Info.Mp, percentDame);
@@ -883,6 +888,7 @@ public static class CombatService
                     isCrit = false;
                     isMiss = false;
                     p.Info.Mp = 1;
+                    flag = true;
                 }
                 else if (skillTemplateId == SkillIds.QuaCauKenhKhi)
                 {
@@ -896,6 +902,7 @@ public static class CombatService
                     {
                         dame += Utils.Utils.PercentOf(dame, 100);
                     }
+                    flag = true;
                 }
                 else if (skillTemplateId == SkillIds.LienHoan && p.Info.IsSetOcTieu)
                 {
@@ -903,7 +910,10 @@ public static class CombatService
                 }
                 if (p.Info.GetOption(111) > Utils.Utils.NextInt(100))
                 {
-                    isMiss = true;
+                    if (!target.HasItemTime(ItemTimeNames.KHANG_XINBATO))
+                    {
+                        isMiss = true;
+                    }
                 }
                 if (p.IsSkillSpecial)
                 {
@@ -918,22 +928,60 @@ public static class CombatService
                     dame *= 2;
                     dame += Utils.Utils.PercentOf(dame, p.Info.GetOption(5));
                 }
-                dame -= Utils.Utils.PercentOf(dame, target.Info.GetOption(94));
-                long reactDame = Utils.Utils.PercentOf(dame, target.Info.GetOption(97) + pPhanDonCanChien);
-                if (reactDame > 0 && !target.IsDeadFlag)
+                if (target.LimitDame != -1)
                 {
-                    lock (zone.SyncRoot)
+                    if (p.MapPhuHo == 114)
                     {
-                        if (!p.IsDeadFlag)
+                        if (target.IsBoss && dame > target.LimitDame * 2)
                         {
-                            p.Info.Hp -= reactDame;
-                            zone.BroadcastAttackPlayer(p, reactDame, false, 36);
-                            if (p.Info.Hp <= 0)
+                            dame = target.LimitDame * 2;
+                        }
+                    }
+                    else
+                    {
+                        if (dame > target.LimitDame)
+                        {
+                            dame = target.LimitDame;
+                        }
+                        else if (flag && dame > target.LimitDame * 10)
+                        {
+                            dame = target.LimitDame * 10;
+                        }
+                    }
+                }
+                if (p.IsBoss && p.PercentDame != -1)
+                {
+                    dame = Utils.Utils.PercentOf(target.Info.HpFull, p.PercentDame);
+                }
+                dame -= Utils.Utils.PercentOf(dame, target.Info.GetOption(94));
+                if (dame > 0)
+                {
+                    dame = target.Injure(p, null, dame);
+                    long reactDame = Utils.Utils.PercentOf(dame, target.Info.GetOption(97) + pPhanDonCanChien);
+                    reactDame = p.Injure(target, null, reactDame);
+                    if (!p.CanReactDame)
+                    {
+                        reactDame = -1;
+                    }
+                    if (reactDame >= p.Info.Hp)
+                    {
+                        reactDame = p.Info.Hp - 1;
+                    }
+                    if (reactDame > 0)
+                    {
+                        lock (zone.SyncRoot)
+                        {
+                            if (!p.IsDeadFlag)
                             {
-                                p.Info.Hp = 0;
-                                BossManager.HandlePlayerDeath(target, p);
-                                BabidiService.HandlePlayerKill(target, p);
-                                p.StartDie();
+                                if (p.Info.Hp > 1)
+                                {
+                                    p.Info.Hp -= reactDame;
+                                    zone.BroadcastAttackPlayer(p, reactDame, false, 36);
+                                }
+                                else if (p.Info.Hp == 1)
+                                {
+                                    zone.BroadcastAttackPlayer(p, 0, false, 36);
+                                }
                             }
                         }
                     }
