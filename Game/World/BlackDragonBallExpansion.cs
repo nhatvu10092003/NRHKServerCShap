@@ -71,6 +71,7 @@ public sealed partial class Zone
     public List<ItemMapRuntime> GetVisibleItemsSnapshot()
     {
         List<ItemMapRuntime> items = GetItemsSnapshot();
+        items.AddRange(GetSatellitesSnapshot());
         ItemMapRuntime? special = BlackDragonBallItem;
         if (IsBlackDragonBallZone && special is not null && !special.IsPickedUp && !items.Contains(special))
         {

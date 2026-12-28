@@ -15,6 +15,7 @@ using NgocRongHoanKy.Game.Combat;
 using NgocRongHoanKy.Game.Extras;
 using NgocRongHoanKy.Game.Items;
 using NgocRongHoanKy.Game.Skills;
+using NgocRongHoanKy.Game.Social;
 using NgocRongHoanKy.Game.World;
 using NgocRongHoanKy.Network;
 using NgocRongHoanKy.Server;
@@ -45,10 +46,33 @@ public sealed partial class Player
     public bool IsMonkey { get; set; }
     public bool IsBoss { get; set; }
     public bool IsMiniDisciple { get; set; }
+    public bool IsCold { get; set; }
+    public bool IsUnaffectedCold { get; set; }
+    public bool IsVoHinh { get; set; }
+    public bool IsHaveEquipInvisible { get; set; }
+    public bool IsHaveEquipTransformIntoStone { get; set; }
+    public bool IsHaveEquipTransformIntoChocolate { get; set; }
+    public bool IsHaveEquipTeleportFlag { get; set; }
+    public bool IsHaveEquipSelfExplosion { get; set; }
+    public bool IsHaveEquipXinbato { get; set; }
+    public bool IsHaveEquipBuiBui { get; set; }
+    public bool IsHaveEquipBulma { get; set; }
+    public bool IsHaveEquipMiNuong { get; set; }
+    public bool IsInvisible { get; set; }
+    public bool InVisible { get; set; }
+    private readonly object _ambientSync = new();
+    private readonly List<Effects.AmbientEffectState> _ambientEffects = new();
+    private long _lastFiveSecondsTick = JavaTime.CurrentTimeMillis();
+    private long _lastThirtySecondsTick = JavaTime.CurrentTimeMillis();
+    private const int DistanceEffect = 150;
     public int HpPercent { get; set; }
     public int TimeIsMonkey { get; set; }
     public int PercentDamageBonus { get; set; }
     public bool IsBuaManhMe => HasActiveAmulet(ItemNames.BUA_MANH_ME);
+    public bool IsBuaOaiHung => HasActiveAmulet(216);
+    public bool IsBuaBatTu => HasActiveAmulet(217);
+    public bool IsBuaDeoDai => HasActiveAmulet(218);
+    public byte DameSTC { get; set; }
     public SpecialSkillState? GetSpecialSkill() => SpecialSkillService.LoadState(this);
     public int FreezSeconds { get; set; }
     public int Seconds { get; set; }
@@ -230,10 +254,487 @@ public sealed partial class Player
                 }
             }
             UpdateItemTimeExpiry(now);
+            UpdateAmbientEffect();
+            CheckInvisible();
+            UpdateAutoTaskProgress();
+            UpdateSpecialSkillCooldown(now);
+            if (!IsDeadFlag && Info.GetOption(162) > 0 && Zone is not null)
+            {
+                foreach (var other in Zone.GetPlayersSnapshot())
+                {
+                    if (other.IsDeadFlag)
+                    {
+                        continue;
+                    }
+                    int distance = Utils.Utils.GetDistance(X, Y, other.X, other.Y);
+                    if (distance < DistanceEffect)
+                    {
+                        other.RecoveryWithNotify(PlayerInfo.MpType, Info.GetOption(162));
+                    }
+                }
+            }
+            if (CallDragon is not null && now - CallDragon.CreatedAt >= 300000)
+            {
+                CallDragon.Close(this);
+            }
+            ClampMapPosition();
+            if (now - _lastFiveSecondsTick >= 5000)
+            {
+                _lastFiveSecondsTick = now;
+                TickFiveSeconds();
+            }
+            if (now - _lastThirtySecondsTick >= 30000)
+            {
+                _lastThirtySecondsTick = now;
+                TickThirtySeconds();
+            }
         }
         catch (Exception ex)
         {
             Log.Error("Player.TickEffects", ex);
+        }
+    }
+
+    private void UpdateAutoTaskProgress()
+    {
+        try
+        {
+            if (TaskMain.Id == 7 && TaskMain.Index == 0 && Info.Power >= 16000)
+            {
+                TaskNext();
+            }
+            if (TaskMain.Id == 8 && TaskMain.Index == 0 && Info.Power >= 40000)
+            {
+                TaskNext();
+            }
+            if (TaskMain.Id == 14 && TaskMain.Index == 0 && Info.Power >= 200000)
+            {
+                TaskNext();
+            }
+            if (TaskMain.Id == 15 && TaskMain.Index == 0 && Info.Power >= 500000)
+            {
+                TaskNext();
+            }
+            if (TaskMain.Id == 20 && TaskMain.Index == 0 && Info.Power >= 600000000)
+            {
+                TaskNext();
+            }
+            if (TaskMain.Id == 21 && TaskMain.Index == 0 && Info.Power >= 2000000000)
+            {
+                TaskNext();
+            }
+            if (TaskMain.Id == 12 && TaskMain.Index == 0 && ClanRef is not null)
+            {
+                TaskNext();
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Player.UpdateAutoTaskProgress", ex);
+        }
+    }
+
+    private void UpdateSpecialSkillCooldown(long now)
+    {
+        var special = GetSpecialSkill();
+        if (special is null)
+        {
+            return;
+        }
+        int targetSkillId = special.Id switch
+        {
+            4 => SkillIds.TuPhatNo,
+            6 => SkillIds.HuytSao,
+            14 => SkillIds.QuaCauKenhKhi,
+            23 => SkillIds.TriThuong,
+            24 => SkillIds.Makankosappo,
+            25 => SkillIds.DeTrung,
+            28 => SkillIds.KhienNangLuong,
+            13 => SkillIds.ThaiDuongHaSan,
+            _ => -1
+        };
+        if (targetSkillId == -1)
+        {
+            return;
+        }
+        foreach (var skill in Skills)
+        {
+            if (skill.Template.Id != targetSkillId)
+            {
+                continue;
+            }
+            if (skill.IsCooldown(now) && skill.CoolDown > 0)
+            {
+                long percent = (now - skill.LastTimeUseThisSkill) * 100 / skill.CoolDown;
+                if (percent + special.Param >= 100)
+                {
+                    skill.LastTimeUseThisSkill = now - skill.CoolDown;
+                    Service.UpdateCoolDown(Skills);
+                }
+            }
+            break;
+        }
+    }
+
+    private void ClampMapPosition()
+    {
+        var map = Zone?.Map;
+        if (map is null)
+        {
+            return;
+        }
+        bool flag = false;
+        if (X < 24)
+        {
+            X = 24;
+            flag = true;
+        }
+        if (X > map.Width - 24)
+        {
+            X = (short)(map.Width - 24);
+            flag = true;
+        }
+        if (Y < 0)
+        {
+            Y = 24;
+            flag = true;
+        }
+        if (Y > map.Height - 24)
+        {
+            Y = map.CollisionLand(X, 24);
+            flag = true;
+        }
+        if (flag)
+        {
+            Zone!.BroadcastSetPosition(this, 0);
+        }
+    }
+
+    public List<Effects.AmbientEffectState> GetAmbientEffectsSnapshot()
+    {
+        lock (_ambientSync)
+        {
+            return _ambientEffects.ToList();
+        }
+    }
+
+    public bool AddAmbientEffect(Effects.AmbientEffectState effect)
+    {
+        lock (_ambientSync)
+        {
+            for (int i = 0; i < _ambientEffects.Count; i++)
+            {
+                if (_ambientEffects[i].Id == effect.Id)
+                {
+                    _ambientEffects[i] = effect;
+                    return false;
+                }
+            }
+            _ambientEffects.Add(effect);
+            return true;
+        }
+    }
+
+    public void UpdateAmbientEffect()
+    {
+        List<Effects.AmbientEffectState>? expired = null;
+        lock (_ambientSync)
+        {
+            if (_ambientEffects.Count == 0)
+            {
+                return;
+            }
+            long now = JavaTime.CurrentTimeMillis();
+            foreach (var effect in _ambientEffects)
+            {
+                if (now - effect.Time >= effect.Maintain)
+                {
+                    expired ??= new List<Effects.AmbientEffectState>();
+                    expired.Add(effect);
+                }
+            }
+            if (expired is null)
+            {
+                return;
+            }
+            _ambientEffects.RemoveAll(expired.Contains);
+        }
+        if (expired.Any(effect => effect.Id == 24))
+        {
+            BroadcastChat(Id, "Nhẹ lại rồi");
+        }
+        Info.SetInfo(ItemBody, ServerData.Current?.ItemOptionTemplates.Count ?? 0, this);
+        Service.LoadPoint();
+    }
+
+    public void ClearAmbientEffect()
+    {
+        bool changed = false;
+        lock (_ambientSync)
+        {
+            if (_ambientEffects.Count > 0)
+            {
+                _ambientEffects.Clear();
+                changed = true;
+            }
+        }
+        if (changed)
+        {
+            Info.SetInfo(ItemBody, ServerData.Current?.ItemOptionTemplates.Count ?? 0, this);
+            Service.LoadPoint();
+        }
+    }
+
+    public void RemoveAmbientEffect(Effects.AmbientEffectState effect)
+    {
+        lock (_ambientSync)
+        {
+            _ambientEffects.Remove(effect);
+        }
+    }
+
+    /// <summary>Cập nhật trạng thái tàng hình theo trang bị và thời điểm tấn công gần nhất.</summary>
+    public void CheckInvisible()
+    {
+        if (Info.GetOption(105) == 0)
+        {
+            InVisible = false;
+            return;
+        }
+        long now = JavaTime.CurrentTimeMillis();
+        if (now - LastAttack >= 3000)
+        {
+            InVisible = true;
+        }
+        else if (now - LastAttack < 3000 && InVisible)
+        {
+            InVisible = false;
+        }
+    }
+
+    /// <summary>Gửi lại toàn bộ thông tin nhân vật cho những người chơi cùng khu vực.</summary>
+    public void BroadcastLoadAll()
+    {
+        var zone = Zone;
+        if (zone is null)
+        {
+            return;
+        }
+        foreach (var other in zone.GetPlayersSnapshot())
+        {
+            if (other is null || ReferenceEquals(other, this))
+            {
+                continue;
+            }
+            other.Service.PlayerLoadAll(this);
+        }
+    }
+
+    /// <summary>Hiệu ứng môi trường định kỳ 5 giây: hút máu, Xinbatô, Bui Bui, Bunma, Mi Nương, tàng hình.</summary>
+    private void TickFiveSeconds()
+    {
+        try
+        {
+            if (IsDeadFlag)
+            {
+                return;
+            }
+            var zone = Zone;
+            if (zone is null)
+            {
+                return;
+            }
+            int option8 = Info.GetOption(8);
+            var players = zone.GetPlayersSnapshot();
+            if (players.Count > 1)
+            {
+                string[] chats2 =
+                {
+                    "Tránh ra đi Xinbatô ơi",
+                    "Phân tâm quá",
+                    "Nực quá",
+                    "Bực bội quá",
+                    "Im đi ông Xinbatô ơi"
+                };
+                if (option8 > 0)
+                {
+                    RecoveryWithNotify(PlayerInfo.All, option8);
+                }
+                foreach (var other in players)
+                {
+                    if (other.IsDeadFlag)
+                    {
+                        continue;
+                    }
+                    int distance = Utils.Utils.GetDistance(X, Y, other.X, other.Y);
+                    if (distance >= DistanceEffect)
+                    {
+                        continue;
+                    }
+                    bool isUpdate = false;
+                    if (!ReferenceEquals(other, this))
+                    {
+                        if (option8 > 0)
+                        {
+                            long hpLoss = Utils.Utils.PercentOf(other.Info.HpFull, option8);
+                            long mpLoss = Utils.Utils.PercentOf(other.Info.MpFull, option8);
+                            other.Info.Hp -= hpLoss;
+                            other.Info.Mp -= mpLoss;
+                            if (other.Info.Hp <= 0)
+                            {
+                                other.Info.Hp = 1;
+                            }
+                            if (other.Info.Mp <= 0)
+                            {
+                                other.Info.Mp = 1;
+                            }
+                            other.Service.LoadPoint();
+                            other.BroadcastLoadBody();
+                        }
+                        if (IsHaveEquipXinbato)
+                        {
+                            if (!other.IsAnDanh && !other.HasItemTime(ItemTimeNames.KHANG_XINBATO))
+                            {
+                                var ambient = new Effects.AmbientEffectState(111, Info.GetOption(111), 5000);
+                                if (other.AddAmbientEffect(ambient))
+                                {
+                                    isUpdate = true;
+                                }
+                                other.BroadcastChat(other.Id, chats2[Utils.Utils.NextInt(chats2.Length)]);
+                            }
+                        }
+                        else if (IsHaveEquipBuiBui)
+                        {
+                            var ambient = new Effects.AmbientEffectState(24, -95, 5000);
+                            if (other.AddAmbientEffect(ambient))
+                            {
+                                isUpdate = true;
+                            }
+                            other.BroadcastChat(other.Id, "Nặng quá");
+                        }
+                        else if (Info.GetOption(162) > 0)
+                        {
+                            other.BroadcastChat(other.Id, "Cute");
+                        }
+                    }
+                    if (IsHaveEquipBulma || IsHaveEquipMiNuong)
+                    {
+                        var ambient = new Effects.AmbientEffectState(117, Info.GetOption(117), 5000);
+                        if (other.AddAmbientEffect(ambient))
+                        {
+                            isUpdate = true;
+                        }
+                        string chat = IsHaveEquipMiNuong ? "Bắn tim...biu biu" : "Wow, Sexy quá";
+                        if (!ReferenceEquals(other, this))
+                        {
+                            other.BroadcastChat(other.Id, chat);
+                        }
+                    }
+                    if (isUpdate)
+                    {
+                        other.Info.SetInfo(other.ItemBody, ServerData.Current?.ItemOptionTemplates.Count ?? 0, other);
+                        other.Service.LoadPoint();
+                    }
+                }
+            }
+            if (IsHaveEquipInvisible)
+            {
+                IsInvisible = true;
+                BroadcastLoadAll();
+                _ = Task.Delay(1000).ContinueWith(_ =>
+                {
+                    try
+                    {
+                        if (Zone is not null)
+                        {
+                            IsInvisible = false;
+                            BroadcastLoadAll();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("Player.TickFiveSeconds.Invisible", ex);
+                    }
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Player.TickFiveSeconds", ex);
+        }
+    }
+
+    /// <summary>Hiệu ứng định kỳ 30 giây: hồi HP/KI tự động và hóa socola/đá quanh người.</summary>
+    private void TickThirtySeconds()
+    {
+        try
+        {
+            if (IsDeadFlag)
+            {
+                return;
+            }
+            int option80 = Info.GetOption(80);
+            int option27 = Info.GetOption(27);
+            int option81 = Info.GetOption(81);
+            int option28 = Info.GetOption(28);
+            if (option80 > 0)
+            {
+                RecoveryWithNotify(PlayerInfo.HpType, option80);
+            }
+            if (option27 > 0)
+            {
+                Info.Recovery(PlayerInfo.HpType, option27);
+            }
+            if (option81 > 0)
+            {
+                RecoveryWithNotify(PlayerInfo.MpType, option81);
+            }
+            if (option28 > 0)
+            {
+                Info.Recovery(PlayerInfo.MpType, option28);
+            }
+            if (!IsHaveEquipTransformIntoChocolate && !IsHaveEquipTransformIntoStone)
+            {
+                return;
+            }
+            var zone = Zone;
+            if (zone is null)
+            {
+                return;
+            }
+            var players = zone.GetPlayersSnapshot();
+            if (players.Count <= 1)
+            {
+                return;
+            }
+            if (IsHaveEquipTransformIntoStone)
+            {
+                BroadcastChat(Id, "Phẹt");
+            }
+            foreach (var other in players)
+            {
+                if (other.IsDeadFlag || ReferenceEquals(other, this))
+                {
+                    continue;
+                }
+                int distance = Utils.Utils.GetDistance(X, Y, other.X, other.Y);
+                if (distance >= DistanceEffect)
+                {
+                    continue;
+                }
+                if (IsHaveEquipTransformIntoChocolate)
+                {
+                    other.TransformIntoChocolate(0, 5);
+                }
+                if (IsHaveEquipTransformIntoStone && !other.HasItemTime(ItemTimeNames.KHANG_DRABULA))
+                {
+                    other.TransformIntoStone(5);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Player.TickThirtySeconds", ex);
         }
     }
 
@@ -371,6 +872,224 @@ public sealed partial class Player
             }
         }
         StartDie();
+    }
+
+    /// <summary>Ghi nhận hạ quái: thành tựu, tiến độ nhiệm vụ theo loại quái (khuôn mẫu Player.kill).</summary>
+    public void KillMob(MobRuntime mob)
+    {
+        if (mob is null)
+        {
+            return;
+        }
+        if (mob.TemplateId == MobNames.MOC_NHAN)
+        {
+            AchievementService.AddProgress(this, 7, 1);
+        }
+        if (mob.MobType == 4)
+        {
+            AchievementService.AddProgress(this, 6, 1);
+        }
+        if (mob.LevelBoss != 0)
+        {
+            AchievementService.AddProgress(this, 12, 1);
+        }
+        if (TaskMain is null)
+        {
+            return;
+        }
+        int templateId = mob.TemplateId;
+        int index = TaskMain.Index;
+        int gender = Math.Clamp((int)Gender, 0, 2);
+        switch (TaskMain.Id)
+        {
+            case 1:
+                if (index == 0 && templateId == MobNames.MOC_NHAN)
+                {
+                    UpdateTaskCount(1);
+                }
+                break;
+            case 6:
+                if (index <= 2)
+                {
+                    int[][] mobTask =
+                    {
+                        new[] { MobNames.KHUNG_LONG_ME, MobNames.LON_LOI_ME, MobNames.QUY_DAT_ME },
+                        new[] { MobNames.LON_LOI_ME, MobNames.QUY_DAT_ME, MobNames.KHUNG_LONG_ME },
+                        new[] { MobNames.QUY_DAT_ME, MobNames.KHUNG_LONG_ME, MobNames.LON_LOI_ME }
+                    };
+                    if (templateId == mobTask[gender][index])
+                    {
+                        UpdateTaskCount(1);
+                    }
+                }
+                break;
+            case 7:
+                if (index == 1)
+                {
+                    int[] mobs = { MobNames.THAN_LAN_BAY, MobNames.PHI_LONG, MobNames.QUY_BAY };
+                    if (templateId == mobs[gender])
+                    {
+                        UpdateTaskCount(1);
+                    }
+                }
+                break;
+            case 13:
+                {
+                    int[] mobs = { MobNames.HEO_RUNG, MobNames.HEO_DA_XANH, MobNames.HEO_XAYDA };
+                    if (index >= 0 && index < 3 && templateId == mobs[index])
+                    {
+                        UpdateTaskCount(1);
+                    }
+                }
+                break;
+            case 15:
+                {
+                    int[] mobs = { MobNames.BULON, MobNames.UKULELE, MobNames.QUY_MAP };
+                    if (index > 0 && index < 4 && templateId == mobs[index - 1])
+                    {
+                        UpdateTaskCount(1);
+                    }
+                }
+                break;
+            case 16:
+                {
+                    int[] mobs = { MobNames.TAMBOURINE, MobNames.DRUM, MobNames.AKKUMAN };
+                    if (index >= 0 && index < 3 && templateId == mobs[index])
+                    {
+                        UpdateTaskCount(1);
+                    }
+                }
+                break;
+            case 18:
+                {
+                    int[] mobs = { MobNames.NAPPA, MobNames.SOLDIER, MobNames.APPULE, MobNames.RASPBERRY, MobNames.THAN_LAN_XANH };
+                    if (index >= 0 && index < 5 && templateId == mobs[index])
+                    {
+                        UpdateTaskCount(1);
+                    }
+                }
+                break;
+            case 22:
+                if (index == 4 && templateId == MobNames.XEN_CON_CAP_3)
+                {
+                    UpdateTaskCount(1);
+                }
+                break;
+            case 24:
+                if (index == 4 && templateId == MobNames.XEN_CON_CAP__5)
+                {
+                    UpdateTaskCount(1);
+                }
+                break;
+            case 25:
+                if (index == 4 && templateId == MobNames.XEN_CON_CAP__8)
+                {
+                    UpdateTaskCount(1);
+                }
+                break;
+            case 29:
+                if (index == 3 && templateId == 80)
+                {
+                    UpdateTaskCount(1);
+                }
+                if (index == 4 && templateId == 81)
+                {
+                    UpdateTaskCount(1);
+                }
+                break;
+        }
+    }
+
+    /// <summary>Ghi nhận hạ người chơi khác: thêm kẻ thù và gỡ kẻ thù khi đấu thử (khuôn mẫu Player.kill).</summary>
+    public void KillPlayer(Player victim)
+    {
+        if (victim is null || ReferenceEquals(this, victim))
+        {
+            return;
+        }
+        if (!IsAnDanh && IsHuman && victim.IsHuman)
+        {
+            FriendService.AddEnemy(victim, this);
+        }
+        if (IsHuman && victim.IsHuman)
+        {
+            if (TestCharId == victim.Id && victim.TestCharId == Id && BetAmount == 0)
+            {
+                FriendService.RemoveEnemy(this, victim);
+            }
+        }
+    }
+
+    /// <summary>Chủ thể bị hạ đánh rơi vàng tại chỗ nằm (khuôn mẫu Player.killed).</summary>
+    public void Killed(Player? killer)
+    {
+        _ = killer;
+        ThrowItem();
+    }
+
+    /// <summary>Đánh rơi số vàng theo cấp tại vị trí nhân vật (khuôn mẫu Player.throwItem).</summary>
+    public void ThrowItem()
+    {
+        if (!IsHuman || Zone is null || Zone.Map is null)
+        {
+            return;
+        }
+        long gold = Info.Level * 1000L;
+        if (gold > Gold)
+        {
+            gold = Gold;
+        }
+        if (gold <= 0)
+        {
+            return;
+        }
+        int itemId = CombatService.GetItemGoldByQuantity(gold);
+        AddGold(-gold);
+        var item = new Item((short)itemId);
+        item.SetDefaultOptions();
+        item.Quantity = (int)Math.Min(gold, int.MaxValue);
+        short x = X;
+        short y = Zone.Map.CollisionLand(x, Y);
+        var itemMap = new ItemMapRuntime(Zone.NextItemMapId())
+        {
+            Item = item,
+            X = x,
+            Y = y,
+            PlayerId = Id,
+            ThrowTime = JavaTime.CurrentTimeMillis()
+        };
+        Zone.AddItemMap(itemMap);
+        Zone.BroadcastItemMapAdd(itemMap);
+    }
+
+    /// <summary>Đếm số vệ tinh cùng loại của bản thân/đồng bang trong bán kính ảnh hưởng.</summary>
+    public int CheckEffectOfSatellite(int itemId)
+    {
+        int number = 0;
+        var zone = Zone;
+        if (zone is null)
+        {
+            return number;
+        }
+        foreach (var satellite in zone.GetSatellitesSnapshot())
+        {
+            if (satellite.Item.Template.Id != itemId)
+            {
+                continue;
+            }
+            int distance = Utils.Utils.GetDistance(X, Y, satellite.X, satellite.Y);
+            if (distance < satellite.R)
+            {
+                bool sameOwner = satellite.Owner is not null && satellite.Owner.Id == Id;
+                bool sameClan = satellite.Owner?.ClanRef is not null && ClanRef is not null
+                    && ReferenceEquals(satellite.Owner.ClanRef, ClanRef);
+                if (sameOwner || sameClan)
+                {
+                    number++;
+                }
+            }
+        }
+        return number;
     }
 
     /// <summary>Nhân vật có thể ra đòn hay không (khuôn mẫu Player.meCanAttack).</summary>

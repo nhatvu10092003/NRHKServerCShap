@@ -432,6 +432,7 @@ public sealed class MobRuntime
                     if (target.Info.Hp <= 0)
                     {
                         target.Info.Hp = 0;
+                        target.Killed(null);
                         target.StartDie();
                     }
                 }
@@ -485,6 +486,8 @@ public sealed class MobRuntime
                     if (target.Info.Hp <= 0)
                     {
                         target.Info.Hp = 0;
+                        owner.KillPlayer(target);
+                        target.Killed(owner);
                         target.StartDie();
                     }
                     owner.Service.MobMeUpdate(owner, target, dame, unchecked((byte)-1), 2);
@@ -533,6 +536,7 @@ public sealed class MobRuntime
     {
         try
         {
+            killer?.KillMob(this);
             if (TemplateId != MobNames.MOC_NHAN)
             {
                 ThrowItem(killer);

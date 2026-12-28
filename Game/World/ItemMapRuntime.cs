@@ -9,6 +9,7 @@
 // ============================================================================
 
 using NgocRongHoanKy.Game.Items;
+using NgocRongHoanKy.Game.Players;
 using NgocRongHoanKy.Utils;
 
 namespace NgocRongHoanKy.Game.World;
@@ -28,6 +29,9 @@ public sealed class ItemMapRuntime
 
     /// <summary>Mã nhân vật được phép nhặt trước (thời gian khóa 10 giây); -1 là của chung.</summary>
     public int PlayerId { get; set; } = -1;
+
+    /// <summary>Chủ sở hữu vật phẩm vệ tinh (khuôn mẫu ItemMap.owner).</summary>
+    public Player? Owner { get; set; }
 
     public bool IsPickedUp { get; set; }
     public bool IsDragonBallNamec { get; set; }

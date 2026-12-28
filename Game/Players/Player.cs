@@ -745,6 +745,7 @@ public sealed partial class Player
                 Game.Combat.DuelService.ResolveOnLeave(this);
                 zone.RuntimeRemovePlayer(this);
             }
+            ClearAmbientEffect();
             new PlayerRepository().SetOffline(Id);
         }
         catch (Exception ex)

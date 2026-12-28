@@ -25,8 +25,10 @@ public sealed partial class Zone
     private readonly object _runtimeSync = new();
     private readonly List<MobRuntime> _mobs = new();
     private readonly List<ItemMapRuntime> _items = new();
+    private readonly List<ItemMapRuntime> _satellites = new();
     private readonly List<MobRuntime> _waitForRespawn = new();
     private int _autoIncreaseItemId;
+    private long _lastSatelliteUpdate;
     private Timer? _runtimeTimer;
 
     /// <summary>Khóa dùng chung cho danh sách quái/vật phẩm của khu vực.</summary>
@@ -51,6 +53,14 @@ public sealed partial class Zone
         lock (_runtimeSync)
         {
             return _items.ToList();
+        }
+    }
+
+    public List<ItemMapRuntime> GetSatellitesSnapshot()
+    {
+        lock (_runtimeSync)
+        {
+            return _satellites.ToList();
         }
     }
 
@@ -185,11 +195,16 @@ public sealed partial class Zone
 
     public void AddItemMap(ItemMapRuntime item)
     {
-        // Vật phẩm vệ tinh (template.type == 22) chưa có danh sách riêng trong bản C#:
-        // vẫn lưu chung vào danh sách vật phẩm của khu vực.
         lock (_runtimeSync)
         {
-            if (!_items.Contains(item))
+            if (item.Item.Template.Type == 22)
+            {
+                if (!_satellites.Contains(item))
+                {
+                    _satellites.Add(item);
+                }
+            }
+            else if (!_items.Contains(item))
             {
                 _items.Add(item);
             }
@@ -201,6 +216,7 @@ public sealed partial class Zone
         lock (_runtimeSync)
         {
             _items.Remove(item);
+            _satellites.Remove(item);
         }
         if (isUpdate)
         {
@@ -402,6 +418,19 @@ public sealed partial class Zone
                 RemoveItemMap(item, true);
             }
         }
+        foreach (var satellite in GetSatellitesSnapshot())
+        {
+            if (now - satellite.ThrowTime >= DragonBallNamecExpireMs)
+            {
+                satellite.IsPickedUp = true;
+                RemoveItemMap(satellite, true);
+            }
+        }
+        if (now - _lastSatelliteUpdate >= 10000)
+        {
+            _lastSatelliteUpdate = now;
+            UpdateSatellite(now);
+        }
 
         foreach (var player in GetPlayersSnapshot())
         {
@@ -412,5 +441,52 @@ public sealed partial class Zone
         MiniDiscipleService.Tick(this, now);
         BabidiService.TickZone(this, now);
         BossManager.TickZone(this, now);
+    }
+
+    /// <summary>Hồi HP/MP định kỳ cho chủ vệ tinh và đồng bang trong bán kính (khuôn mẫu Zone.updateSatellite).</summary>
+    private void UpdateSatellite(long now)
+    {
+        _ = now;
+        var players = GetPlayersSnapshot();
+        foreach (var satellite in GetSatellitesSnapshot())
+        {
+            var owner = satellite.Owner;
+            if (owner is null)
+            {
+                continue;
+            }
+            if (owner.ClanRef is not null)
+            {
+                foreach (var member in players)
+                {
+                    if (member.IsDeadFlag || member.ClanRef is null || !ReferenceEquals(member.ClanRef, owner.ClanRef))
+                    {
+                        continue;
+                    }
+                    ApplySatelliteEffect(satellite, member);
+                }
+            }
+            else if (owner.Session is not null)
+            {
+                ApplySatelliteEffect(satellite, owner);
+            }
+        }
+    }
+
+    private static void ApplySatelliteEffect(ItemMapRuntime satellite, Player player)
+    {
+        int distance = Utils.Utils.GetDistance(satellite.X, satellite.Y, player.X, player.Y);
+        if (distance >= satellite.R)
+        {
+            return;
+        }
+        if (satellite.Item.Template.Id == 342)
+        {
+            player.Info.Recovery(PlayerInfo.MpType, 5);
+        }
+        else if (satellite.Item.Template.Id == 345)
+        {
+            player.Info.Recovery(PlayerInfo.HpType, 5);
+        }
     }
 }

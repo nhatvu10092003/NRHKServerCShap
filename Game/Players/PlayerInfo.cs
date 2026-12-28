@@ -122,6 +122,20 @@ public sealed class PlayerInfo
 
     public void SetMaxStamina() => MaxStamina = (short)(50 * Level + 450);
 
+    public void UpdateStamina(int add)
+    {
+        int value = Stamina + add;
+        if (value > MaxStamina)
+        {
+            value = MaxStamina;
+        }
+        if (value < 0)
+        {
+            value = 0;
+        }
+        Stamina = (short)value;
+    }
+
     public void Recovery(byte type, int percent)
     {
         long hpAdd = HpFull * percent / 100;
@@ -265,6 +279,17 @@ public sealed class PlayerInfo
         bool setThanLinh = false;
         bool doSaoPhaLe = false;
         bool khangTdhs = false;
+        bool isVoHinh = false;
+        bool isUnaffectedCold = false;
+        bool isHaveEquipTeleport = false;
+        bool isHaveEquipSelfExplosion = false;
+        bool isHaveEquipInvisible = false;
+        bool isHaveEquipTransformIntoChocolate = false;
+        bool isHaveEquipTransformIntoStone = false;
+        bool isHaveEquipXinbato = false;
+        bool isHaveEquipBuiBui = false;
+        bool isHaveEquipBulma = false;
+        bool isHaveEquipMiNuong = false;
         int giapLuyenTap = -1;
         bool isMacGiapLuyenTap = false;
         int setThienXinHang = 0;
@@ -298,6 +323,22 @@ public sealed class PlayerInfo
                 {
                     setThanLinh = true;
                 }
+                if (item.Id is ItemNames.CAI_TRANG_THO_BUNMA or ItemNames.CAI_TRANG_THO_BUNMA_SEXY)
+                {
+                    isHaveEquipBulma = true;
+                }
+                if (item.Id == ItemNames.CAI_TRANG_MI_NUONG)
+                {
+                    isHaveEquipMiNuong = true;
+                }
+                if (item.Id == ItemNames.CAI_TRANG_XINBATO)
+                {
+                    isHaveEquipXinbato = true;
+                }
+                if (item.Id == ItemNames.CAI_TRANG_BUI_BUI)
+                {
+                    isHaveEquipBuiBui = true;
+                }
                 if (item.Template.IsHuyDiet())
                 {
                     setHuyDiet++;
@@ -324,6 +365,34 @@ public sealed class PlayerInfo
                     else if (option.Id == 116)
                     {
                         khangTdhs = true;
+                    }
+                    else if (option.Id == 25)
+                    {
+                        isHaveEquipInvisible = true;
+                    }
+                    else if (option.Id == 26)
+                    {
+                        isHaveEquipTransformIntoStone = true;
+                    }
+                    else if (option.Id == 29)
+                    {
+                        isHaveEquipTransformIntoChocolate = true;
+                    }
+                    else if (option.Id == 33)
+                    {
+                        isHaveEquipTeleport = true;
+                    }
+                    else if (option.Id == 105)
+                    {
+                        isVoHinh = true;
+                    }
+                    else if (option.Id == 106)
+                    {
+                        isUnaffectedCold = true;
+                    }
+                    else if (option.Id == 153)
+                    {
+                        isHaveEquipSelfExplosion = true;
                     }
                     else if (option.Id == 127)
                     {
@@ -377,6 +446,20 @@ public sealed class PlayerInfo
         IsSetKakarot = setKakarot == 5;
         IsSetNappa = setNappa == 5;
         IsSetHuyDiet = setHuyDiet == 5;
+        if (owner is not null)
+        {
+            owner.IsVoHinh = isVoHinh;
+            owner.IsUnaffectedCold = isUnaffectedCold;
+            owner.IsHaveEquipTeleportFlag = isHaveEquipTeleport;
+            owner.IsHaveEquipSelfExplosion = isHaveEquipSelfExplosion;
+            owner.IsHaveEquipInvisible = isHaveEquipInvisible;
+            owner.IsHaveEquipTransformIntoChocolate = isHaveEquipTransformIntoChocolate;
+            owner.IsHaveEquipTransformIntoStone = isHaveEquipTransformIntoStone;
+            owner.IsHaveEquipXinbato = isHaveEquipXinbato;
+            owner.IsHaveEquipBuiBui = isHaveEquipBuiBui;
+            owner.IsHaveEquipBulma = isHaveEquipBulma;
+            owner.IsHaveEquipMiNuong = isHaveEquipMiNuong;
+        }
 
         if (owner is not null)
         {
@@ -400,6 +483,14 @@ public sealed class PlayerInfo
                     var option = capsuleVip.ItemOptions[0];
                     AddOption(option.Id, option.Param);
                 }
+            }
+        }
+        if (owner is not null)
+        {
+            foreach (var ambient in owner.GetAmbientEffectsSnapshot())
+            {
+                int[] option = ambient.GetItemOption();
+                AddOption(option[0], option[1]);
             }
         }
         DamageFull += GetOption(0);
@@ -747,6 +838,11 @@ public sealed class PlayerInfo
             if (owner.IsHuytSao)
             {
                 hpFullTemp += Utils.Utils.PercentOf(hpFullTemp, owner.HpPercent);
+            }
+            if (owner.Zone?.Map?.IsCold() == true && !owner.IsUnaffectedCold && !owner.IsBoss)
+            {
+                hpFullTemp /= 2;
+                DamageFull /= 2;
             }
         }
         if (hpFullTemp <= 0)

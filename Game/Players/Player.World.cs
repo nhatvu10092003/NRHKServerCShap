@@ -1275,6 +1275,7 @@ public sealed partial class Player
         IsHeld = false;
         Hold?.Close();
         ReleaseAllEffects();
+        ClearAmbientEffect();
         zone.RuntimeRemovePlayer(this);
         ResetCombineState();
         Service.ClearMap();
@@ -1303,6 +1304,9 @@ public sealed partial class Player
         }
         zone.RuntimeAddPlayer(this);
         Service.MapChange();
+        bool wasCold = IsCold;
+        bool nowCold = map.IsCold();
+        IsCold = nowCold;
         UpdateSkin();
         Info.SetInfo(ItemBody, ServerData.Current?.ItemOptionTemplates.Count ?? 0, this);
         if (Session is not null)
@@ -1310,6 +1314,18 @@ public sealed partial class Player
             Service.LoadPoint();
             BroadcastLoadBody();
             Service.UpdateBody(0, this);
+        }
+        if (IsHuman && wasCold != nowCold)
+        {
+            if (nowCold)
+            {
+                Service.ServerMessage2("Bạn đã đến hành tinh Cold");
+                Service.ServerMessage2("Sức tấn công và HP của bạn bị giảm 50% vì lạnh");
+            }
+            else
+            {
+                Service.ServerMessage2("Sức tấn công và HP của bạn đã trở lại bình thường");
+            }
         }
         if (zone.IsBlackDragonBallZone)
         {

@@ -304,12 +304,25 @@ public static class CombatService
             {
                 return;
             }
+            if (p.IsBuaBatTu && p.Info.Hp == 1)
+            {
+                p.Service.SendThongBao("Bạn đang được bảo vệ bởi bùa bất tử, không thể đánh");
+                return;
+            }
+            if (zone.Map?.IsMapPet() == true && !p.IsMiniDisciple && !p.IsBot)
+            {
+                int petSkillId = skill.Template.Id;
+                if (petSkillId != SkillIds.Troi && petSkillId != SkillIds.TriThuong)
+                {
+                    return;
+                }
+            }
             long manaUse = skill.ManaUse;
             if (skill.Template.ManaUseType == 1)
             {
                 manaUse = Utils.Utils.PercentOf(p.Info.MpFull, manaUse);
             }
-            if (p.IsSkillSpecial)
+            if (p.IsSkillSpecial || p.IsBoss)
             {
                 manaUse = 0;
             }
@@ -505,6 +518,14 @@ public static class CombatService
                         skill.LastTimeUseThisSkill = now;
                     }
                     p.Info.Mp -= manaUse;
+                    if (!p.IsBuaDeoDai && !p.IsBoss)
+                    {
+                        p.Info.UpdateStamina(-1);
+                    }
+                    else
+                    {
+                        p.Service.SetStamina();
+                    }
                     lock (zone.SyncRoot)
                     {
                         if (p.IsDeadFlag || target.IsDead())
@@ -518,7 +539,7 @@ public static class CombatService
                         }
                         if (dame > 0)
                         {
-                            if (!p.IsSkillSpecial && target.LevelBoss != 0)
+                            if (!p.IsSkillSpecial && !p.IsBuaOaiHung && !p.IsAutoPlay && target.LevelBoss != 0)
                             {
                                 long hp10Percent = target.MaxHp / 10;
                                 if (dame > hp10Percent)
@@ -565,6 +586,10 @@ public static class CombatService
                                 {
                                     exp += Utils.Utils.PercentOf(exp, 50);
                                 }
+                                else if (map.IsNappa())
+                                {
+                                    exp -= Utils.Utils.PercentOf(exp, 20);
+                                }
                                 else if (map.IsBarrack() || map.MapId == 181 || map.MapId == 183 || map.MapId == 184)
                                 {
                                     exp = 0;
@@ -573,6 +598,10 @@ public static class CombatService
                                 {
                                     exp = Utils.Utils.NextInt(9_000_000, 10_000_000);
                                 }
+                            }
+                            if (noitai is not null && noitai.Id == 30)
+                            {
+                                exp += exp * noitai.Param / 100;
                             }
                             long percent = 0;
                             if (p.Flag > 0)
@@ -584,6 +613,8 @@ public static class CombatService
                                 }
                             }
                             percent += p.Info.GetOption(101) + p.Info.GetOption(155) + p.Info.GetOption(88) + p.Info.GetOption(83);
+                            int satelliteBonus = p.CheckEffectOfSatellite(343);
+                            percent += satelliteBonus * 20;
                             exp += exp * percent / 100;
                             if (exp <= 0)
                             {
@@ -663,13 +694,21 @@ public static class CombatService
             }
             var targets = new List<Player> { target };
             var skill = selected;
+            if (zone.Map?.IsMapPet() == true && !p.IsMiniDisciple && !p.IsBot)
+            {
+                int petSkillId = selected.Template.Id;
+                if (petSkillId != SkillIds.Troi && petSkillId != SkillIds.TriThuong)
+                {
+                    return;
+                }
+            }
             bool flagSkill = now - skill.LastTimeUseThisSkill > skill.CoolDown;
             long manaUse = skill.ManaUse;
             if (skill.Template.ManaUseType == 1)
             {
                 manaUse = Utils.Utils.PercentOf(p.Info.MpFull, manaUse);
             }
-            if (p.IsSkillSpecial)
+            if (p.IsSkillSpecial || p.IsBoss)
             {
                 manaUse = 0;
             }
@@ -948,6 +987,14 @@ public static class CombatService
                         skill.LastTimeUseThisSkill = now;
                     }
                     p.Info.Mp -= manaUse;
+                    if (!p.IsBoss)
+                    {
+                        p.Info.UpdateStamina(-1);
+                    }
+                    if (p.IsDeadFlag || target.IsDeadFlag)
+                    {
+                        return;
+                    }
                     p.Service.SetSkillPaint2(p, targets, (byte)skill.Id);
                     if (skillTemplateId == SkillIds.DichChuyenTucThoi)
                     {
@@ -955,26 +1002,126 @@ public static class CombatService
                     }
                     if (dame > 0)
                     {
+                        if (target.DameSTC != 0)
+                        {
+                            if (target.DameSTC == 1 && dame % 2 == 0)
+                            {
+                                dame++;
+                            }
+                            if (target.DameSTC == 2 && dame % 2 == 1)
+                            {
+                                dame++;
+                            }
+                            if (target.DameSTC == 3)
+                            {
+                                if (dame % 10 < 5)
+                                {
+                                    dame += 5;
+                                }
+                                if (dame % 2 == 1)
+                                {
+                                    dame++;
+                                }
+                            }
+                            if (target.DameSTC == 4)
+                            {
+                                if (dame % 10 < 5)
+                                {
+                                    dame += 5;
+                                }
+                                if (dame % 2 == 0)
+                                {
+                                    dame++;
+                                }
+                            }
+                            if (target.DameSTC == 5)
+                            {
+                                if (dame % 10 >= 5)
+                                {
+                                    dame -= 5;
+                                }
+                                if (dame % 2 == 1)
+                                {
+                                    dame++;
+                                }
+                            }
+                            if (target.DameSTC == 6)
+                            {
+                                if (dame % 10 >= 5)
+                                {
+                                    dame -= 5;
+                                }
+                                if (dame % 2 == 0)
+                                {
+                                    dame++;
+                                }
+                            }
+                            target.DameSTC = 0;
+                        }
                         target.Info.Hp -= dame;
+                        if (skillTemplateId == SkillIds.QuaCauKenhKhi)
+                        {
+                            foreach (var mob in zone.GetMobsSnapshot())
+                            {
+                                if (mob.IsDead())
+                                {
+                                    continue;
+                                }
+                                int mobDistance = Utils.Utils.GetDistance(mob.X, mob.Y, target.X, target.Y);
+                                if (mobDistance >= distance2)
+                                {
+                                    continue;
+                                }
+                                lock (zone.SyncRoot)
+                                {
+                                    if (mob.IsDead())
+                                    {
+                                        continue;
+                                    }
+                                    mob.Hp -= dame;
+                                    zone.BroadcastAttackNpc(mob, dame, isCrit, unchecked((byte)-1));
+                                    if (mob.Hp <= 0)
+                                    {
+                                        mob.StartDie(dame, isCrit, p);
+                                    }
+                                }
+                            }
+                        }
                         p.Info.Recovery(PlayerInfo.HpType, Utils.Utils.PercentOf(dame, p.Info.GetOption(95)));
                         p.Info.Recovery(PlayerInfo.MpType, Utils.Utils.PercentOf(dame, p.Info.GetOption(96)));
                         zone.BroadcastAttackPlayer(target, dame, isCrit, unchecked((byte)-1));
                         if (target.Info.Hp <= 0)
                         {
                             target.Info.Hp = 0;
+                            p.KillPlayer(target);
                             BossManager.HandlePlayerDeath(p, target);
                             BabidiService.HandlePlayerKill(p, target);
+                            target.Killed(p);
                             target.StartDie();
+                            if (p.IsAutoPlay)
+                            {
+                                foreach (var mob in zone.GetMobsSnapshot())
+                                {
+                                    if (mob.IsDead())
+                                    {
+                                        continue;
+                                    }
+                                    p.X = mob.X;
+                                    p.Y = mob.Y;
+                                    zone.BroadcastSetPosition(p, 0);
+                                    break;
+                                }
+                            }
                         }
                     }
-                    p.IsSkillSpecial = false;
-                    var mobMe = p.MobMe;
-                    if (mobMe is not null && !target.IsDeadFlag && target.Info.HpFull > 0
-                        && target.Info.Hp * 100 / target.Info.HpFull >= 5)
-                    {
-                        mobMe.Attack(p, target);
-                    }
                 }
+            }
+            p.IsSkillSpecial = false;
+            var mobMe = p.MobMe;
+            if (mobMe is not null && !target.IsDeadFlag && target.Info.HpFull > 0
+                && target.Info.Hp * 100 / target.Info.HpFull >= 5)
+            {
+                mobMe.Attack(p, target);
             }
         }
         catch (Exception ex)

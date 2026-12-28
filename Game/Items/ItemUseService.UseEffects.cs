@@ -1061,9 +1061,9 @@ public static partial class ItemUseService
             return;
         }
         int satellites = 0;
-        foreach (var existing in zone.GetItemsSnapshot())
+        foreach (var existing in zone.GetSatellitesSnapshot())
         {
-            if (existing.PlayerId == -2)
+            if (existing.Item.Template.Type == 22)
             {
                 satellites++;
             }
@@ -1073,12 +1073,15 @@ public static partial class ItemUseService
             player.Service.SendThongBao("Khu vực chỉ có thể đặt tối đa 3 vệ tinh");
             return;
         }
+        short x = player.X;
+        short y = zone.Map?.CollisionLand(x, player.Y) ?? player.Y;
         player.RemoveItem(item.IndexUI, 1);
         var itemMap = new ItemMapRuntime(zone.NextItemMapId())
         {
-            X = player.X,
-            Y = player.Y,
+            X = x,
+            Y = y,
             PlayerId = -2,
+            Owner = player,
             R = 250,
             Item = item
         };

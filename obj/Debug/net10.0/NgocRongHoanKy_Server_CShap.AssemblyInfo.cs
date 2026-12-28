@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Ngọc Rồng Hoàn Ký")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1064a60428275025e63ec7d1bf4017a564ba7b7c")]
 [assembly: System.Reflection.AssemblyProductAttribute("Ngọc Rồng Hoàn Ký Server")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NgocRongHoanKy.Server")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

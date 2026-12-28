@@ -608,7 +608,7 @@ public sealed partial class Service : IService
     public static void WriteCharInfo(FastDataOutputStream writer, Player player)
     {
         writer.WriteByte((byte)player.Info.Level);
-        writer.WriteBoolean(false);
+        writer.WriteBoolean(player.IsInvisible);
         writer.WriteByte(player.TypePk);
         writer.WriteByte((byte)player.ClassId);
         writer.WriteByte((byte)player.Gender);
