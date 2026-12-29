@@ -18,6 +18,36 @@ namespace NgocRongHoanKy.Game.Rankings;
 /// </summary>
 public static class TopLoader
 {
+    private static readonly object RewardTableLock = new();
+    private static bool _rewardTableReady;
+
+    private static void EnsureRewardDhvtSieuHangTable()
+    {
+        if (_rewardTableReady)
+        {
+            return;
+        }
+        lock (RewardTableLock)
+        {
+            if (_rewardTableReady)
+            {
+                return;
+            }
+            Db.Execute(
+                "CREATE TABLE IF NOT EXISTS `nr_dhvt_sieu_hang_reward` ("
+                + "`id` int NOT NULL AUTO_INCREMENT, "
+                + "`player_id` int NOT NULL DEFAULT 0, "
+                + "`point` int NOT NULL DEFAULT 0, "
+                + "`reward` int NOT NULL DEFAULT 0, "
+                + "`create_date` datetime(6) DEFAULT NULL, "
+                + "`modify_date` datetime(6) DEFAULT NULL, "
+                + "PRIMARY KEY (`id`), "
+                + "KEY `idx_player_id` (`player_id`)"
+                + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            _rewardTableReady = true;
+        }
+    }
+
     public static List<TopInfo> Load(TopType type)
     {
         try
@@ -367,6 +397,7 @@ public static class TopLoader
 
     private static List<TopInfo> LoadRewardDhvtSieuHang()
     {
+        EnsureRewardDhvtSieuHangTable();
         const string sql = "SELECT np.id, np.name, np.head2, np.body, np.leg, neo.point AS point "
             + "FROM nr_player np INNER JOIN nr_dhvt_sieu_hang_reward neo ON np.id = neo.player_id "
             + "WHERE neo.point > 0 ORDER BY point DESC LIMIT 50";

@@ -333,22 +333,16 @@ public static class NpcMenuService
                 SendConfirm(player, npcTemplateId, omegaText, avatar);
                 break;
             case NpcNames.GHI_DANH:
-                service.DialogMessage("Chức năng đang được phát triển.");
+                OpenGhiDanhMenu(player, mapId, npcTemplateId, avatar);
                 break;
             case NpcNames.TRONG_TAI:
-                service.DialogMessage("Chức năng đang được phát triển.");
+                OpenTrongTaiMenu(player, mapId, npcTemplateId, avatar);
                 break;
             case NpcNames.LINH_CANH:
-                if (player.ClanRef is null)
-                {
-                    service.SendOpenUISay(npcTemplateId,
-                        "Chỉ tiếp các bang hội, miễn tiếp khách vãng lai", avatar);
-                    return;
-                }
-                service.DialogMessage("Chức năng đang được phát triển.");
+                BarrackService.OpenLinhCanhMenu(player, npcTemplateId, avatar);
                 break;
             case NpcNames.DOC_NHAN:
-                service.DialogMessage("Chức năng đang được phát triển.");
+                BarrackService.OpenDocNhanMenu(player, npcTemplateId, avatar);
                 break;
             case NpcNames.BUNMA_2:
                 if (mapId != MapNames.SAN_SAU_SIEU_THI)
@@ -426,14 +420,20 @@ public static class NpcMenuService
             case NpcNames.TAPION:
                 if (mapId == 126)
                 {
-                    Confirm(player, npcTemplateId, "Ta có thể giúp gì cho ngươi?", avatar,
+                    Confirm(player, npcTemplateId,
+                        "Bạn có thể phù hộ với giá 2 thỏi vàng\n" +
+                        "Khi phù hộ bạn có thể đánh được 2% hp và tăng tỉ lệ nhặt trứng bư\n" +
+                        "Tôi sẽ đưa bạn về", avatar,
                         (1108, "Phù Hộ", null),
                         (1104, "Rời khỏi đây", null),
                         (CommandMenu.CANCEL, "Từ chối", null));
                 }
                 else
                 {
-                    Confirm(player, npcTemplateId, "Ta có thể giúp gì cho ngươi?", avatar,
+                    Confirm(player, npcTemplateId,
+                        "Ác quỷ truyền thuyết Hirudegarn\n" +
+                        "đã thoát khỏi phong ấn ngàn năm\n" +
+                        "Hãy giúp tôi chế ngự nó?", avatar,
                         (1104, "OK", null),
                         (CommandMenu.CANCEL, "Từ chối", null));
                 }
@@ -660,15 +660,31 @@ public static class NpcMenuService
     {
         if (mapId is 0 or 7 or 14)
         {
-            Confirm(player, npcTemplateId,
-                "Điểm danh mỗi ngày để nhận quà và điểm tích lũy\nHãy quay lại vào ngày mai nhé", avatar,
-                (2906, "Điểm danh", null),
+            int[] milestones = OsinCheckInService.Milestones;
+            bool doubleBuffPromotion = DragonBallServer.Current?.Config?.Server?.Id == 2;
+            string text =
+                "Sự kiện: Điểm Danh Nhận Quà Tại NPC Ôsin\n" +
+                "- Hướng dẫn: Đến gặp NPC Ôsin tại 3 làng để 'Điểm danh'. Số người điểm danh càng đông, quà càng lớn.\n" +
+                "- Các mốc phần thưởng:\n" +
+                $"  + Mốc {milestones[5]} người: 500 triệu vàng\n" +
+                $"  + Mốc {milestones[4]} người: 500 triệu vàng\n" +
+                $"  + Mốc {milestones[3]} người: x3 Vệ tinh ngẫu nhiên.\n" +
+                $"  + Mốc {milestones[2]} người: 1 tỷ vàng{(doubleBuffPromotion ? " và x2 TNSM cho các người điểm danh 1 ngày" : string.Empty)}\n" +
+                $"  + Mốc {milestones[1]} người:1 Item cấp 2 ngẫu nhiên và x2 TNSM cho các người điểm danh 1 ngày\n" +
+                $"  + Mốc {milestones[0]} người: 5 Thỏi vàng.\n" +
+                "- Lưu ý quan trọng: Phải tham gia 'Điểm danh' mới có thể 'Nhận quà'.\n" +
+                "- Số người đã điểm danh: " + OsinCheckInService.GetTotalTodayCheckIns();
+            Confirm(player, npcTemplateId, text, avatar,
+                (CommandMenu.OSIN_CHECKIN, "Điểm danh", null),
                 (1182, "Tới Vùng đất ma", null),
                 (1194, "Tới Băng đảo vĩnh hằng", null));
         }
         else if (mapId == 127)
         {
-            Confirm(player, npcTemplateId, "Ta có thể giúp gì cho ngươi?", avatar,
+            Confirm(player, npcTemplateId,
+                "Tôi có thể phù hộ cho bạn với 2 thỏi vàng\n" +
+                "Sau khi phù hộ bạn sẽ được tăng 5tr HP,MP 100K SD\n" +
+                "Ngoài ra tôi có thể đưa bạn ra khỏi đây", avatar,
                 (1109, "Phù hộ", null),
                 (585, "Rời khỏi đây", null),
                 (CommandMenu.CANCEL, "Từ chối", null));
@@ -678,28 +694,40 @@ public static class NpcMenuService
             int hour = DateTime.Now.Hour;
             if (hour == 12)
             {
-                Confirm(player, npcTemplateId, "Đến giờ thi đấu rồi!", avatar,
-                    (455, "OK", null));
+                Confirm(player, npcTemplateId,
+                    "Bây giờ tôi bí mật..\n" +
+                    "đuổi theo 2 tên đồ tể..\n" +
+                    "Quý vị nào muốn đi theo thì xin mời !", avatar,
+                    (455, "OK", null),
+                    (CommandMenu.CANCEL, "Từ chối", null));
             }
             else if (hour == 14)
             {
-                Confirm(player, npcTemplateId, "Đến giờ thi đấu rồi!", avatar,
-                    (457, "OK", null));
+                Confirm(player, npcTemplateId,
+                    "Bây giờ tôi bí mật..\n" +
+                    "đuổi theo 2 tên đồ tể..\n" +
+                    "Quý vị nào muốn đi theo thì xin mời !", avatar,
+                    (457, "OK", null),
+                    (CommandMenu.CANCEL, "Từ chối", null));
             }
             else
             {
-                Confirm(player, npcTemplateId, "Chưa đến giờ thi đấu!", avatar,
+                Confirm(player, npcTemplateId,
+                    "Vào lúc 12h tôi bí mật..\n" +
+                    "đuổi theo 2 tên đồ tể..\n" +
+                    "Quý vị nào muốn đi theo thì xin mời !", avatar,
+                    (CommandMenu.CANCEL, "OK", null),
                     (CommandMenu.CANCEL, "Từ chối", null));
             }
         }
         else
         {
+            AddMenu(player, 1133, "Phù Hộ");
             if (player.Flag != 9)
             {
                 player.Service.AddBigMessage(avatar, "Ngươi hãy về phe của mình mà thể hiện", 0, null, null);
                 return;
             }
-            AddMenu(player, 1133, "Phù Hộ");
             AddMenu(player, 456, "Hướng\ndẫn\nthêm");
             int floor = BabidiService.GetFloor(player);
             bool isAdmin = player.Session?.User?.Role == 1;
@@ -712,6 +740,58 @@ public static class NpcMenuService
                 "Ta có thể Phù hộ để ngươi có để đánh tới 10% HP với giá 2 thỏi vàng",
                 avatar);
         }
+    }
+
+    private static void OpenGhiDanhMenu(Player player, int mapId, short npcTemplateId, short avatar)
+    {
+        if (mapId == MapNames.DAI_HOI_VO_THUAT || mapId is 0 or 7 or 14)
+        {
+            Confirm(player, npcTemplateId, string.Empty, avatar,
+                (586, "Giải\nSiêu Hạng", null),
+                (581, "Đại Hội\nVõ Thuật\nLần thứ\n23", null));
+        }
+        else if (mapId == MapNames.DAI_HOI_VO_THUAT_3)
+        {
+            long gold = Dhvt23Service.GetGold(player.TimesOfDhvt23);
+            AddMenu(player, 582, "Hướng\ndẫn\nthêm");
+            if (!player.IsGetChest)
+            {
+                AddMenu(player, 583, "Thi đấu\n" + Utils.Utils.FormatNumber(gold) + "\nvàng");
+                if (player.RoundDhvt23 > 0)
+                {
+                    AddMenu(player, 584, "Nhận Thưởng\nRương Gỗ " + player.RoundDhvt23);
+                }
+            }
+            AddMenu(player, 585, "Về\nĐại Hội\nVõ Thuật");
+            string text =
+                "Đại hội võ thuật lần thứ 23\b" +
+                "Diễn ra bất kể ngày đêm, ngày nghỉ, ngày lễ\b" +
+                "Phần thưởng vô cùng quý giá\b" +
+                "Nhanh chóng tham gia nào\b" +
+                (player.IsGetChest ? "Bạn đã nhận rương hôm nay rồi\b" : string.Empty);
+            SendConfirm(player, npcTemplateId, text, avatar);
+        }
+        else
+        {
+            SendConfirm(player, npcTemplateId, string.Empty, avatar);
+        }
+    }
+
+    private static void OpenTrongTaiMenu(Player player, int mapId, short npcTemplateId, short avatar)
+    {
+        if (mapId != MapNames.DAI_HOI_VO_THUAT_2)
+        {
+            return;
+        }
+        Confirm(player, npcTemplateId,
+            "Đại hội võ thuật Siêu Hạng\b" +
+            "diễn ra 24/7 kể cả thứ 7 và chủ nhật\b" +
+            "Hãy thi đấu ngay để thể hiện đẳng cấp của mình nhé\b", avatar,
+            (1146, "Top 100\nCao Thủ", null),
+            (1147, "Hướng\ndẫn\nthêm", null),
+            (1148, "Thi đấu (200tr vàng)", null),
+            (1149, "Ưu tiên\nđấu ngay", null),
+            (585, "Về\nĐại Hội\nVõ Thuật", null));
     }
 
     private static void ApplyPhuHo(Player player, short mapId, short percent)
@@ -800,6 +880,10 @@ public static class NpcMenuService
         int npcTemplateId = npc?.TemplateId ?? NpcNames.CON_MEO;
         short avatar = npc?.Avatar ?? 0;
         if (key == CommandMenu.CANCEL)
+        {
+            return;
+        }
+        if (BarrackService.HandleMenu(player, key))
         {
             return;
         }
@@ -914,9 +998,108 @@ public static class NpcMenuService
             case 459:
                 BabidiService.ConfirmDownToNextFloor(player);
                 break;
+            case 580:
+                service.SendOpenUISay((short)npcTemplateId,
+                    "Lịch thi đấu trong ngày\b" +
+                    "Giải nhi đồng: 8,14,18h\b" +
+                    "Giải siêu cấp 1: 9,13,19h\b" +
+                    "Giải siêu cấp 2: 10,15,20h\b" +
+                    "Giải siêu cấp 3: 11,16,21h\b" +
+                    "Giải ngoại hạng: 12,17,22,23h\n" +
+                    "Giải thưởng khi thắng mỗi vòng\b" +
+                    "Giải nhi đồng: 2 ngọc\b" +
+                    "Giải siêu cấp 1: 4 ngọc\b" +
+                    "Giải siêu cấp 2: 6 ngọc\b" +
+                    "Giải siêu cấp 3: 8 ngọc\b" +
+                    "Giải ngoại hạng: 10.000 vàng\b" +
+                    "Vô địch: 5 viên đá nâng cấp\n" +
+                    "Lệ phí đăng ký các giải đấu\b" +
+                    "Giải nhi đồng: 2 ngọc\b" +
+                    "Giải siêu cấp 1: 4 ngọc\b" +
+                    "Giải siêu cấp 2: 6 ngọc\b" +
+                    "Giải siêu cấp 3: 8 ngọc\b" +
+                    "Giải ngoại hạng: 10.000 vàng\n" +
+                    "Vui lòng đến đúng giờ để đăng ký thi đấu", avatar);
+                break;
+            case 581:
+                player.TeleportToMap(MapNames.DAI_HOI_VO_THUAT_3, player.X, player.Y);
+                break;
+            case 582:
+                service.SendOpenUISay((short)npcTemplateId,
+                    "Đại hội quy tụ nhiều cao thủ như là Jacky Chun, Thiên Xin Hăng, Tàu Bảy Bảy...\b" +
+                    "Phần thưởng là 1 rương gỗ chứa nhiều vật phẩm giá trị\b" +
+                    "Khi hạ được đối thủ, phần thưởng sẽ nâng lên 1 cấp\b" +
+                    "Rương càng cao cấp, vật phẩm trong đó càng giá trị hơn\n" +
+                    "Mỗi ngày bạn chỉ được nhận 1 phần thưởng\b" +
+                    "Bạn hãy cố gắng hết sức mình để\b" +
+                    "nhận phần thưởng xứng đáng nhất nhé", avatar);
+                break;
+            case 583:
+                Dhvt23Service.Start(player);
+                break;
+            case 584:
+            {
+                if (player.IsGetChest)
+                {
+                    service.SendThongBao("Bạn đã nhận rương hôm nay rồi");
+                    break;
+                }
+                player.IsGetChest = true;
+                var chest = new Item((short)ItemNames.RUONG_GO);
+                chest.AddItemOption(new ItemOption(72, player.RoundDhvt23));
+                player.AddItem(chest);
+                service.SendThongBao("Bạn nhận được Rương gỗ cấp " + player.RoundDhvt23);
+                player.SaveData();
+                break;
+            }
             case 585:
                 player.TeleportToMap(MapNames.DAI_HOI_VO_THUAT, player.X, (short)Math.Max(0, player.Y - 24));
                 break;
+            case 586:
+                player.TeleportToMap(MapNames.DAI_HOI_VO_THUAT_2, player.X, (short)Math.Max(0, player.Y - 24));
+                break;
+            case 1146:
+                TopService.Show(player, TopType.DhvtSieuHang);
+                break;
+            case 1147:
+                service.SendOpenUISay((short)NpcNames.CON_MEO,
+                    "Giải đấu thể hiện đẳng cấp thực sự\b" +
+                    "Các trận đấu diễn ra liên tục bất kể ngày đêm\b" +
+                    "Bạn hãy tham gia thi đấu để nâng hạng\b" +
+                    "và nhận giải thưởng khủng nhé\n" +
+                    "Cơ cấu giải thưởng như sau\b" +
+                    "(chốt và trao giải ngẫu nhiên từ 20h-23h mỗi ngày)\b" +
+                    "Top 1 thưởng 200 hồng ngọc\b" +
+                    "Top 2-10 thưởng 100 hồng ngọc\b" +
+                    "Top 11-50 thưởng 50 hồng ngọc\n" +
+                    "Top 51-100 thưởng 10 hồng ngọc\n" +
+                    "Mỗi ngày các bạn được tặng 1 vé tham dự miễn phí\b" +
+                    "(tích lũy tối đa 3 vé) khi thua sẽ mất đi 1 vé\b" +
+                    "Khi hết vé bạn phải trả 200tr vàng để đấu tiếp\b" +
+                    "(trừ vàng khi trận đấu kết thúc)\n" +
+                    "Bạn không thể thi đấu với đấu thủ\b" +
+                    "có hạng nhỏ hơn mình\b" +
+                    "Chúc bạn may mắn, chào đoàn kết và quyết thắng",
+                    player.GetPetAvatar());
+                break;
+            case 1148:
+            case 1149:
+                TopService.Show(player, TopType.DhvtSieuHang);
+                break;
+            case CommandMenu.OSIN_CHECKIN:
+                OsinCheckInService.CheckIn(player);
+                break;
+            case 1104:
+            {
+                int nextMap = (player.Zone?.MapId ?? player.MapId) != 126 ? 126 : 19;
+                if (nextMap == 126 && DateTime.Now.Hour != 22)
+                {
+                    service.SendThongBao("Sự kiện chỉ hoạt động trong khung giờ 22h");
+                    break;
+                }
+                Teleport(player, nextMap);
+                break;
+            }
             case 1108:
                 ApplyPhuHo(player, 126, 2);
                 break;
@@ -1527,8 +1710,10 @@ public static class NpcMenuService
                 HandleAddFriend(player, entry);
                 break;
             case 10022:
+                player.TeleportToMap(MapNames.NGU_HANH_SON_2, 60, 384);
+                break;
             case 10024:
-                player.TeleportToMap(MapNames.LANG_ARU, 100, 336);
+                player.TeleportToMap(MapNames.LANG_ARU, 532, 432);
                 break;
             case 10033:
                 BlackDragonBallService.HandleGuide(player, (short)npcTemplateId, avatar);

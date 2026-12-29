@@ -79,6 +79,10 @@ public sealed partial class Player
     public List<EffectChar> Effects { get; set; } = new();
     public string BoxCrackBall { get; set; } = "[]";
     public string DataDHVT23 { get; set; } = "[0,0,0,0,0,0,0,0,0,0,0,0,0]";
+    public byte RoundDhvt23 { get; set; }
+    public int TimesOfDhvt23 { get; set; }
+    public bool IsGetChest { get; set; }
+    public int CountDhvtSieuHang { get; set; }
     public string DropItem { get; set; } = "{}";
     public int Thoivang { get; set; }
     public int CountNumberOfSpecialSkillChanges { get; set; }
@@ -179,6 +183,7 @@ public sealed partial class Player
         player.ItemBody = new Item?[15];
         player.ItemBag = new Item?[player.NumberCellBag];
         player.ItemBox = new Item?[player.NumberCellBox];
+        player.ParseDhvt23Data();
 
         try
         {
@@ -572,7 +577,7 @@ public sealed partial class Player
             CountNumberOfSpecialSkillChanges = CountNumberOfSpecialSkillChanges,
             SpecialSkill = SpecialSkill,
             ResetTime = ResetTime ?? DateTime.Now,
-            DataDHVT23 = DataDHVT23,
+            DataDHVT23 = BuildDhvt23Data(),
             Thoivang = Thoivang,
             DropItem = DropItem,
             PointBoMong = PointBoMong,
@@ -582,6 +587,49 @@ public sealed partial class Player
             CountTaskCompletedToday = CountTaskCompletedToday
         };
     }
+
+    public void ParseDhvt23Data()
+    {
+        RoundDhvt23 = 0;
+        TimesOfDhvt23 = 0;
+        IsGetChest = false;
+        CountDhvtSieuHang = 0;
+        try
+        {
+            using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(DataDHVT23) ? "[0,0,0,0]" : DataDHVT23);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array)
+            {
+                return;
+            }
+            JsonElement root = doc.RootElement;
+            if (root.GetArrayLength() > 0 && root[0].TryGetInt32(out int round))
+            {
+                RoundDhvt23 = (byte)Math.Clamp(round, 0, byte.MaxValue);
+            }
+            if (root.GetArrayLength() > 1 && root[1].TryGetInt32(out int times))
+            {
+                TimesOfDhvt23 = Math.Max(0, times);
+            }
+            if (root.GetArrayLength() > 2 && root[2].TryGetInt32(out int chest))
+            {
+                IsGetChest = chest == 1;
+            }
+            if (root.GetArrayLength() > 3 && root[3].TryGetInt32(out int count))
+            {
+                CountDhvtSieuHang = Math.Max(0, count);
+            }
+        }
+        catch
+        {
+            RoundDhvt23 = 0;
+            TimesOfDhvt23 = 0;
+            IsGetChest = false;
+            CountDhvtSieuHang = 0;
+        }
+    }
+
+    public string BuildDhvt23Data() =>
+        $"[{(int)RoundDhvt23},{TimesOfDhvt23},{(IsGetChest ? 1 : 0)},{CountDhvtSieuHang}]";
 
     public void SaveData()
     {
@@ -683,8 +731,16 @@ public sealed partial class Player
         service.SetItemBag();
         service.SetTask();
         service.GameInfo();
-        service.SetMapInfo();
         service.SendMapRuntimeInfo();
+        if (Shortcut is not null && Shortcut.Length >= 10 && Shortcut.Any(s => s != -1))
+        {
+            var shortcutData = new byte[10];
+            for (int i = 0; i < 10; i++)
+            {
+                shortcutData[i] = (byte)Shortcut[i];
+            }
+            service.ChangeOnSkill(shortcutData);
+        }
         if (MabuEgg is not null && Zone?.MapId == 21 + Gender)
         {
             MabuEggService.Send(this);
@@ -695,6 +751,12 @@ public sealed partial class Player
         service.UpdateData();
         service.SetTileSet();
         NgocRongHoanKy.Game.Social.ClanService.ReceivePendingItems(this);
+        if (IsHuman)
+        {
+            NgocRongHoanKy.Game.Rankings.TopRewardService.CheckAndReward(this);
+            NgocRongHoanKy.Game.Rankings.TopRewardService.ScheduleWhisRewardCheck(this);
+            NgocRongHoanKy.Game.Rankings.TopRewardService.ScheduleSuperRankRewardCheck(this);
+        }
 
         if (Zone is not null)
         {

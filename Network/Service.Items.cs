@@ -26,6 +26,28 @@ public sealed partial class Service
         SendMessage(message);
     }
 
+    /// <summary>Gửi thông tin một vật phẩm đang mặc của người chơi khác (REQUEST_ITEM_PLAYER).</summary>
+    public void SendItemPlayer(byte slot, Item item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+        using var message = new Message(Command.REQUEST_ITEM_PLAYER);
+        var writer = message.Writer;
+        writer.WriteByte(slot);
+        writer.WriteInt(item.SaleCoin);
+        writer.WriteByte(item.Template?.Type ?? 0);
+        foreach (ItemOption option in item.ItemOptions)
+        {
+            var formatted = option.Clone();
+            writer.WriteShort(formatted.Id);
+            writer.WriteInt(formatted.FormatParam());
+        }
+        writer.Flush();
+        SendMessage(message);
+    }
+
     /// <summary>Gửi thời gian hiệu lực của vật phẩm dạng biểu tượng (ITEM_TIME).</summary>
     public void SetItemTime(int iconId, int seconds)
     {

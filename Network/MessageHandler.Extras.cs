@@ -10,8 +10,11 @@
 // ============================================================================
 
 using NgocRongHoanKy.Constants;
+using NgocRongHoanKy.Game.Combat;
 using NgocRongHoanKy.Game.Extras;
 using NgocRongHoanKy.Game.Minigames;
+using NgocRongHoanKy.Game.Players;
+using NgocRongHoanKy.Game.Rankings;
 using NgocRongHoanKy.Utils;
 
 namespace NgocRongHoanKy.Network;
@@ -84,6 +87,81 @@ public sealed partial class MessageHandler
                         DiscipleService.HandleDiscipleInfo(player, message);
                     }
                     return true;
+                case Command.TOP:
+                    if (player is not null)
+                    {
+                        TopService.HandleRequest(player, message);
+                    }
+                    return true;
+                case Command.FUSION:
+                    if (player is not null && message.Reader.Available >= 1)
+                    {
+                        player.ApplyFusionFromClient(message.Reader.ReadByte());
+                    }
+                    return true;
+                case Command.THACHDAU:
+                    if (player is not null && message.Reader.Available >= 4)
+                    {
+                        DuelService.ChallengeFromTop(player, message.Reader.ReadInt());
+                    }
+                    return true;
+                case Command.QUAYSO:
+                    if (player is not null)
+                    {
+                        QuaySoService.HandleRequest(player);
+                    }
+                    return true;
+                case Command.SERVER_DATA:
+                    if (player is not null)
+                    {
+                        RmsService.HandleServerData(player, message);
+                    }
+                    return true;
+                case Command.GET_IMAGE_SOURCE2:
+                    return true;
+                case Command.CHECK_CONTROLLER:
+                case Command.CHECK_MAP:
+                    return true;
+                case Command.MOB_CAPCHA:
+                    return true;
+                case Command.USER_INFO:
+                    if (player is not null)
+                    {
+                        // Thông tin cá nhân do máy khách gửi lên chỉ được bỏ qua, không lưu hoặc ghi log.
+                        using var reply = new Message(Command.USER_INFO);
+                        reply.Writer.WriteByte(0);
+                        reply.Writer.Flush();
+                        _session.SendMessage(reply);
+                    }
+                    return true;
+                case Command.LOCK_INVENTORY:
+                    return true;
+                case Command.SLOT_MACHINE:
+                    if (player is not null)
+                    {
+                        SlotMachineService.Handle(player, message);
+                    }
+                    return true;
+                case Command.ADD_CUU_SAT:
+                    if (player is not null && message.Reader.Available >= 4)
+                    {
+                        CuuSatService.Add(player, message.Reader.ReadInt());
+                    }
+                    return true;
+                case Command.CLEAR_CUU_SAT:
+                    if (player is not null)
+                    {
+                        CuuSatService.Clear(player, message);
+                    }
+                    return true;
+                case Command.PARTY_INVITE:
+                case Command.PARTY_ACCEPT:
+                case Command.PARTY_CANCEL:
+                case Command.PARTY_OUT:
+                case Command.PLEASE_INPUT_PARTY:
+                case Command.ACCEPT_PLEASE_PARTY:
+                case Command.CLAN_PARTY:
+                    return true;
                 default:
                     return false;
             }
@@ -107,6 +185,27 @@ public sealed partial class MessageHandler
             case Command.CLIENT_INPUT:
             case Command.PET_STATUS:
             case Command.DISCIPLE_INFO:
+            case Command.TOP:
+            case Command.FUSION:
+            case Command.THACHDAU:
+            case Command.QUAYSO:
+            case Command.SERVER_DATA:
+            case Command.GET_IMAGE_SOURCE2:
+            case Command.CHECK_CONTROLLER:
+            case Command.CHECK_MAP:
+            case Command.MOB_CAPCHA:
+            case Command.USER_INFO:
+            case Command.LOCK_INVENTORY:
+            case Command.SLOT_MACHINE:
+            case Command.ADD_CUU_SAT:
+            case Command.CLEAR_CUU_SAT:
+            case Command.PARTY_INVITE:
+            case Command.PARTY_ACCEPT:
+            case Command.PARTY_CANCEL:
+            case Command.PARTY_OUT:
+            case Command.PLEASE_INPUT_PARTY:
+            case Command.ACCEPT_PLEASE_PARTY:
+            case Command.CLAN_PARTY:
                 return true;
             default:
                 return false;

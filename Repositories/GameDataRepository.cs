@@ -15,6 +15,7 @@ using NgocRongHoanKy.Game.Items;
 using NgocRongHoanKy.Game.Skills;
 using NgocRongHoanKy.Game.World;
 using NgocRongHoanKy.Models;
+using NgocRongHoanKy.Server;
 
 namespace NgocRongHoanKy.Repositories;
 
@@ -22,17 +23,33 @@ public sealed class GameDataRepository
 {
     public List<ItemOptionTemplate> LoadItemOptionTemplates()
     {
-        var result = new List<ItemOptionTemplate>();
+        var byId = new Dictionary<int, ItemOptionTemplate>();
         foreach (var row in Database.Database.Query("SELECT * FROM nr_item_option_template ORDER BY id"))
         {
-            result.Add(new ItemOptionTemplate
+            var template = new ItemOptionTemplate
             {
                 Id = UserData.ToInt(row.GetValueOrDefault("id")),
                 Name = UserData.ToStr(row.GetValueOrDefault("name")),
                 Type = UserData.ToInt(row.GetValueOrDefault("type"))
-            });
+            };
+            byId[template.Id] = template;
         }
-        return result;
+        foreach (var (id, name) in new TemplateResourceRepository().LoadItemOptionTemplates())
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                continue;
+            }
+            if (byId.TryGetValue(id, out var existing))
+            {
+                existing.Name = name;
+            }
+            else
+            {
+                byId[id] = new ItemOptionTemplate { Id = id, Name = name, Type = 0 };
+            }
+        }
+        return byId.Values.OrderBy(template => template.Id).ToList();
     }
 
     public (List<int> Heads, List<int> Avatars) LoadAvatarConfig()
@@ -42,31 +59,48 @@ public sealed class GameDataRepository
         var row = Database.Database.QueryFirst(
             "SELECT `value` FROM nr_others WHERE `key` = 'avatar' LIMIT 1");
         string? json = row is null ? null : row.GetValueOrDefault("value") as string;
-        if (string.IsNullOrWhiteSpace(json))
+        if (!string.IsNullOrWhiteSpace(json))
         {
-            return (heads, avatars);
-        }
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            if (doc.RootElement.ValueKind == JsonValueKind.Array)
+            try
             {
-                foreach (var el in doc.RootElement.EnumerateArray())
+                using var doc = JsonDocument.Parse(json);
+                if (doc.RootElement.ValueKind == JsonValueKind.Array)
                 {
-                    if (el.ValueKind != JsonValueKind.Object)
+                    foreach (var el in doc.RootElement.EnumerateArray())
                     {
-                        continue;
+                        if (el.ValueKind != JsonValueKind.Object)
+                        {
+                            continue;
+                        }
+                        int head = el.TryGetProperty("head", out var headEl) ? ToInt(headEl) : 0;
+                        int avatar = el.TryGetProperty("avatar", out var avatarEl) ? ToInt(avatarEl) : 0;
+                        heads.Add(head);
+                        avatars.Add(avatar);
                     }
-                    int head = el.TryGetProperty("head", out var headEl) ? ToInt(headEl) : 0;
-                    int avatar = el.TryGetProperty("avatar", out var avatarEl) ? ToInt(avatarEl) : 0;
-                    heads.Add(head);
-                    avatars.Add(avatar);
                 }
             }
+            catch (JsonException)
+            {
+                // Bỏ qua cấu hình avatar không hợp lệ
+            }
         }
-        catch (JsonException)
+        var positions = new Dictionary<int, int>();
+        for (int i = 0; i < heads.Count; i++)
         {
-            // Bỏ qua cấu hình avatar không hợp lệ
+            positions[heads[i]] = i;
+        }
+        foreach (var (head, avatar) in new TemplateResourceRepository().LoadHeadAvatars())
+        {
+            if (positions.TryGetValue(head, out int index))
+            {
+                avatars[index] = avatar;
+            }
+            else
+            {
+                positions[head] = heads.Count;
+                heads.Add(head);
+                avatars.Add(avatar);
+            }
         }
         return (heads, avatars);
     }
@@ -118,7 +152,41 @@ public sealed class GameDataRepository
             }
             result.Add(template);
         }
-        return result;
+        var byId = new Dictionary<short, ItemTemplate>();
+        foreach (var template in result)
+        {
+            byId[template.Id] = template;
+        }
+        foreach (var resourceTemplate in new TemplateResourceRepository().LoadItemTemplates())
+        {
+            if (byId.TryGetValue(resourceTemplate.Id, out var existing))
+            {
+                bool meaningful = !string.IsNullOrWhiteSpace(resourceTemplate.Name) || resourceTemplate.IconId > 0;
+                if (!meaningful)
+                {
+                    continue;
+                }
+                existing.Type = resourceTemplate.Type;
+                existing.Gender = resourceTemplate.Gender;
+                existing.Name = resourceTemplate.Name;
+                if (!string.IsNullOrWhiteSpace(resourceTemplate.Description))
+                {
+                    existing.Description = resourceTemplate.Description;
+                }
+                existing.IconId = resourceTemplate.IconId;
+                existing.Part = resourceTemplate.Part;
+                existing.IsUpToUpFlag = resourceTemplate.IsUpToUpFlag;
+                existing.Require = resourceTemplate.Require;
+                existing.Head = resourceTemplate.Head;
+                existing.Body = resourceTemplate.Body;
+                existing.Leg = resourceTemplate.Leg;
+            }
+            else
+            {
+                byId[resourceTemplate.Id] = resourceTemplate;
+            }
+        }
+        return byId.Values.OrderBy(template => template.Id).ToList();
     }
 
     public List<SkillOptionTemplate> LoadSkillOptionTemplates()
@@ -194,6 +262,45 @@ public sealed class GameDataRepository
                 nClass.SkillTemplates.Add(template);
             }
             result.Add(nClass);
+        }
+        foreach (var resourceTemplate in new TemplateResourceRepository().LoadSkillTemplates())
+        {
+            if (resourceTemplate.ClassId < 0 || resourceTemplate.ClassId >= result.Count)
+            {
+                continue;
+            }
+            var nClass = result[resourceTemplate.ClassId];
+            var existing = nClass.SkillTemplates.FirstOrDefault(template =>
+                template.Id == resourceTemplate.Id);
+            if (existing is null)
+            {
+                nClass.SkillTemplates.Add(resourceTemplate);
+                continue;
+            }
+            if (!string.IsNullOrWhiteSpace(resourceTemplate.Name))
+            {
+                existing.Name = resourceTemplate.Name;
+            }
+            existing.MaxPoint = resourceTemplate.MaxPoint;
+            existing.ManaUseType = resourceTemplate.ManaUseType;
+            existing.Type = resourceTemplate.Type;
+            existing.Icon = resourceTemplate.Icon;
+            if (!string.IsNullOrWhiteSpace(resourceTemplate.DamInfo))
+            {
+                existing.DamInfo = resourceTemplate.DamInfo;
+            }
+            if (resourceTemplate.Skills.Count > 0)
+            {
+                foreach (var skill in resourceTemplate.Skills)
+                {
+                    skill.Template = existing;
+                }
+                existing.Skills = resourceTemplate.Skills;
+            }
+        }
+        foreach (var nClass in result)
+        {
+            nClass.SkillTemplates.Sort((left, right) => left.Id.CompareTo(right.Id));
         }
         return result;
     }
@@ -291,7 +398,31 @@ public sealed class GameDataRepository
             }
             result.Add(mob);
         }
-        return result;
+        var byId = new Dictionary<byte, MobTemplate>();
+        foreach (var mob in result)
+        {
+            byId[mob.MobTemplateId] = mob;
+        }
+        foreach (var resourceMob in new TemplateResourceRepository().LoadMobTemplates())
+        {
+            if (byId.TryGetValue(resourceMob.MobTemplateId, out var existing))
+            {
+                if (!string.IsNullOrWhiteSpace(resourceMob.Name))
+                {
+                    existing.Name = resourceMob.Name;
+                }
+                existing.Type = resourceMob.Type;
+                existing.Hp = resourceMob.Hp;
+                existing.RangeMove = resourceMob.RangeMove;
+                existing.Speed = resourceMob.Speed;
+                existing.DartType = resourceMob.DartType;
+            }
+            else
+            {
+                byId[resourceMob.MobTemplateId] = resourceMob;
+            }
+        }
+        return byId.Values.OrderBy(mob => mob.MobTemplateId).ToList();
     }
 
     public List<NpcTemplate> LoadNpcTemplates()
@@ -330,7 +461,34 @@ public sealed class GameDataRepository
             }
             result.Add(npc);
         }
-        return result;
+        var byId = new Dictionary<int, NpcTemplate>();
+        foreach (var npc in result)
+        {
+            byId[npc.NpcTemplateId] = npc;
+        }
+        foreach (var resourceNpc in new TemplateResourceRepository().LoadNpcTemplates())
+        {
+            if (byId.TryGetValue(resourceNpc.NpcTemplateId, out var existing))
+            {
+                if (!string.IsNullOrWhiteSpace(resourceNpc.Name))
+                {
+                    existing.Name = resourceNpc.Name;
+                }
+                existing.HeadId = resourceNpc.HeadId;
+                existing.BodyId = resourceNpc.BodyId;
+                existing.LegId = resourceNpc.LegId;
+                existing.AvatarId = resourceNpc.AvatarId;
+                if (existing.Menu.Length == 0)
+                {
+                    existing.Menu = resourceNpc.Menu;
+                }
+            }
+            else
+            {
+                byId[resourceNpc.NpcTemplateId] = resourceNpc;
+            }
+        }
+        return byId.Values.OrderBy(npc => npc.NpcTemplateId).ToList();
     }
 
     public List<TMap> LoadMaps()
@@ -358,16 +516,43 @@ public sealed class GameDataRepository
             ParseMapEffects(row.GetValueOrDefault("effect_event") as string, map);
             result.Add(map);
         }
-        return result;
+        var byId = new Dictionary<int, TMap>();
+        foreach (var map in result)
+        {
+            byId[map.MapId] = map;
+        }
+        foreach (var resourceMap in new TemplateResourceRepository().LoadMaps())
+        {
+            if (byId.TryGetValue(resourceMap.MapId, out var existing))
+            {
+                if (!string.IsNullOrWhiteSpace(resourceMap.Name))
+                {
+                    existing.Name = resourceMap.Name;
+                }
+                existing.Planet = resourceMap.Planet;
+                existing.TileId = resourceMap.TileId;
+                existing.BgId = resourceMap.BgId;
+                existing.TypeMap = resourceMap.TypeMap;
+                existing.BgType = resourceMap.BgType;
+                continue;
+            }
+            string mapFile = Path.Combine(ServerPaths.ResourcesDirectory, "map", resourceMap.MapId.ToString());
+            if (File.Exists(mapFile))
+            {
+                byId[resourceMap.MapId] = resourceMap;
+            }
+        }
+        return byId.Values.OrderBy(map => map.MapId).ToList();
     }
 
     public List<Part> LoadParts()
     {
-        var result = new List<Part>();
+        var byId = new Dictionary<int, Part>();
         foreach (var row in Database.Database.Query("SELECT * FROM nr_part ORDER BY id"))
         {
             try
             {
+                int id = UserData.ToInt(row.GetValueOrDefault("id"));
                 var type = (sbyte)UserData.ToInt(row.GetValueOrDefault("type"));
                 var part = new Part(type);
                 string? partJson = row.GetValueOrDefault("part") as string;
@@ -393,14 +578,21 @@ public sealed class GameDataRepository
                         }
                     }
                 }
-                result.Add(part);
+                byId[id] = part;
             }
             catch (JsonException)
             {
                 // Bỏ qua bộ phận lỗi
             }
         }
-        return result;
+        foreach (var (id, part) in new TemplateResourceRepository().LoadParts())
+        {
+            if (!byId.ContainsKey(id))
+            {
+                byId[id] = part;
+            }
+        }
+        return byId.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToList();
     }
 
     public List<EffectCharPaint> LoadEffects()
@@ -543,7 +735,20 @@ public sealed class GameDataRepository
                     continue;
                 }
                 using var doc = JsonDocument.Parse(json);
-                if (doc.RootElement.ValueKind == JsonValueKind.Array && doc.RootElement.GetArrayLength() >= 5)
+                if (doc.RootElement.ValueKind == JsonValueKind.Object)
+                {
+                    // Định dạng gốc (Java Server.initImage): {"id":..,"x":..,"y":..,"w":..,"h":..}
+                    var obj = doc.RootElement;
+                    result.Add(new[]
+                    {
+                        GetIntProperty(obj, "id"),
+                        GetIntProperty(obj, "x"),
+                        GetIntProperty(obj, "y"),
+                        GetIntProperty(obj, "w"),
+                        GetIntProperty(obj, "h")
+                    });
+                }
+                else if (doc.RootElement.ValueKind == JsonValueKind.Array && doc.RootElement.GetArrayLength() >= 5)
                 {
                     var arr = doc.RootElement.EnumerateArray().Take(5).Select(ToInt).ToArray();
                     result.Add(arr);
@@ -930,6 +1135,15 @@ public sealed class GameDataRepository
     private static int ToInt(JsonElement element)
     {
         return TryToInt64(element, out long value) ? unchecked((int)value) : 0;
+    }
+
+    private static int GetIntProperty(JsonElement obj, string name)
+    {
+        if (obj.ValueKind == JsonValueKind.Object && obj.TryGetProperty(name, out var value))
+        {
+            return ToInt(value);
+        }
+        return 0;
     }
 
     private static long ToLong(JsonElement element)

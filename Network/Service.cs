@@ -73,7 +73,7 @@ public sealed partial class Service : IService
         {
             return;
         }
-        int zoom = Math.Clamp((int)_session.ZoomLevel, 1, 4);
+        int zoom = Session.ResourceZoomLevel;
         var data = ServerData.Current;
         if (data is null)
         {
@@ -88,7 +88,15 @@ public sealed partial class Service : IService
         var config = DragonBallServer.Current.Config;
         using var ms = Service.MessageNotLogin(Command.CLIENT_INFO);
         var writer = ms.Writer;
-        string listServers = string.Join(",", config.Cluster.Servers.Select(s => $"{s.Name}:{s.Host}:{s.Port}:{s.Flag}"));
+        string listServers = string.Join(",", config.Cluster.Servers.Select(s =>
+        {
+            string host = s.Host;
+            if (string.IsNullOrWhiteSpace(host) || host == "0.0.0.0" || host == "::")
+            {
+                host = "127.0.0.1";
+            }
+            return $"{s.Name}:{host}:{s.Port}:{s.Flag}";
+        }));
         writer.WriteUTF(listServers);
         writer.WriteInts(ListTypeBody);
         writer.WriteLong(ServerData.Current?.PartSum ?? 0);
@@ -116,7 +124,7 @@ public sealed partial class Service : IService
         {
             return;
         }
-        int zoom = Math.Clamp((int)_session.ZoomLevel, 1, 4);
+        int zoom = Session.ResourceZoomLevel;
         using var ms = new Message(Command.GET_IMAGE_SOURCE);
         ms.Writer.WriteByte(0);
         ms.Writer.WriteInt(ServerData.Current.ResVersions[zoom - 1]);
@@ -682,6 +690,7 @@ public sealed partial class Service : IService
             writer.WriteUTF(waypoint.Name);
         }
         writer.WriteByte(0);
+        writer.WriteByte(0); // byte trống bắt buộc theo giao thức, nằm giữa danh sách quái và NPC
         writer.WriteByte((byte)map.Npcs.Count);
         foreach (var npc in map.Npcs)
         {
@@ -847,7 +856,7 @@ public sealed partial class Service : IService
     public void RequestIcon(int id)
     {
         if (_session is null) return;
-        int zoom = Math.Clamp((int)_session.ZoomLevel, 1, 4);
+        int zoom = Session.ResourceZoomLevel;
         byte[] data = ReadResourceFile(Path.Combine("image", zoom.ToString(), "small", $"Small{id}.png"));
         if (data.Length == 0) return;
         using var ms = new Message(Command.REQUEST_ICON);
@@ -861,7 +870,7 @@ public sealed partial class Service : IService
     public void RequestBackgroundItem(int id)
     {
         if (_session is null || ServerData.Current is null) return;
-        int zoom = Math.Clamp((int)_session.ZoomLevel, 1, 4);
+        int zoom = Session.ResourceZoomLevel;
         string folder = ServerData.Current.GetBackgroundFolder();
         byte[] data = ReadResourceFile(Path.Combine("image", zoom.ToString(), folder, $"{id}.png"));
         if (data.Length == 0) return;
@@ -880,7 +889,7 @@ public sealed partial class Service : IService
         {
             byte[]? data = Game.Effects.EffectDataStore.GetData(id);
             if (data is null) return;
-            int zoom = Math.Clamp((int)_session.ZoomLevel, 1, 4);
+            int zoom = Session.ResourceZoomLevel;
             byte[] image = ReadResourceFile(Path.Combine("image", zoom.ToString(), "effect", $"{id}.png"));
             using var ms = new Message(Command.GET_EFFDATA);
             ms.Writer.WriteShort((short)id);
@@ -903,7 +912,7 @@ public sealed partial class Service : IService
         var template = ServerData.Current?.GetMobTemplate(id);
         if (template is null) return;
         if (_session is null) return;
-        int zoom = Math.Clamp((int)_session.ZoomLevel, 1, 4);
+        int zoom = Session.ResourceZoomLevel;
         if (template.MobTemplateId == 70 || template.MobTemplateId >= 80)
         {
             int mobTemplateId = template.MobTemplateId;
@@ -922,7 +931,7 @@ public sealed partial class Service : IService
     public void GetImgByName(string name)
     {
         if (_session is null) return;
-        int zoom = Math.Clamp((int)_session.ZoomLevel, 1, 4);
+        int zoom = Session.ResourceZoomLevel;
         byte[] data = ReadResourceFile(Path.Combine("image", zoom.ToString(), "imgbyname", $"{Utils.Utils.CutPng(name)}.png"));
         if (data.Length == 0) return;
         using var ms = new Message(Command.GET_IMG_BY_NAME);
@@ -978,7 +987,7 @@ public sealed partial class Service : IService
     public void SendImageSourceData()
     {
         if (_session is null) return;
-        int zoom = Math.Clamp((int)_session.ZoomLevel, 1, 4);
+        int zoom = Session.ResourceZoomLevel;
         string root = Path.Combine(ServerPaths.ResourcesDirectory, "data", zoom.ToString());
         var files = Directory.Exists(root)
             ? Directory.GetFiles(root, "*", SearchOption.AllDirectories).ToList()

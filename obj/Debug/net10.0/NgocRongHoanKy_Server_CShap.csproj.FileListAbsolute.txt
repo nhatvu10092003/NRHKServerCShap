@@ -66,3 +66,16 @@ C:\Users\nhatv\AppData\Local\Temp\nro_verify_build\NgocRongHoanKy.Server.runtime
 C:\Users\nhatv\AppData\Local\Temp\nro_verify_build\NgocRongHoanKy.Server.dll
 C:\Users\nhatv\AppData\Local\Temp\nro_verify_build\NgocRongHoanKy.Server.pdb
 D:\NRO\NgocRongHoanKy_Server_CShap\obj\Debug\net10.0\NgocRongHoanKy_Server_CShap.sourcelink.json
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\Config\database.json
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\Config\game.json
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\Config\rates.ini
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\Config\rates.json
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\Config\security.json
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\Config\server.json
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\Config\telegram.json
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\NgocRongHoanKy.Server.exe
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\NgocRongHoanKy.Server.deps.json
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\NgocRongHoanKy.Server.runtimeconfig.json
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\NgocRongHoanKy.Server.runtimeconfig.dev.json
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\NgocRongHoanKy.Server.dll
+C:\Users\nhatv\AppData\Local\Temp\opencode\nrhbuild\NgocRongHoanKy.Server.pdb

@@ -177,6 +177,49 @@ public static class TopService
     }
 
     /// <summary>
+    /// Xử lý yêu cầu xem lại bảng xếp hạng từ máy khách (TOP gửi lên).
+    /// Tên bảng có thể kèm thời gian đếm ngược sau ký tự xuống dòng.
+    /// </summary>
+    public static void HandleRequest(Player player, Message message)
+    {
+        if (player is null || message is null)
+        {
+            return;
+        }
+        try
+        {
+            var reader = message.Reader;
+            if (reader.Available <= 0)
+            {
+                return;
+            }
+            string rawName = reader.ReadUTF() ?? string.Empty;
+            if (reader.Available > 0)
+            {
+                reader.ReadByte();
+            }
+            int lineEnd = rawName.IndexOf('\n');
+            if (lineEnd >= 0)
+            {
+                rawName = rawName[..lineEnd];
+            }
+            rawName = rawName.Trim();
+            foreach (TopEntry entry in Entries.Values)
+            {
+                if (string.Equals(entry.Name, rawName, StringComparison.OrdinalIgnoreCase))
+                {
+                    Show(player, entry.Id);
+                    return;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("TopService.HandleRequest", ex);
+        }
+    }
+
+    /// <summary>
     /// Xử lý phím menu NPC liên quan đến bảng xếp hạng.
     /// Trả về true nếu phím menu đã được xử lý.
     /// </summary>

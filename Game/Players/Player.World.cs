@@ -369,9 +369,19 @@ public sealed partial class Player
                 }
                 X = way.X;
                 Y = way.Y;
-                if (nextMap.IsBarrack() || nextMap.IsTreasure())
+                if (nextMap.IsBarrack())
                 {
-                    // Bang hội / trại độc nhãn chưa có trong bản C#: trả người chơi về nhà theo hệ
+                    if (BarrackService.TryGetChangeMapZone(zone, nextMap.MapId, out Zone? barrackZone)
+                        && barrackZone is not null)
+                    {
+                        TeleportToMap(nextMap.MapId, way.X, way.Y, barrackZone.ZoneId);
+                        return;
+                    }
+                    GoHome();
+                    return;
+                }
+                if (nextMap.IsTreasure())
+                {
                     GoHome();
                     return;
                 }
@@ -1237,6 +1247,14 @@ public sealed partial class Player
             return BlackDragonBallExpansion.ResolveZone(map, zoneId, LastZoneId);
         }
         int zoneCount = Math.Max(1, map.ZoneNumber);
+        if (zoneId >= 0)
+        {
+            Zone? assigned = ZoneManager.FindZone(map.MapId, zoneId);
+            if (assigned?.IsBarrackZone == true)
+            {
+                return assigned;
+            }
+        }
         if (zoneId >= 0 && zoneId < zoneCount)
         {
             return ZoneManager.GetZone(map, zoneId);

@@ -51,6 +51,8 @@ public sealed class Session : ISession
     public IMessageHandler MessageHandler { get; private set; }
     public IService Service { get; private set; }
 
+    public const byte ResourceZoomLevel = 4;
+
     public byte ZoomLevel { get; private set; }
     public int Width { get; private set; }
     public int Height { get; private set; }
@@ -106,7 +108,11 @@ public sealed class Session : ISession
         _lastSendTime = JavaTime.CurrentTimeMillis();
         if (!_sendQueue.IsAddingCompleted)
         {
-            _sendQueue.TryAdd(message);
+            if (!_sendQueue.TryAdd(message))
+            {
+                Log.Warn($"Hàng đợi gửi đầy, bỏ qua gói lệnh {message.Command}");
+                message.Dispose();
+            }
         }
     }
 
@@ -126,21 +132,18 @@ public sealed class Session : ISession
         }
 
         var reader = message.Reader;
-        ZoomLevel = reader.ReadByte();
+        byte requestedZoom = reader.ReadByte();
         Width = reader.ReadInt();
         Height = reader.ReadInt();
         Device = reader.ReadByte();
         Version = reader.ReadUTF() ?? string.Empty;
 
-        if (ZoomLevel <= 1)
-        {
-            return;
-        }
-        if (ZoomLevel > 4 || reader.Available > 0)
+        if (requestedZoom < 1 || requestedZoom > 4 || reader.Available > 0)
         {
             Disconnect();
             return;
         }
+        ZoomLevel = requestedZoom;
 
         bool isPc = Security.MatrixChallengeManager.IsPc(Device);
         string expected = isPc
@@ -256,7 +259,15 @@ public sealed class Session : ISession
         {
             writer.WriteByte(_key[i] ^ _key[i - 1]);
         }
-        writer.WriteUTF(config.Server.Host);
+        string advertisedHost = config.Server.Host;
+        if (string.IsNullOrWhiteSpace(advertisedHost) || advertisedHost == "0.0.0.0" || advertisedHost == "::")
+        {
+            string? clusterHost = config.Cluster.Servers
+                .Select(s => s.Host)
+                .FirstOrDefault(h => !string.IsNullOrWhiteSpace(h) && h != "0.0.0.0" && h != "::");
+            advertisedHost = string.IsNullOrWhiteSpace(clusterHost) ? "127.0.0.1" : clusterHost;
+        }
+        writer.WriteUTF(advertisedHost);
         writer.WriteInt(config.Server.Port);
         writer.WriteBoolean(config.Server.Redirect);
         writer.WriteInt(config.Server.VoicePort);

@@ -2297,7 +2297,15 @@ public sealed partial class Player
                 byte b = reader.ReadByte();
                 Shortcut[i] = b == 255 ? -1 : b;
             }
-            // Máy chủ gốc không gửi lại gói CHANGE_ONSKILL cho máy khách
+            if (Service is not null && Shortcut is not null)
+            {
+                var shortcutData = new byte[10];
+                for (int i = 0; i < 10 && i < Shortcut.Length; i++)
+                {
+                    shortcutData[i] = (byte)Shortcut[i];
+                }
+                Service.ChangeOnSkill(shortcutData);
+            }
         }
         catch (Exception ex)
         {

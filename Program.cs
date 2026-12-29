@@ -85,14 +85,47 @@ internal static class Program
                 {
                     case "help":
                     case "?":
-                        Console.WriteLine("Lệnh: help | online | save | chat <nội dung> | big <nội dung> | confirm | stop");
+                        Console.WriteLine("Lệnh: help | online | ping | save | reloadmaps | chat <nội dung> | big <nội dung> | confirm | stop");
+                        break;
+                    case "reloadmaps":
+                        if (ServerData.Current is null)
+                        {
+                            Console.WriteLine("❌ Dữ liệu máy chủ chưa sẵn sàng.");
+                            break;
+                        }
+                        if (ServerData.Current.ReloadMaps(out string reloadMessage))
+                        {
+                            Console.WriteLine($"✅ {reloadMessage}");
+                        }
+                        else
+                        {
+                            Console.WriteLine($"❌ {reloadMessage}");
+                        }
                         break;
                     case "online":
                         Console.WriteLine($"Đang online: {SessionManager.GetOnlinePlayerCount()} người chơi, {SessionManager.AllSessions.Count} kết nối.");
                         break;
+                    case "ping":
+                        Console.WriteLine($"✅ Server phản hồi: {SessionManager.AllSessions.Count} sessions active, {SessionManager.GetOnlinePlayerCount()} người chơi online");
+                        break;
                     case "save":
                         SessionManager.SaveAll();
                         Console.WriteLine("Đã lưu dữ liệu người chơi.");
+                        break;
+                    case "test":
+                        try
+                        {
+                            long onlineCount = SessionManager.GetOnlinePlayerCount();
+                            int sessionCount = (int)SessionManager.AllSessions.Count;
+                            Console.WriteLine($"🔍 Test kết nối:");
+                            Console.WriteLine($"   - Sessions active: {sessionCount}");
+                            Console.WriteLine($"   - Players online: {onlineCount}");
+                            Console.WriteLine($"   - Server: {(onlineCount >= 0 ? "✅ Đang chạy" : "❌ Lỗi")} cổng 14445");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"❌ Lỗi test: {ex.Message}");
+                        }
                         break;
                     case "chat":
                         if (argument.Length > 0)

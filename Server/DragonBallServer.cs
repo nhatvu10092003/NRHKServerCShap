@@ -10,6 +10,7 @@
 // ============================================================================
 
 using NgocRongHoanKy.Database;
+using NgocRongHoanKy.Game.Rankings;
 using NgocRongHoanKy.Game.World;
 using NgocRongHoanKy.Network;
 using NgocRongHoanKy.Repositories;
@@ -24,6 +25,11 @@ public sealed class DragonBallServer
     private static DragonBallServer? _current;
     private Timer? _autoSaveTimer;
     private Timer? _confirmTimer;
+    private Timer? _fastTopTimer;
+    private Timer? _slowTopTimer;
+    private Timer? _whisRewardTimer;
+    private Timer? _dhvtResetTimer;
+    private string _lastTopQuarter = string.Empty;
 
     public static DragonBallServer Current
     {
@@ -114,6 +120,7 @@ public sealed class DragonBallServer
         _confirmTimer = new Timer(_ => SessionManager.SendConfirmToAll(), null, 60000, 60000);
         BlackDragonBallExpansion.StartSchedule();
         NgocRongHoanKy.Game.Extras.BabidiService.StartSchedule();
+        StartRankingSchedules();
 
         Log.Success($"{Config.Server.Name} đã khởi động (phiên bản {Config.Game.DisplayServerVersion}).");
     }
@@ -127,6 +134,10 @@ public sealed class DragonBallServer
         IsRunning = false;
         _autoSaveTimer?.Dispose();
         _confirmTimer?.Dispose();
+        _fastTopTimer?.Dispose();
+        _slowTopTimer?.Dispose();
+        _whisRewardTimer?.Dispose();
+        _dhvtResetTimer?.Dispose();
         BlackDragonBallExpansion.Stop();
         NgocRongHoanKy.Game.Extras.BabidiService.Stop();
         try
@@ -156,5 +167,51 @@ public sealed class DragonBallServer
         GameServer?.Stop();
         GameServer?.Dispose();
         Log.Info("Máy chủ đã dừng.");
+    }
+
+    private void StartRankingSchedules()
+    {
+        TopService.Initialize();
+        _lastTopQuarter = CurrentTopQuarter();
+        _fastTopTimer = new Timer(_ => UpdateFastRankings(), null, 30000, 30000);
+        _slowTopTimer = new Timer(_ => UpdateSlowRankings(), null, 60000, 60000);
+        _whisRewardTimer = new Timer(_ => TopRewardService.RewardWhis(), null,
+            TimeSpan.FromMilliseconds(DelayUntilNext(23, 59)), TimeSpan.FromDays(1));
+        _dhvtResetTimer = new Timer(_ => Dhvt23Service.ResetDaily(), null,
+            TimeSpan.FromMilliseconds(DelayUntilNext(0, 0)), TimeSpan.FromDays(1));
+    }
+
+    private static void UpdateFastRankings()
+    {
+        TopService.Update(TopType.Raiti);
+        TopService.Update(TopType.UsingGoldbar);
+    }
+
+    private void UpdateSlowRankings()
+    {
+        string quarter = CurrentTopQuarter();
+        if (quarter == _lastTopQuarter)
+        {
+            return;
+        }
+        _lastTopQuarter = quarter;
+        TopService.UpdateAll();
+    }
+
+    private static string CurrentTopQuarter()
+    {
+        DateTime now = DateTime.Now;
+        return $"{now:yyyyMMddHH}{(now.Minute / 15) * 15:00}";
+    }
+
+    private static int DelayUntilNext(int hour, int minute)
+    {
+        DateTime now = DateTime.Now;
+        DateTime next = now.Date.AddHours(hour).AddMinutes(minute);
+        if (next <= now)
+        {
+            next = next.AddDays(1);
+        }
+        return (int)Math.Clamp((next - now).TotalMilliseconds, 1000, int.MaxValue);
     }
 }

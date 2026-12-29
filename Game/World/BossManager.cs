@@ -24,7 +24,9 @@ public static class BossManager
     {
         Karin,
         Yajiro,
-        TaoPaiPai
+        TaoPaiPai,
+        Dhvt,
+        Barrack
     }
 
     private sealed class BossState
@@ -143,6 +145,69 @@ public static class BossManager
             AttachBot(boss, zone, 298, 408);
         }
         return true;
+    }
+
+    public static bool SpawnDhvtBoss(Player owner, string name, short head, short body, short leg,
+        long hp, long mp, long damage, int critical, out Player? bot)
+    {
+        bot = null;
+        if (owner is null || owner.Zone is null)
+        {
+            return false;
+        }
+        var zone = owner.Zone;
+        bot = CreateBot(name, head, body, leg, hp, mp, damage, 3, critical, (0, 1));
+        bot.Info.PercentMiss = 20;
+        var state = Register(new BossState
+        {
+            Bot = bot,
+            Kind = BossKind.Dhvt,
+            TrainingMode = true
+        });
+        AttachBot(bot, zone, 475, 264);
+        state.NextActionAt = JavaTime.CurrentTimeMillis() + 1000;
+        return true;
+    }
+
+    public static bool SpawnBarrackBoss(Zone zone, string name, short head, short body, short leg,
+        long hp, long mp, long damage, int defense, int critical, int percentMiss, short x, short y,
+        (int TemplateId, int Point)[] skillSpecs)
+    {
+        if (zone is null)
+        {
+            return false;
+        }
+        var bot = CreateBot(name, head, body, leg, hp, mp, damage, defense, critical,
+            skillSpecs.Length > 0 ? skillSpecs : new[] { (0, 7), (1, 7) });
+        bot.Info.PercentMiss = percentMiss;
+        bot.TypePk = 5;
+        var state = Register(new BossState { Bot = bot, Kind = BossKind.Barrack, TrainingMode = true });
+        AttachBot(bot, zone, x, y);
+        state.NextActionAt = JavaTime.CurrentTimeMillis() + 1000;
+        return true;
+    }
+
+    public static void DespawnDhvtBoss(Player? bot)
+    {
+        if (bot is null)
+        {
+            return;
+        }
+        var state = FindStateByBot(bot);
+        if (state is null)
+        {
+            return;
+        }
+        var zone = bot.Zone;
+        if (zone is not null)
+        {
+            RemoveState(state, zone);
+            return;
+        }
+        lock (Sync)
+        {
+            BossStates.Remove(bot.Id);
+        }
     }
 
     public static void TickZone(Zone zone, long now)
@@ -546,7 +611,7 @@ public static class BossManager
     private static void UpdateBotCombat(BossState state, Zone zone, long now)
     {
         var bot = state.Bot;
-        if (state.Kind == BossKind.Yajiro && bot.TypePk == 0)
+        if ((state.Kind == BossKind.Yajiro || state.Kind == BossKind.Dhvt) && bot.TypePk == 0)
         {
             return;
         }
@@ -681,6 +746,16 @@ public static class BossManager
                 state.RespawnX = 298;
                 state.RespawnY = 408;
                 break;
+            case BossKind.Dhvt:
+                if (bot.TestCharId == victim.Id || victim.TestCharId == bot.Id)
+                {
+                    victim.ClearPk();
+                    bot.ClearPk();
+                }
+                Dhvt23Service.OnPlayerDefeated(bot, victim);
+                break;
+            case BossKind.Barrack:
+                break;
         }
     }
 
@@ -738,6 +813,26 @@ public static class BossManager
                 }
                 ScheduleRemove(state, now + 1000, false);
                 break;
+            case BossKind.Dhvt:
+                ScheduleRemove(state, now + 1000, false);
+                if (killer is not null)
+                {
+                    killer.ClearPk();
+                }
+                Dhvt23Service.OnBossDefeated(bot, killer);
+                break;
+            case BossKind.Barrack:
+                ScheduleRemove(state, now + 1000, false);
+                if (killer is not null)
+                {
+                    killer.ClearPk();
+                    BarrackService.OnBossKilled(bot, killer);
+                }
+                break;
+        }
+        if (killer is not null && killer.IsHuman && !state.TrainingMode)
+        {
+            NgocRongHoanKy.Game.Extras.BoMongService.OnBossKilled(killer, bot.Name);
         }
     }
 

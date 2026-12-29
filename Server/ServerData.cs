@@ -167,6 +167,79 @@ public sealed class ServerData
 
     public TMap? GetMap(int id) => Maps.TryGetValue(id, out var map) ? map : null;
 
+    /// <summary>Tải lại bản đồ, mẫu quái/NPC và tile_set từ MySQL mà không cần khởi động lại máy chủ.</summary>
+    public bool ReloadMaps(out string message)
+    {
+        var repository = new GameDataRepository();
+        List<TMap> loadedMaps;
+        List<MobTemplate> mobTemplates;
+        List<NpcTemplate> npcTemplates;
+        try
+        {
+            loadedMaps = repository.LoadMaps();
+            mobTemplates = repository.LoadMobTemplates();
+            npcTemplates = repository.LoadNpcTemplates();
+            try
+            {
+                TileSetStore.LoadFromJson(repository.LoadOtherValue("tile_set"));
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"Không đọc được cấu hình tile_set: {ex.Message}");
+            }
+        }
+        catch (Exception ex)
+        {
+            message = $"Không tải lại được bản đồ từ MySQL: {ex.Message}";
+            return false;
+        }
+
+        int updated = 0;
+        int added = 0;
+        var previousMaps = Maps;
+        var newMaps = new Dictionary<int, TMap>(loadedMaps.Count);
+        var sortedMaps = new List<TMap>(loadedMaps.Count);
+        foreach (var map in loadedMaps)
+        {
+            if (previousMaps.TryGetValue(map.MapId, out var existing))
+            {
+                existing.CopyFrom(map);
+                newMaps[map.MapId] = existing;
+                sortedMaps.Add(existing);
+                updated++;
+            }
+            else
+            {
+                newMaps[map.MapId] = map;
+                sortedMaps.Add(map);
+                added++;
+            }
+        }
+        int removed = 0;
+        foreach (var pair in previousMaps)
+        {
+            if (!newMaps.ContainsKey(pair.Key))
+            {
+                pair.Value.ResetTileCache();
+                removed++;
+            }
+        }
+
+        SortedMaps = sortedMaps;
+        Maps = newMaps;
+        MobTemplates = mobTemplates;
+        MobTemplateById = new Dictionary<int, MobTemplate>(mobTemplates.Count);
+        foreach (var mob in mobTemplates)
+        {
+            MobTemplateById[mob.MobTemplateId] = mob;
+        }
+        NpcTemplates = npcTemplates;
+        CacheMap = BuildCacheMap();
+        message = $"Đã tải lại {loadedMaps.Count} bản đồ ({updated} cập nhật, {added} mới, {removed} gỡ khỏi DB), "
+            + $"{mobTemplates.Count} mẫu quái, {npcTemplates.Count} mẫu NPC.";
+        return true;
+    }
+
     public MobTemplate? GetMobTemplate(int id) =>
         MobTemplateById.TryGetValue(id, out var mob) ? mob : null;
 

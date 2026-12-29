@@ -7,8 +7,8 @@
     "voicePort": 14446,
     "redirect": false,
     "backlog": 10000,
-    "maxSessionsPerIp": 5,
-    "whitelistIp": "222.252.0.116",
+    "maxSessionsPerIp": 50,
+    "whitelistIp": "",
     "autoSaveDelayMs": 300000,
     "pingIntervalMs": 600000,
     "timeoutMs": 600000,
@@ -20,7 +20,7 @@
   "versions": {
     "clientVersionPc": "0.0.7",
     "clientVersionMobile": "0.0.7",
-    "dataVersion": 1,
+    "dataVersion": 4,
     "itemVersion": 1,
     "mapVersion": 4,
     "skillVersion": 1

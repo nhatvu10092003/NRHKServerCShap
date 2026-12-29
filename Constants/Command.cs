@@ -290,6 +290,7 @@ public static class Command
     public const byte THELUC = unchecked((byte)-119);
     public const byte UPDATECHAR_MP = unchecked((byte)-123);
     public const byte REFRESH_ITEM = 100;
+    public const byte SLOT_MACHINE = 110;
     public const byte CHECK_CONTROLLER = unchecked((byte)-120);
     public const byte CHECK_MAP = unchecked((byte)-121);
     public const byte BIG_BOSS = 101;

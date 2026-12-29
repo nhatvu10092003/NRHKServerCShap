@@ -16,6 +16,7 @@ public sealed partial class Zone
     public int ZoneId { get; }
     public TMap? Map { get; set; }
     public List<Players.Player> Players { get; } = new();
+    public bool IsBarrackZone { get; set; }
 
     public Zone(int mapId, int zoneId)
     {
@@ -93,5 +94,24 @@ public static class ZoneManager
             zone.Players.Remove(player);
         }
         player.Zone = null;
+    }
+
+    public static void RemoveZone(int mapId, int zoneId)
+    {
+        Zone? zone;
+        lock (Sync)
+        {
+            if (!Zones.Remove((mapId, zoneId), out zone))
+            {
+                return;
+            }
+        }
+        foreach (var player in zone.GetPlayersSnapshot())
+        {
+            if (ReferenceEquals(player.Zone, zone))
+            {
+                player.Zone = null;
+            }
+        }
     }
 }

@@ -301,6 +301,50 @@ public sealed class TMap
         }
         return null;
     }
+
+    /// <summary>Xóa bộ đệm tile/va chạm để lần truy cập sau đọc lại tệp map và block từ đĩa.</summary>
+    public void ResetTileCache()
+    {
+        lock (_tileLock)
+        {
+            _tileLoaded = false;
+            _maps = Array.Empty<int>();
+            _types = Array.Empty<int>();
+            _blocks = Array.Empty<bool>();
+            Tmw = 0;
+            Tmh = 0;
+        }
+    }
+
+    /// <summary>Cập nhật nội dung bản đồ tại chỗ để các zone đang giữ tham chiếu TMap thấy dữ liệu mới.</summary>
+    public void CopyFrom(TMap other)
+    {
+        lock (_tileLock)
+        {
+            MapId = other.MapId;
+            Name = other.Name;
+            Planet = other.Planet;
+            TileId = other.TileId;
+            BgId = other.BgId;
+            TypeMap = other.TypeMap;
+            BgType = other.BgType;
+            ZoneNumber = other.ZoneNumber;
+            Teleport = other.Teleport;
+            IsDoubleMap = other.IsDoubleMap;
+            MaxPlayersPerZone = other.MaxPlayersPerZone;
+            Waypoints = other.Waypoints;
+            Mobs = other.Mobs;
+            Npcs = other.Npcs;
+            BgItems = other.BgItems;
+            Effects = other.Effects;
+            _tileLoaded = false;
+            _maps = Array.Empty<int>();
+            _types = Array.Empty<int>();
+            _blocks = Array.Empty<bool>();
+            Tmw = 0;
+            Tmh = 0;
+        }
+    }
 }
 
 public sealed class ImageInfo
@@ -343,6 +387,7 @@ public sealed class NpcTemplate
     public short HeadId { get; set; }
     public short BodyId { get; set; }
     public short LegId { get; set; }
+    public short AvatarId { get; set; }
     public string[][] Menu { get; set; } = Array.Empty<string[]>();
 }
 

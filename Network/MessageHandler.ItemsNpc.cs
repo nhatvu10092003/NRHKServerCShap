@@ -99,6 +99,22 @@ public sealed partial class MessageHandler
                         }
                     }
                     break;
+                case Command.REQUEST_ITEM_PLAYER:
+                    if (player.Zone is not null && reader.Available >= 5)
+                    {
+                        int targetId = reader.ReadInt();
+                        byte slot = reader.ReadByte();
+                        Player? target = player.Zone.FindCharById(targetId);
+                        if (target is not null && target != player && target.ItemBody is not null && slot < target.ItemBody.Length)
+                        {
+                            Item? item = target.ItemBody[slot];
+                            if (item is not null && !item.IsNull())
+                            {
+                                player.Service.SendItemPlayer(slot, item);
+                            }
+                        }
+                    }
+                    break;
             }
             return true;
         }
@@ -125,6 +141,7 @@ public sealed partial class MessageHandler
             case Command.ITEM_SALE:
             case Command.MAGIC_TREE:
             case Command.PLAYER_MENU:
+            case Command.REQUEST_ITEM_PLAYER:
                 return true;
             default:
                 return false;

@@ -30,6 +30,18 @@ public sealed partial class Service
         SendMessage(message);
     }
 
+    /// <summary>Gửi bộ đếm thời gian dạng thông báo (khuôn mẫu Service.messageTime).</summary>
+    public void MessageTime(byte id, string text, short time)
+    {
+        using var message = new Message(Command.MESSAGE_TIME);
+        var writer = message.Writer;
+        writer.WriteByte(id);
+        writer.WriteUTF(text ?? string.Empty);
+        writer.WriteShort(time);
+        writer.Flush();
+        SendMessage(message);
+    }
+
     /// <summary>Gửi hộp thoại nhập liệu gồm tiêu đề và danh sách ô nhập.</summary>
     public void SendOpenTextBox(string title, IReadOnlyList<InputField> fields)
     {

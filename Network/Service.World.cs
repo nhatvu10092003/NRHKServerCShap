@@ -195,7 +195,6 @@ public sealed partial class Service
     public void MapChange()
     {
         ClearMap();
-        SetMapInfo();
         SendMapRuntimeInfo();
     }
 

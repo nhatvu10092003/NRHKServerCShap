@@ -89,6 +89,69 @@ public static class DuelService
         }
     }
 
+    /// <summary>
+    /// Xử lý lời thách đấu từ bảng xếp hạng DHVT (THACHDAU gửi lên kèm mã nhân vật).
+    /// </summary>
+    public static void ChallengeFromTop(Player challenger, int targetId)
+    {
+        if (challenger is null || targetId < 0)
+        {
+            return;
+        }
+        try
+        {
+            if (challenger.IsDeadFlag)
+            {
+                return;
+            }
+            var zone = challenger.Zone;
+            if (zone?.Map is null || zone.Map.IsBaseBabidi())
+            {
+                challenger.Service.ServerMessage2("Không thể thực hiện");
+                return;
+            }
+            if (targetId == challenger.Id)
+            {
+                return;
+            }
+            Player? target = zone.FindCharById(targetId);
+            if (target is null)
+            {
+                challenger.Service.ServerMessage2("Người này không còn trong khu vực.");
+                return;
+            }
+            lock (zone.SyncRoot)
+            {
+                if (challenger.TestCharId != -1)
+                {
+                    challenger.Service.ServerMessage2("Bạn đang thách đấu người khác");
+                    return;
+                }
+                if (target.IsDeadFlag)
+                {
+                    challenger.Service.ServerMessage2("Nhân vật này đã kiệt sức");
+                    return;
+                }
+                if (target.TestCharId != -1)
+                {
+                    challenger.Service.ServerMessage2("Người này đang thách đấu người khác");
+                    return;
+                }
+                challenger.BetAmount = 0;
+                target.AddDuelInvite(challenger.Id, InviteWaitMs);
+                string info = string.Format(
+                    "{0} (Sức mạnh: {1}) Muốn thách đấu với bạn?",
+                    challenger.Name,
+                    Utils.Utils.FormatNumber(challenger.Info.Power));
+                target.Service.SendPlayerVsPlayer(3, challenger.Id, 0, info);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("DuelService.ChallengeFromTop", ex);
+        }
+    }
+
     public static void HandleBetSelection(Player challenger, int menuKey, int targetId)
     {
         try

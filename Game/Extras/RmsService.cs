@@ -45,6 +45,55 @@ public static class RmsService
         }
     }
 
+    public static void HandleServerData(Player player, Message message)
+    {
+        if (player is null || message is null)
+        {
+            return;
+        }
+        try
+        {
+            var reader = message.Reader;
+            if (reader.Available < 1)
+            {
+                return;
+            }
+            byte action = reader.ReadByte();
+            if (action != 1 || reader.Available < 4)
+            {
+                return;
+            }
+            int id = reader.ReadInt();
+            if (id < 0 || reader.Available < 2)
+            {
+                return;
+            }
+            int length = reader.ReadUnsignedShort();
+            if (length <= 0 || length > MaxDataLength || reader.Available < length)
+            {
+                return;
+            }
+            byte[] data = new byte[length];
+            reader.ReadFully(data);
+            string key = "server_" + id;
+            if (key.Length > MaxKeyLength)
+            {
+                return;
+            }
+            EnsureTable();
+            Database.Database.Execute(
+                "INSERT INTO `nr_player_rms` (`player_id`, `rms_key`, `data`) VALUES (@player_id, @rms_key, @data) "
+                + "ON DUPLICATE KEY UPDATE `data` = VALUES(`data`)",
+                Database.Database.Param("@player_id", player.Id),
+                Database.Database.Param("@rms_key", key),
+                Database.Database.Param("@data", data));
+        }
+        catch (Exception ex)
+        {
+            Log.Error("RmsService.HandleServerData", ex);
+        }
+    }
+
     public static void Save(Player player, FastDataInputStream reader)
     {
         if (player is null || reader.Available <= 0)

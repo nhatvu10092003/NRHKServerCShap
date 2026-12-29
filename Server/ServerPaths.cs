@@ -16,6 +16,7 @@ public static class ServerPaths
 
     public static string ConfigDirectory => Path.Combine(RootDirectory, "Config");
     public static string DataDirectory => Path.Combine(RootDirectory, "Data");
+    public static string TemplatesDirectory => Path.Combine(DataDirectory, "Templates");
     public static string GameDataDirectory => Path.Combine(DataDirectory, "GameData");
     public static string ResourcesDirectory => Path.Combine(DataDirectory, "Resources");
     public static string ClientResourceDataDirectory => Path.Combine(ResourcesDirectory, "data");

@@ -128,6 +128,8 @@ public sealed class MobRuntime
         Status = 4;
         Hp = MaxHp = HpDefault;
         LevelBoss = 0;
+        IsBoss = false;
+        BossClassName = string.Empty;
         Sys = 0;
         Damage1 = Hp / 20;
         Damage2 = Damage1 - Damage1 / 10;
@@ -142,6 +144,8 @@ public sealed class MobRuntime
     public void SetLevelBoss()
     {
         LevelBoss = 0;
+        IsBoss = false;
+        BossClassName = string.Empty;
         if (Zone.IsHadSuperMob)
         {
             return;
@@ -153,6 +157,8 @@ public sealed class MobRuntime
         if (Level >= 7 && Utils.Utils.NextInt(10) == 0)
         {
             LevelBoss = 1;
+            IsBoss = true;
+            BossClassName = Name;
             Zone.IsHadSuperMob = true;
         }
     }

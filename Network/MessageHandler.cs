@@ -153,6 +153,21 @@ public sealed partial class MessageHandler : IMessageHandler
                         _service?.GetBag(id);
                     }
                     break;
+                case Command.TASK_GET:
+                    if (_session.User is not null)
+                    {
+                        _service?.SendTask();
+                    }
+                    break;
+                case Command.ITEM_BAG_REFRESH:
+                    if (_session.User is not null)
+                    {
+                        using var reply = new Message(Command.ITEM_BAG_REFRESH);
+                        reply.Writer.WriteByte(0);
+                        reply.Writer.Flush();
+                        _session.SendMessage(reply);
+                    }
+                    break;
                 default:
                     if (_session.User is not null && HandleItemsNpcCommand(message, command))
                     {
@@ -262,6 +277,16 @@ public sealed partial class MessageHandler : IMessageHandler
                 break;
             case Command.INPUT_CARD:
                 _service?.SendThongBao(DragonBallServer.Current.Config.Game.Messages.InputCard);
+                break;
+            case Command.ITEM_SPLIT:
+                if (_session.User is not null)
+                {
+                    Player? splitPlayer = _player ?? _session.Player;
+                    if (splitPlayer is not null)
+                    {
+                        ItemUseService.ItemSplit(splitPlayer, message);
+                    }
+                }
                 break;
             default:
                 Log.Debug($"Client {_session.Id}: NOT_MAP con={command}");

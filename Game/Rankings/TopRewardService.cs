@@ -187,6 +187,7 @@ public static class TopRewardService
                 }
             }
 
+            player.SaveData();
             player.Service.DialogMessage(sb.ToString());
         }
         catch (Exception ex)
@@ -392,6 +393,7 @@ public static class TopRewardService
                 }
 
                 claimed.Add(info);
+                online.SaveData();
                 online.Service.DialogMessage(WhisRewardMessage);
             }
 
@@ -462,6 +464,7 @@ public static class TopRewardService
                 player.AddItem(item);
             }
 
+            player.SaveData();
             player.Service.DialogMessage(WhisRewardMessage);
             Db.Execute("DELETE FROM nr_whis_reward WHERE player_id = @playerId", Db.Param("@playerId", player.Id));
         }
@@ -603,6 +606,7 @@ public static class TopRewardService
                 if (online is not null)
                 {
                     online.AddDiamondLock(ruby);
+                    online.SaveData();
                     online.Service.SendThongBao($"Bạn đạt Top {rank} ở Giải Đấu Siêu Hạng\nBạn nhận được {ruby} hồng ngọc");
                 }
                 else
@@ -646,6 +650,7 @@ public static class TopRewardService
                     if (ruby > 0)
                     {
                         player.AddDiamondLock(ruby);
+                        player.SaveData();
                         player.Service.SendThongBao($"Bạn đạt Top {rank} ở Giải Đấu Siêu Hạng\nBạn nhận được {ruby} hồng ngọc");
                     }
                 }
@@ -743,7 +748,7 @@ public static class TopRewardService
             }
 
             Dictionary<string, object?>? row = Db.QueryFirst(
-                "SELECT * FROM nr_dhvt_sieu_hang_reward WHERE player_id = @playerId ORDER BY id DESC LIMIT 1",
+                "SELECT * FROM nr_dhvt_sieu_hang_1 WHERE player_id = @playerId ORDER BY id DESC LIMIT 1",
                 Db.Param("@playerId", player.Id));
             if (row is not null && TopRow.Int(row, "reward") != 0)
             {
@@ -752,12 +757,13 @@ public static class TopRewardService
             }
 
             Db.Execute(
-                "UPDATE nr_dhvt_sieu_hang_reward SET reward = 1 WHERE player_id = @playerId",
+                "UPDATE nr_dhvt_sieu_hang_1 SET reward = 1 WHERE player_id = @playerId",
                 Db.Param("@playerId", player.Id));
 
             int quantity = ranking.Rank == 1 ? 200 : ranking.Rank <= 10 ? 50 : 10;
             Item thoiVang = new((short)ItemNames.THOI_VANG) { Quantity = quantity };
             player.AddItem(thoiVang);
+            player.SaveData();
             DhvtRewarded.TryAdd(player.Id, 0);
             player.Service.SendThongBao($"Bạn đã nhận được {quantity} {thoiVang.Template.Name} phần thưởng ");
         }
