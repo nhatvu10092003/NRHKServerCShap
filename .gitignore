@@ -22,7 +22,8 @@ packages/
 
 # Logs
 *.log
-
+server_error
+server_output
 # Temporary files
 *.tmp
 *.cache
