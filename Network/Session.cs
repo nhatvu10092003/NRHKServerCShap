@@ -51,7 +51,8 @@ public sealed class Session : ISession
     public IMessageHandler MessageHandler { get; private set; }
     public IService Service { get; private set; }
 
-    public const byte ResourceZoomLevel = 4;
+    // Zoom tài nguyên theo phiên (client gửi lên khi setClientType), khớp mô hình bản Java/NRO_EXE.
+    public byte ResourceZoomLevel => (byte)Math.Clamp(ZoomLevel, (byte)1, (byte)4);
 
     public byte ZoomLevel { get; private set; }
     public int Width { get; private set; }

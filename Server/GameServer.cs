@@ -89,6 +89,7 @@ public sealed class GameServer : IDisposable
                     ServerStats.GetIpSessionCount(ip) >= _config.Server.MaxSessionsPerIp &&
                     !_whitelist.Contains(ip))
                 {
+                    Log.Warn($"Từ chối kết nối từ {ip}: vượt quá MaxSessionsPerIp={_config.Server.MaxSessionsPerIp}");
                     client.Close();
                     continue;
                 }

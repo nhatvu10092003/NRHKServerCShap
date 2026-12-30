@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Ngọc Rồng Hoàn Ký")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+58c9b91321f9d122a120c938bc84a1756b5adb49")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bd45ac24b3e34ea800ff04e5b543f11c59a360fa")]
 [assembly: System.Reflection.AssemblyProductAttribute("Ngọc Rồng Hoàn Ký Server")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NgocRongHoanKy.Server")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
