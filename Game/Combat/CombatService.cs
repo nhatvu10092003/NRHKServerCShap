@@ -59,6 +59,9 @@ public static class SkillHold
 
 public static class CombatService
 {
+    // NodeJS/Java legacy dùng tầm 100 cho nhóm chiêu đánh cơ bản.
+    // Không dùng dx/dy của animation làm tầm đánh vì nhiều template để 0.
+    private const int BasicAttackRange = 100;
     /// <summary>Loại cộng điểm: 2 là cộng cả sức mạnh và tiềm năng (Info.POWER_AND_POTENTIAL).</summary>
     public const byte PowerAndPotential = 2;
     private const byte PotentialType = 1;
@@ -301,7 +304,7 @@ public static class CombatService
                 return;
             }
             var skill = p.Select;
-            if (skill is null)
+            if (skill is null || skill.Point <= 0 || skill.Id < 0)
             {
                 return;
             }
@@ -338,11 +341,13 @@ public static class CombatService
             }
             long now = JavaTime.CurrentTimeMillis();
             int distance1 = Utils.Utils.GetDistance(p.X, p.Y, target.X, target.Y);
-            int distance2 = Utils.Utils.GetDistance(0, 0, skill.Dx, skill.Dy);
+            int distance2 = BasicAttackRange;
             if (!skill.IsCooldown(now) || p.IsSkillSpecial)
             {
                 int percentDame = skill.Damage;
-                bool isMiss = Utils.Utils.NextInt(10) == 0;
+                // NROServerNodejs chỉ hụt khi đòn đánh vượt tầm; không gieo
+                // thêm 10% miss cho một đòn đánh hợp lệ.
+                bool isMiss = false;
                 bool isCrit = Utils.Utils.NextInt(100) < p.Info.CriticalFull;
                 if (p.IsCritFirstHit)
                 {
@@ -477,10 +482,6 @@ public static class CombatService
                 else if (skillTemplateId == SkillIds.LienHoan && p.Info.IsSetOcTieu)
                 {
                     dame += Utils.Utils.PercentOf(dame, 100);
-                }
-                if (p.Info.GetOption(111) > Utils.Utils.NextInt(100))
-                {
-                    isMiss = true;
                 }
                 if (!p.IsSkillSpecial)
                 {
@@ -684,7 +685,7 @@ public static class CombatService
                 return;
             }
             var selected = p.Select;
-            if (selected is null)
+            if (selected is null || selected.Point <= 0 || selected.Id < 0)
             {
                 return;
             }
@@ -727,7 +728,7 @@ public static class CombatService
                 return;
             }
             int distance1 = Utils.Utils.GetDistance(p.X, p.Y, target.X, target.Y);
-            int distance2 = Utils.Utils.GetDistance(0, 0, skill.Dx, skill.Dy);
+            int distance2 = BasicAttackRange;
             if (!skill.IsCooldown(now) || p.IsSkillSpecial)
             {
                 int percentDame = skill.Damage;
@@ -1184,7 +1185,7 @@ public static class CombatService
     {
         var p = player;
         var skill = p.Select;
-        if (skill is null)
+        if (skill is null || skill.Point <= 0 || skill.Id < 0)
         {
             return false;
         }

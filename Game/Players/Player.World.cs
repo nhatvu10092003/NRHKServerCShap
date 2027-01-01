@@ -692,8 +692,13 @@ public sealed partial class Player
             {
                 return;
             }
-            // Nhiệm vụ mở đầu: bước di chuyển đầu tiên chuyển bước 0/0
-            if (TaskMain is not null && TaskMain.Id == 0 && TaskMain.Index == 0)
+            // Nhiệm vụ mở đầu chỉ hoàn thành khi đi tới mũi tên ở cuối Vách núi,
+            // không được nhảy bước ngay khi phát sinh gói di chuyển đầu tiên.
+            if (TaskMain is not null
+                && TaskMain.Id == 0
+                && TaskMain.Index == 0
+                && map.MapId is 39 or 40 or 41
+                && X >= 635)
             {
                 var template = ServerData.Current?.TaskTemplates.FirstOrDefault(t => t.Id == 0);
                 string say = string.Empty;

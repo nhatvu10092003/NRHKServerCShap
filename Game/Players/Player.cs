@@ -237,6 +237,20 @@ public sealed partial class Player
                         {
                             templateId = (int)element.GetDouble();
                         }
+                        else if (element.ValueKind == JsonValueKind.Array)
+                        {
+                            var values = element.EnumerateArray().ToArray();
+                            if (values.Length == 0 || !values[0].TryGetInt32(out templateId))
+                            {
+                                continue;
+                            }
+                            point = values.Length > 1 && values[1].TryGetInt32(out int arrayPoint)
+                                ? arrayPoint
+                                : 1;
+                            lastTimeUse = values.Length > 2 && values[2].TryGetInt64(out long arrayLastUse)
+                                ? arrayLastUse
+                                : 0;
+                        }
                         else if (element.ValueKind == JsonValueKind.Object)
                         {
                             templateId = element.TryGetProperty("id", out var idProp) ? idProp.GetInt32()
@@ -258,7 +272,14 @@ public sealed partial class Player
                         {
                             continue;
                         }
-                        var skill = ServerData.Current?.FindSkill(player.ClassId, templateId, point)?.Clone();
+                        Skill? skill = point > 0
+                            ? ServerData.Current?.FindSkill(player.ClassId, templateId, point)?.Clone()
+                            : ServerData.Current?.FindSkill(player.ClassId, templateId, 1)?.Clone();
+                        if (skill is not null && point <= 0)
+                        {
+                            skill.Point = 0;
+                            skill.Id = -1;
+                        }
                         if (skill is not null)
                         {
                             if (player.Id != 1)
@@ -284,16 +305,16 @@ public sealed partial class Player
         {
             try
             {
-                player.TaskMain = JsonSerializer.Deserialize<TaskState>(data.Task) ?? new TaskState();
+                player.TaskMain = JsonSerializer.Deserialize<TaskState>(data.Task) ?? TaskState.Initial;
             }
             catch
             {
-                player.TaskMain = new TaskState();
+                player.TaskMain = TaskState.Initial;
             }
         }
         else
         {
-            player.TaskMain = new TaskState();
+            player.TaskMain = TaskState.Initial;
         }
 
         try
@@ -306,6 +327,11 @@ public sealed partial class Player
         catch
         {
             player.MagicTree = new MagicTree();
+        }
+        // Dữ liệu cũ hoặc JSON thiếu level không được làm cây đậu mới/rỗng về cấp 0.
+        if (player.MagicTree.Level < 1)
+        {
+            player.MagicTree.Level = 1;
         }
 
         try
@@ -336,6 +362,17 @@ public sealed partial class Player
             // Giữ mặc định
         }
 
+        foreach (int shortcut in player.Shortcut)
+        {
+            var skill = player.Skills.FirstOrDefault(s => s.Template.Id == shortcut && s.Point > 0 && s.Id >= 0);
+            if (skill is not null)
+            {
+                player.Select = skill;
+                break;
+            }
+        }
+        player.Select ??= player.Skills.FirstOrDefault(s => s.Point > 0 && s.Template.IsAttackSkill());
+
         ParsePosition(player, data.Map);
         player.HeadDefault = (short)(data.Head > 0 ? data.Head : data.Head2 > 0 ? data.Head2 : player.Head);
         player.Head = (short)(data.Head2 > 0 ? data.Head2 : player.HeadDefault);
@@ -346,17 +383,28 @@ public sealed partial class Player
 
     private void LoadDefaultSkills()
     {
-        var classInfo = ServerData.Current?.Classes.FirstOrDefault(c => c.ClassId == ClassId);
-        if (classInfo is null)
+        var data = ServerData.Current;
+        if (data is null)
         {
             return;
         }
-        foreach (var template in classInfo.SkillTemplates)
+        int[] defaultSkillIds = Gender switch
         {
-            var templateSkill = template.Skills.FirstOrDefault();
+            0 => new[] { 0, 1, 6, 9, 10, 20, 22, 19, 24 },
+            1 => new[] { 2, 3, 7, 11, 12, 17, 18, 19, 26 },
+            _ => new[] { 4, 5, 8, 13, 14, 21, 23, 19, 25 }
+        };
+        for (int i = 0; i < defaultSkillIds.Length; i++)
+        {
+            var templateSkill = data.FindSkill(ClassId, defaultSkillIds[i], 1)?.Clone();
             if (templateSkill is not null)
             {
-                Skills.Add(templateSkill.Clone());
+                if (i > 0)
+                {
+                    templateSkill.Point = 0;
+                    templateSkill.Id = -1;
+                }
+                Skills.Add(templateSkill);
             }
         }
     }
@@ -517,10 +565,20 @@ public sealed partial class Player
     private static void ApplyDefaultPosition(Player player)
     {
         short[] defX = { 100, 100, 100 };
-        short[] defY = { 336, 336, 336 };
+        short[] defY = { 384, 384, 384 };
         int g = Math.Clamp((int)player.Gender, 0, 2);
         if (player.X == 0) player.X = defX[g];
         if (player.Y == 0) player.Y = defY[g];
+    }
+
+    private int GetStartingMapId()
+    {
+        return Gender switch
+        {
+            0 => 39,
+            1 => 40,
+            _ => 41
+        };
     }
 
     public string MapPositionJson()
@@ -660,6 +718,7 @@ public sealed partial class Player
         var map = Map;
         if (map is null)
         {
+            int startingMapId = GetStartingMapId();
             _ = Task.Run(async () =>
             {
                 try
@@ -667,16 +726,16 @@ public sealed partial class Player
                     var data = new PlayerRepository().FindById(Id);
                     if (data is not null)
                     {
-                        MapId = 21;
+                        MapId = startingMapId;
                         ApplyDefaultPosition(this);
                     }
                 }
                 catch { }
                 await Task.CompletedTask;
             });
-            MapId = 21;
+            MapId = startingMapId;
         }
-        map = Map ?? ServerData.Current?.GetMap(21);
+        map = Map ?? ServerData.Current?.GetMap(GetStartingMapId());
         if (map is not null)
         {
             if (map.IsBlackDragonBall())

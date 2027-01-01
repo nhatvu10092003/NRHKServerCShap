@@ -15,7 +15,7 @@ namespace NgocRongHoanKy.Game.Players;
 
 public sealed class MagicTree
 {
-    [JsonPropertyName("level")] public int Level { get; set; }
+    [JsonPropertyName("level")] public int Level { get; set; } = 1;
     [JsonPropertyName("upgrade")] public int Upgrade { get; set; }
     [JsonPropertyName("upgrade_time")] public long UpgradeTime { get; set; }
     [JsonPropertyName("last_harvest")] public long LastHarvest { get; set; }
@@ -58,6 +58,12 @@ public sealed class TaskState
     [JsonPropertyName("index")] public int Index { get; set; }
     [JsonPropertyName("count")] public int Count { get; set; }
     [JsonPropertyName("lastTask")] public int LastTask { get; set; }
+
+    /// <summary>
+    /// Trạng thái ban đầu của nhiệm vụ (task id 0, bước đầu tiên) khi tạo nhân vật mới
+    /// hoặc khi dữ liệu task chưa lưu được.
+    /// </summary>
+    public static TaskState Initial { get; } = new TaskState { Id = 0, Index = 0, Count = 0, LastTask = 0 };
 }
 
 public sealed class EffectChar

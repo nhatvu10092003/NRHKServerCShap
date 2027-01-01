@@ -874,6 +874,8 @@ public sealed class Session : ISession
         {
             return;
         }
+        int? selectedPlayerId = null;
+        bool eccPresent = false;
         if (_eccAuth is not null && message.Reader.Available > 16)
         {
             long savedPosition = message.Reader.SavePosition();
@@ -885,6 +887,11 @@ public sealed class Session : ISession
                     ReadBigInt(message.Reader), ReadBigInt(message.Reader), false);
                 bool eccOk = _eccAuth.Verify(pointR, pointS);
                 Log.Info($"Session {Id} ECC verify: {(eccOk ? "OK" : "FAIL")}");
+                eccPresent = true;
+                if (message.Reader.Available == sizeof(int))
+                {
+                    selectedPlayerId = message.Reader.ReadInt();
+                }
             }
             catch (Exception ex)
             {
@@ -894,6 +901,33 @@ public sealed class Session : ISession
             {
                 message.Reader.RestorePosition(savedPosition);
             }
+        }
+        if (selectedPlayerId != null)
+        {
+            if (!LoadChar(selectedPlayerId.Value))
+            {
+                (Service as Service)?.DialogMessage("Nhân vật không tồn tại.");
+                return;
+            }
+            if (Player is not null)
+            {
+                Enter();
+            }
+            return;
+        }
+        if (eccPresent)
+        {
+            var eccRepository = new Repositories.PlayerRepository();
+            var eccCharacters = eccRepository.FindAllByUserId(User.Id);
+            if (eccCharacters.Count > 0)
+            {
+                (Service as Service)?.SendCharList(eccCharacters);
+            }
+            else if (Service is Service createSvc)
+            {
+                createSvc.CreateChar();
+            }
+            return;
         }
         int available = message.Reader.Available;
         if (available == sizeof(int))

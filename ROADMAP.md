@@ -157,6 +157,9 @@ Tài liệu này ghi lại chức năng đã triển khai, phần còn thiếu s
 
 ## 6. Lịch sử thay đổi gần đây
 
+- **2027-01-01**
+  - Điều chỉnh trạng thái ban đầu của nhân vật mới: cây đậu thần (MagicTree) phải ở level 1 khi tạo tài khoản/nhân vật mới (`User.CreateChar`), đồng bộ `user/User.java` của bản Java.
+  - Task mặc định về trạng thái nhiệm vụ đầu tiên (task id 0, index 2, count 0) khi dữ liệu task chưa lưu được hoặc parse lỗi (`TaskState.Initial`), thay vì mặc định index 0 khiến nhiệm vụ kẹt.
 - **2026-12-30**
   - Triển khai xác thực đa lớp 59/60 (`MultiLayerCryptoSystem`, `MultiLayerMessageHandler`), sửa xung đột command 60 với RMS.
   - Áp dụng `multiLayerCrypto.challengeTimeoutSeconds` và `maxFailures` cho xác thực đa lớp (hết hạn challenge, ngắt phiên khi vượt số lần thất bại).

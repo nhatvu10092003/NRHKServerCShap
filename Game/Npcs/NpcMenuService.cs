@@ -2261,7 +2261,7 @@ public static class NpcMenuService
     public static void OpenTreeMenu(Player player)
     {
         player.Menus.Clear();
-        if (player.TaskMain is not null && player.TaskMain.Id == 0 && player.TaskMain.Index < 4)
+        if (player.IsDead() || player.IsTrading)
         {
             return;
         }

@@ -9,6 +9,7 @@
 // ============================================================================
 
 using System.Text.Json;
+using NgocRongHoanKy.Constants;
 using NgocRongHoanKy.Game.Extras;
 using NgocRongHoanKy.Game.Items;
 using NgocRongHoanKy.Game.Players;
@@ -235,19 +236,25 @@ public static class TaskService
             return Array.Empty<int>();
         }
         int[][] npcs = template.Npcs ?? Array.Empty<int[]>();
+        int[] selected;
         if (npcs.Length == 0)
         {
-            return FallbackNpcs(template.Id, gender) ?? Array.Empty<int>();
+            selected = FallbackNpcs(template.Id, gender) ?? Array.Empty<int>();
         }
-        if (gender >= 0 && gender < npcs.Length && npcs[gender].Length > 0)
+        else if (gender >= 0 && gender < npcs.Length && npcs[gender].Length > 0)
         {
-            return npcs[gender];
+            selected = npcs[gender];
         }
-        if (npcs.Length == 1)
+        else if (npcs.Length == 1)
         {
-            return npcs[0];
+            selected = npcs[0];
         }
-        return Array.Empty<int>();
+        else
+        {
+            return Array.Empty<int>();
+        }
+
+        return selected.Select(id => TransformNpcId(id, gender)).ToArray();
     }
 
     public static int[] GetMaps(TaskTemplate? template, int gender)
@@ -257,19 +264,57 @@ public static class TaskService
             return Array.Empty<int>();
         }
         int[][] maps = template.Maps ?? Array.Empty<int[]>();
+        int[] selected;
         if (maps.Length == 0)
         {
             return Array.Empty<int>();
         }
         if (gender >= 0 && gender < maps.Length && maps[gender].Length > 0)
         {
-            return maps[gender];
+            selected = maps[gender];
         }
-        if (maps.Length == 1)
+        else if (maps.Length == 1)
         {
-            return maps[0];
+            selected = maps[0];
         }
-        return Array.Empty<int>();
+        else
+        {
+            return Array.Empty<int>();
+        }
+
+        return selected.Select(id => TransformMapId(id, gender)).ToArray();
+    }
+
+    // Đồng bộ quy ước map đặc biệt của NROServerNodejs trước khi gửi task cho client.
+    private static int TransformMapId(int id, int gender)
+    {
+        int g = Math.Clamp(gender, 0, 2);
+        return id switch
+        {
+            -2 => new[] { MapNames.NHA_GOHAN, MapNames.NHA_MOORI, MapNames.NHA_BROLY }[g],
+            -3 => new[] { 1, 8, 15 }[g],
+            -4 => new[] { 39, 40, 41 }[g],
+            -5 => new[] { 2, 9, 16 }[g],
+            -6 => new[] { 24, 25, 26 }[g],
+            -7 => new[] { 3, 11, 17 }[g],
+            -8 => new[] { MapNames.LANG_ARU, MapNames.LANG_MORI, MapNames.LANG_KAKAROT }[g],
+            -9 => new[] { 5, 13, 20 }[g],
+            _ => id
+        };
+    }
+
+    // Đồng bộ mã NPC theo hành tinh; -1 là bước không yêu cầu nói chuyện NPC.
+    private static int TransformNpcId(int id, int gender)
+    {
+        int g = Math.Clamp(gender, 0, 2);
+        return id switch
+        {
+            -2 => new[] { NpcNames.ONG_GOHAN, NpcNames.ONG_MOORI, NpcNames.ONG_PARAGUS }[g],
+            -3 => new[] { NpcNames.DR_BRIEF, NpcNames.CARGO, NpcNames.CUI }[g],
+            -4 => new[] { NpcNames.BUNMA, NpcNames.DENDE, NpcNames.APPULE }[g],
+            -5 => new[] { NpcNames.QUY_LAO_KAME, NpcNames.TRUONG_LAO_GURU, NpcNames.VUA_VEGETA }[g],
+            _ => id
+        };
     }
 
     public static string[] GetContents(TaskTemplate? template, int gender)

@@ -20,7 +20,7 @@ public sealed partial class Player
     /// <summary>Cộng tiềm năng theo loại chỉ số (0 HP, 1 MP, 2 sát thương, 3 giáp, 4 chí mạng).</summary>
     public void PotentialUp(byte type, short num)
     {
-        if (IsDead())
+        if (IsDead() || num <= 0 || num > 100)
         {
             return;
         }
@@ -29,10 +29,6 @@ public sealed partial class Player
         switch (type)
         {
             case 0:
-                if (num != 1 && num != 10 && num != 100 && num != 1000 && num != 10000)
-                {
-                    return;
-                }
                 if (info.OriginalHp >= limit.Hp + 2000 || info.OriginalHp + num * PlayerInfo.HpFrom1000Potential >= limit.Hp + 2000)
                 {
                     Service.ServerMessage2("HP của bạn đã đạt mức tối đa");
@@ -41,16 +37,13 @@ public sealed partial class Player
                 long pointNeedHp = num * (2 * (info.OriginalHp + 1000) + ((num * PlayerInfo.HpFrom1000Potential) - 20)) / 2;
                 if (info.Potential < pointNeedHp)
                 {
+                    Service.ServerMessage2($"Còn thiếu {Utils.Utils.FormatNumber(pointNeedHp - info.Potential)} tiềm năng mới có thể cộng");
                     return;
                 }
                 info.Potential -= pointNeedHp;
                 info.OriginalHp += num * PlayerInfo.HpFrom1000Potential;
                 break;
             case 1:
-                if (num != 1 && num != 10 && num != 100 && num != 1000 && num != 10000)
-                {
-                    return;
-                }
                 if (info.OriginalMp >= limit.Mp + 2000 || info.OriginalMp + num * PlayerInfo.MpFrom1000Potential >= limit.Mp + 2000)
                 {
                     Service.ServerMessage2("MP của bạn đã đạt mức tối đa");
@@ -59,16 +52,13 @@ public sealed partial class Player
                 long pointNeedMp = num * (2 * (info.OriginalMp + 1000) + ((num * PlayerInfo.MpFrom1000Potential) - 20)) / 2;
                 if (info.Potential < pointNeedMp)
                 {
+                    Service.ServerMessage2($"Còn thiếu {Utils.Utils.FormatNumber(pointNeedMp - info.Potential)} tiềm năng mới có thể cộng");
                     return;
                 }
                 info.Potential -= pointNeedMp;
                 info.OriginalMp += num * PlayerInfo.MpFrom1000Potential;
                 break;
             case 2:
-                if (num != 1 && num != 10 && num != 100 && num != 1000 && num != 10000)
-                {
-                    return;
-                }
                 if (info.OriginalDamage >= limit.Damage + 100 || info.OriginalDamage + num * PlayerInfo.DamageFrom1000Potential >= limit.Damage + 100)
                 {
                     Service.ServerMessage2("Sức đánh của bạn đã đạt mức tối đa");
@@ -77,22 +67,19 @@ public sealed partial class Player
                 long pointNeedDamage = num * (2 * info.OriginalDamage + ((num * PlayerInfo.DamageFrom1000Potential) - 1)) / 2 * PlayerInfo.ExpForOneAdd;
                 if (info.Potential < pointNeedDamage)
                 {
+                    Service.ServerMessage2($"Còn thiếu {Utils.Utils.FormatNumber(pointNeedDamage - info.Potential)} tiềm năng mới có thể cộng");
                     return;
                 }
                 info.Potential -= pointNeedDamage;
                 info.OriginalDamage += num * PlayerInfo.DamageFrom1000Potential;
                 break;
             case 3:
-                if (num != 1 && num != 10 && num != 100 && num != 1000 && num != 10000)
-                {
-                    return;
-                }
                 if (info.OriginalDefense >= limit.Defense + 100 || info.OriginalDefense + num >= limit.Defense + 100)
                 {
                     Service.ServerMessage2("Giáp của bạn đã đạt mức tối đa");
                     return;
                 }
-                long pointNeedDefense = num * 2L * (info.OriginalDefense + 5) / 2 * 100000L;
+                long pointNeedDefense = 2L * (info.OriginalDefense + 5) / 2 * 100000L;
                 if (info.Potential < pointNeedDefense)
                 {
                     Service.ServerMessage2($"Còn thiếu {Utils.Utils.FormatNumber(pointNeedDefense - info.Potential)} tiềm năng mới có thể cộng");
@@ -102,11 +89,7 @@ public sealed partial class Player
                 info.OriginalDefense += num;
                 break;
             case 4:
-                if (num != 1)
-                {
-                    return;
-                }
-                if (info.OriginalCritical > limit.Critical)
+                if (info.OriginalCritical + num > limit.Critical)
                 {
                     Service.ServerMessage2("Chí mạng của bạn đã đạt mức tối đa");
                     return;
@@ -118,10 +101,13 @@ public sealed partial class Player
                 }
                 if (info.Potential < pointNeedCritical)
                 {
+                    Service.ServerMessage2($"Còn thiếu {Utils.Utils.FormatNumber(pointNeedCritical - info.Potential)} tiềm năng mới có thể cộng");
                     return;
                 }
                 info.Potential -= pointNeedCritical;
-                info.OriginalCritical += 1;
+                // NodeJS cho phép nâng theo lô (1..100); phải cộng đúng số điểm
+                // client đã gửi, không chỉ cộng 1 như bản Java legacy.
+                info.OriginalCritical += num;
                 break;
             default:
                 return;

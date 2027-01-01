@@ -279,8 +279,9 @@ public sealed partial class Service : IService
     {
         if (_player is null) return;
         using var ms = Service.MessageSubCommand(Command.ME_LOAD_SKILL);
-        ms.Writer.WriteByte(_player.Skills.Count);
-        foreach (var skill in _player.Skills)
+        var learnedSkills = _player.Skills.Where(skill => skill.Point > 0 && skill.Id >= 0).ToList();
+        ms.Writer.WriteByte(learnedSkills.Count);
+        foreach (var skill in learnedSkills)
         {
             ms.Writer.WriteShort(skill.Id);
         }
@@ -350,8 +351,9 @@ public sealed partial class Service : IService
         writer.WriteShort(_player.Eff5BuffHp);
         writer.WriteShort(_player.Eff5BuffMp);
         writer.WriteByte(_player.ClassId);
-        writer.WriteByte(_player.Skills.Count);
-        foreach (var skill in _player.Skills)
+        var learnedSkills = _player.Skills.Where(skill => skill.Point > 0 && skill.Id >= 0).ToList();
+        writer.WriteByte(learnedSkills.Count);
+        foreach (var skill in learnedSkills)
         {
             writer.WriteShort(skill.Id);
         }
@@ -1031,6 +1033,10 @@ public sealed partial class Service : IService
         var files = Directory.Exists(root)
             ? Directory.GetFiles(root, "*", SearchOption.AllDirectories).ToList()
             : new List<string>();
+        if (!Directory.Exists(root) || files.Count == 0)
+        {
+            Utils.Log.Warn($"Thiếu tài nguyên x{zoom} tại {root} (files={files.Count})");
+        }
         using (var sizeMs = new Message(Command.GET_IMAGE_SOURCE))
         {
             sizeMs.Writer.WriteByte(1);
@@ -1067,7 +1073,9 @@ public sealed partial class Service : IService
         using (var okMs = new Message(Command.GET_IMAGE_SOURCE))
         {
             okMs.Writer.WriteByte(3);
-            okMs.Writer.WriteInt(ServerData.Current?.ResVersions[zoom - 1] ?? 0);
+            var resVersions = ServerData.Current?.ResVersions;
+            int resVersion = resVersions != null && zoom >= 1 && zoom <= resVersions.Length ? resVersions[zoom - 1] : 0;
+            okMs.Writer.WriteInt(resVersion);
             okMs.Writer.Flush();
             SendMessage(okMs);
         }

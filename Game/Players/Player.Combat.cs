@@ -1220,7 +1220,7 @@ public sealed partial class Player
             return false;
         }
         var select = Select;
-        if (select is null || select.Template.Type == 2)
+        if (select is null || select.Point <= 0 || select.Id < 0 || select.Template.Type == 2)
         {
             return false;
         }
@@ -1296,7 +1296,7 @@ public sealed partial class Player
         }
         foreach (var skill in Skills)
         {
-            if (skill.Template.Id == id)
+            if (skill.Template.Id == id && skill.Point > 0 && skill.Id >= 0)
             {
                 Select = skill;
                 return;
@@ -1660,7 +1660,7 @@ public sealed partial class Player
                 return;
             }
             var select = Select;
-            if (select is null)
+            if (select is null || select.Point <= 0 || select.Id < 0)
             {
                 return;
             }

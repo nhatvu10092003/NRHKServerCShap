@@ -30,9 +30,11 @@ public sealed class User
 
     private static readonly short[][] Locations =
     {
-        new short[] { 21, 100, 336 },
-        new short[] { 22, 100, 336 },
-        new short[] { 23, 100, 336 }
+        // Đồng bộ NROServerNodejs: nhân vật mới bắt đầu tại Vách núi theo hành tinh.
+        // Nhiệm vụ 0 sẽ dẫn người chơi về nhà tương ứng (21/22/23).
+        new short[] { 39, 100, 384 },
+        new short[] { 40, 100, 384 },
+        new short[] { 41, 100, 384 }
     };
 
     private readonly UserRepository _repository = new();
@@ -217,6 +219,19 @@ public sealed class User
                 achievements.Add(new Achievement(i));
             }
 
+            int[] defaultSkillIds = gender switch
+            {
+                0 => new[] { 0, 1, 6, 9, 10, 20, 22, 19, 24 },
+                1 => new[] { 2, 3, 7, 11, 12, 17, 18, 19, 26 },
+                _ => new[] { 4, 5, 8, 13, 14, 21, 23, 19, 25 }
+            };
+            string defaultSkills = System.Text.Json.JsonSerializer.Serialize(
+                defaultSkillIds.Select((id, index) => new
+                {
+                    id,
+                    level = index == 0 ? 1 : 0,
+                    last_time_use = 0L
+                }));
             var data = new PlayerData
             {
                 UserId = Id,
@@ -225,7 +240,7 @@ public sealed class User
                 Gender = gender,
                 ClassId = gender,
                 Head = chosenHair,
-                Task = "{\"id\":0,\"index\":2,\"count\":0,\"lastTask\":0}",
+                Task = "{\"id\":0,\"index\":0,\"count\":0,\"lastTask\":0}",
                 Gold = 10_000_000_000L,
                 Gem = 500000,
                 GemLock = 0,
@@ -234,11 +249,11 @@ public sealed class User
                 ItemBox = ItemJson.ToJson(box),
                 BoxCrackBall = "[]",
                 Map = $"[{location[0]},{location[1]},{location[2]}]",
-                Skill = "[]",
+                Skill = defaultSkills,
                 Info = System.Text.Json.JsonSerializer.Serialize(info),
                 Clan = -1,
-                Shortcut = "[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1]",
-                MagicTree = "{\"level\":10,\"upgrade\":0,\"upgrade_time\":0,\"last_harvest\":0}",
+                Shortcut = $"[{defaultSkillIds[0]},-1,-1,-1,-1,-1,-1,-1,-1,-1]",
+                MagicTree = "{\"level\":1,\"upgrade\":0,\"upgrade_time\":0,\"last_harvest\":0}",
                 NumberCellBag = 100,
                 NumberCellBox = 100,
                 Friend = "[]",
