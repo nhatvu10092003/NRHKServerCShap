@@ -373,6 +373,18 @@ public sealed partial class Player
         }
         player.Select ??= player.Skills.FirstOrDefault(s => s.Point > 0 && s.Template.IsAttackSkill());
 
+        // Nhân vật cũ có thể chưa từng lưu shortcut hoặc shortcut chỉ chứa
+        // kỹ năng đã reset. Chuẩn hóa ô đầu tiên theo kỹ năng chiến đấu đã
+        // học để client luôn có kỹ năng hợp lệ ngay lần đăng nhập đầu tiên.
+        var firstLearnedAttack = player.Skills.FirstOrDefault(s => s.Point > 0 && s.Id >= 0 && s.Template.IsAttackSkill());
+        if (firstLearnedAttack is not null &&
+            (player.Shortcut is null || player.Shortcut.Length < 10 || !player.Shortcut.Any(s =>
+                player.Skills.Any(skill => skill.Template.Id == s && skill.Point > 0 && skill.Id >= 0))))
+        {
+            player.Shortcut = Enumerable.Repeat(-1, 10).ToArray();
+            player.Shortcut[0] = firstLearnedAttack.Template.Id;
+        }
+
         ParsePosition(player, data.Map);
         player.HeadDefault = (short)(data.Head > 0 ? data.Head : data.Head2 > 0 ? data.Head2 : player.Head);
         player.Head = (short)(data.Head2 > 0 ? data.Head2 : player.HeadDefault);

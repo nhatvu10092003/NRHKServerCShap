@@ -157,6 +157,34 @@ public static class TaskService
         };
     }
 
+    // Fallback map cho server/database cũ chưa có cột maps tách theo hành tinh.
+    // Các mã âm được đổi sang map thực ở TransformMapId, giống NROServerNodejs.
+    private static int[]? FallbackMaps(int taskId, int gender)
+    {
+        int g = Math.Clamp(gender, 0, 2);
+        return taskId switch
+        {
+            0 => new[] { -1, -2 },
+            1 => new[] { -1, -2 },
+            2 => new[] { -3, -2 },
+            3 => new[] { -1, -4, -2 },
+            4 => new[] { -5, -2 },
+            5 => new[] { -1, -1, -1, -2 },
+            6 => new[] { -6, -6 },
+            7 => new[] { -7, -7, -6 },
+            8 => new[] { -1, -8, -2 },
+            9 => new[] { -9, -9 },
+            10 => new[] { -1, -9, -9 },
+            11 => new[] { -1, -1, -1, -9 },
+            12 => new[] { -2, -2, -9 },
+            13 => new[] { -1, -9 },
+            14 => new[] { new[] { 27, -9 }, new[] { 31, -9 }, new[] { 35, -9 } }[g],
+            15 => new[] { new[] { 30, -9 }, new[] { 34, -9 }, new[] { 38, -9 } }[g],
+            16 => new[] { new[] { 6, -9 }, new[] { 10, -9 }, new[] { 19, -9 } }[g],
+            _ => null
+        };
+    }
+
     public static TaskTemplate? GetTemplate(int id)
     {
         var templates = ServerData.Current?.TaskTemplates;
@@ -267,9 +295,9 @@ public static class TaskService
         int[] selected;
         if (maps.Length == 0)
         {
-            return Array.Empty<int>();
+            selected = FallbackMaps(template.Id, gender) ?? Array.Empty<int>();
         }
-        if (gender >= 0 && gender < maps.Length && maps[gender].Length > 0)
+        else if (gender >= 0 && gender < maps.Length && maps[gender].Length > 0)
         {
             selected = maps[gender];
         }
@@ -279,7 +307,12 @@ public static class TaskService
         }
         else
         {
-            return Array.Empty<int>();
+            selected = FallbackMaps(template.Id, gender) ?? Array.Empty<int>();
+        }
+
+        if (selected.Length == 0)
+        {
+            selected = FallbackMaps(template.Id, gender) ?? Array.Empty<int>();
         }
 
         return selected.Select(id => TransformMapId(id, gender)).ToArray();

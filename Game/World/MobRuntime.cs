@@ -98,6 +98,12 @@ public sealed class MobRuntime
         {
             HpDefault = 1;
         }
+        // Mộc nhân là mục tiêu tutorial, không được rơi về HP=1 từ template
+        // vì sẽ bị nhánh bảo vệ đòn đầu biến sát thương 10 thành 0 (hiển thị Hụt).
+        if (TemplateId == MobNames.MOC_NHAN && HpDefault < 100)
+        {
+            HpDefault = 100;
+        }
         MobType = template?.Type ?? 0;
         PercentDamage = 100;
         SetDefault();
@@ -117,6 +123,10 @@ public sealed class MobRuntime
         if (HpDefault <= 0)
         {
             HpDefault = 1;
+        }
+        if (TemplateId == MobNames.MOC_NHAN && HpDefault < 100)
+        {
+            HpDefault = 100;
         }
         Hp = MaxHp = HpDefault;
         MobType = template?.Type ?? 0;

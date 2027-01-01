@@ -2272,7 +2272,9 @@ public sealed partial class Player
                     }
                 }
                 Service.PickItem(itemMap, this, text);
-                zone.RemoveItemMap(itemMap, false);
+                  // Client chỉ xóa vật phẩm khỏi màn hình khi nhận ITEMMAP_REMOVE (-21).
+                  // Runtime đã xóa item nhưng không broadcast sẽ để lại vật phẩm ma trên client.
+                  zone.RemoveItemMap(itemMap, true);
             }
             catch (Exception ex)
             {

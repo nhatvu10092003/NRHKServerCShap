@@ -485,15 +485,20 @@ public static class CombatService
                 }
                 if (!p.IsSkillSpecial)
                 {
-                    if (target.TemplateId == MobNames.MOC_NHAN)
+                    bool isTrainingDummy = target.TemplateId == MobNames.MOC_NHAN;
+                    if (isTrainingDummy)
                     {
+                        // Mộc nhân là mục tiêu hướng dẫn: luôn nhận sát thương cố định.
+                        // Không để kiểm tra tầm đánh phía dưới ghi đè thành dame = 0,
+                        // vì vị trí animation của client có thể lệch khỏi tọa độ nhân vật.
+                        isMiss = false;
                         dame = 10;
                     }
                     else if (isMiss)
                     {
                         dame = -1;
                     }
-                    if (distance1 > distance2 + 50)
+                    if (!isTrainingDummy && distance1 > distance2 + 50)
                     {
                         dame = 0;
                     }
