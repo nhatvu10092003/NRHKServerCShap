@@ -230,6 +230,8 @@ public static class Command
     public const byte OPEN_UI_NEWMENU = 57;
     public const byte MOVE_FAST = 58;
     public const byte TEST_INVITE = 59;
+    public const byte MULTI_LAYER_CHALLENGE = 59;
+    public const byte MULTI_LAYER_RESPONSE = 60;
     public const byte ADD_CUU_SAT = 62;
     public const byte ME_CUU_SAT = 63;
     public const byte CLEAR_CUU_SAT = 64;

@@ -438,6 +438,7 @@ public sealed partial class Zone
             MabuEggService.Tick(player, now);
             BabidiService.TickPlayer(player);
             BoMongService.Tick(player, now);
+            player.CheckTaskPowerThresholds();
         }
         MiniDiscipleService.Tick(this, now);
         BabidiService.TickZone(this, now);

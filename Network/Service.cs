@@ -9,6 +9,7 @@
 //            tài nguyên hình ảnh và các gói đẩy dữ liệu tĩnh.
 // ============================================================================
 
+using System.Collections.Concurrent;
 using System.Text.Json;
 using NgocRongHoanKy.Constants;
 using NgocRongHoanKy.Game.Items;
@@ -30,6 +31,8 @@ public sealed partial class Service : IService
     };
 
     public static readonly short[] ListTypeBody = { 35, 36, 37, 21, 38 };
+
+    private static readonly ConcurrentDictionary<string, sbyte> ImgByNameFrames = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly Session? _session;
     private Player? _player;
@@ -873,6 +876,10 @@ public sealed partial class Service : IService
         int zoom = _session.ResourceZoomLevel;
         string folder = ServerData.Current.GetBackgroundFolder();
         byte[] data = ReadResourceFile(Path.Combine("image", zoom.ToString(), folder, $"{id}.png"));
+        if (data.Length == 0 && !string.Equals(folder, "background", StringComparison.OrdinalIgnoreCase))
+        {
+            data = ReadResourceFile(Path.Combine("image", zoom.ToString(), "background", $"{id}.png"));
+        }
         if (data.Length == 0) return;
         using var ms = new Message(Command.BACKGROUND_TEMPLATE);
         ms.Writer.WriteShort(id);
@@ -916,7 +923,11 @@ public sealed partial class Service : IService
         if (template.MobTemplateId == 70 || template.MobTemplateId >= 80)
         {
             int mobTemplateId = template.MobTemplateId;
-            byte[] raw = ReadResourceFile(Path.Combine("data", "mob", $"x{zoom}", mobTemplateId.ToString()));
+            byte[] raw = ReadGameDataFile(Path.Combine("mob", $"x{zoom}", mobTemplateId.ToString()));
+            if (raw.Length == 0)
+            {
+                raw = ReadResourceFile(Path.Combine("data", "mob", $"x{zoom}", mobTemplateId.ToString()));
+            }
             if (raw.Length == 0) return;
             using var ms = new Message(11);
             ms.Writer.WriteByte((byte)mobTemplateId);
@@ -925,18 +936,46 @@ public sealed partial class Service : IService
             SendMessage(ms);
             return;
         }
-        // Quái thường: dữ liệu khung hình và ảnh đóng gói trong bảng nr_mob_template
+        if (template.Data.Length == 0 || template.Images.Count == 0)
+        {
+            template.BuildTemplateData();
+        }
+        if (template.Data.Length == 0) return;
+        byte[] image = ReadResourceFile(Path.Combine("image", zoom.ToString(), "mob", $"{template.MobTemplateId}.png"));
+        if (image.Length == 0) return;
+        using (var ms = new Message(11))
+        {
+            var writer = ms.Writer;
+            writer.WriteByte(template.MobTemplateId);
+            writer.WriteByte(template.New1);
+            writer.WriteInt(template.Data.Length);
+            writer.Write(template.Data);
+            writer.WriteInt(image.Length);
+            writer.Write(image);
+            if (template.DataBoss is { Length: > 0 })
+            {
+                writer.WriteByte(1);
+                writer.Write(template.DataBoss);
+            }
+            else
+            {
+                writer.WriteByte(0);
+            }
+            writer.Flush();
+            SendMessage(ms);
+        }
     }
 
     public void GetImgByName(string name)
     {
         if (_session is null) return;
         int zoom = _session.ResourceZoomLevel;
-        byte[] data = ReadResourceFile(Path.Combine("image", zoom.ToString(), "imgbyname", $"{Utils.Utils.CutPng(name)}.png"));
+        string fileName = Utils.Utils.CutPng(name);
+        byte[] data = ReadResourceFile(Path.Combine("image", zoom.ToString(), "imgbyname", $"{fileName}.png"));
         if (data.Length == 0) return;
         using var ms = new Message(Command.GET_IMG_BY_NAME);
-        ms.Writer.WriteUTF(Utils.Utils.CutPng(name));
-        ms.Writer.WriteByte(0);
+        ms.Writer.WriteUTF(fileName);
+        ms.Writer.WriteByte((byte)GetImgByNameFrame(fileName));
         ms.Writer.WriteInt(data.Length);
         ms.Writer.Write(data);
         ms.Writer.Flush();
@@ -1093,9 +1132,40 @@ public sealed partial class Service : IService
         return ms;
     }
 
+    private static sbyte GetImgByNameFrame(string name)
+    {
+        if (ImgByNameFrames.TryGetValue(name, out sbyte cached))
+        {
+            return cached;
+        }
+        sbyte frame = 0;
+        try
+        {
+            var row = Database.Database.QueryFirst(
+                "SELECT `n_frame` FROM `nr_image_by_name` WHERE `filename` = @filename LIMIT 1",
+                Database.Database.Param("@filename", name + ".png"));
+            if (row?.GetValueOrDefault("n_frame") is { } value)
+            {
+                frame = Convert.ToSByte(value);
+            }
+        }
+        catch (Exception ex)
+        {
+            Utils.Log.Error("Service.GetImgByNameFrame", ex);
+        }
+        ImgByNameFrames[name] = frame;
+        return frame;
+    }
+
     private static byte[] ReadResourceFile(string relativePath)
     {
         string path = Path.Combine(ServerPaths.ResourcesDirectory, relativePath);
+        return File.Exists(path) ? File.ReadAllBytes(path) : Array.Empty<byte>();
+    }
+
+    private static byte[] ReadGameDataFile(string relativePath)
+    {
+        string path = Path.Combine(ServerPaths.GameDataDirectory, relativePath);
         return File.Exists(path) ? File.ReadAllBytes(path) : Array.Empty<byte>();
     }
 }

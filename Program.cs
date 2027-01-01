@@ -85,7 +85,7 @@ internal static class Program
                 {
                     case "help":
                     case "?":
-                        Console.WriteLine("Lệnh: help | online | ping | save | reloadmaps | chat <nội dung> | big <nội dung> | confirm | stop");
+                        Console.WriteLine("Lệnh: help | online | ping | test | save | reloadmaps | chat <nội dung> | big <nội dung> | confirm | sendtele | stop");
                         break;
                     case "reloadmaps":
                         if (ServerData.Current is null)
@@ -142,6 +142,10 @@ internal static class Program
                     case "confirm":
                         SessionManager.SendConfirmToAll();
                         Console.WriteLine("Đã gửi xác nhận phiên.");
+                        break;
+                    case "sendtele":
+                        TelegramNotifier.SendCcuInBackground();
+                        Console.WriteLine("Đang gửi thông báo CCU tới Telegram.");
                         break;
                     case "stop":
                     case "exit":

@@ -11,6 +11,7 @@
 
 using NgocRongHoanKy.Constants;
 using NgocRongHoanKy.Game.Achievements;
+using NgocRongHoanKy.Game.Events;
 using NgocRongHoanKy.Game.Extras;
 using NgocRongHoanKy.Game.Players;
 using NgocRongHoanKy.Game.Social;
@@ -92,6 +93,11 @@ public static partial class ItemUseService
         if (templateId >= 2046 && templateId <= 2060)
         {
             UseMts(player, item);
+            return;
+        }
+        if (Tet2025EventService.UseItem(player, item))
+        {
+            player.RemoveItem(item.IndexUI, 1);
             return;
         }
         UseItemTop(player, item);
@@ -1236,6 +1242,14 @@ public static partial class ItemUseService
             return;
         }
 
+        var list = BuildDefaultMapTransport(player);
+        player.ListMapTransport = list;
+        player.TransportCmd = 0;
+        player.Service.MapTransport(list.Select(x => (x.Name, x.Planet)).ToList());
+    }
+
+    internal static List<MapTransportInfo> BuildDefaultMapTransport(Player player)
+    {
         var list = new List<MapTransportInfo>();
         int mapId = player.MapId;
         void AddIf(int target, string name, string planet)
@@ -1289,10 +1303,7 @@ public static partial class ItemUseService
         AddIf(79, "Núi khỉ đỏ", "Fide");
         AddIf(84, "Siêu Thị", "Xay da");
         AddIf(154, "Hành tinh Bill", "Hành tinh Bill");
-
-        player.ListMapTransport = list;
-        player.TransportCmd = 0;
-        player.Service.MapTransport(list.Select(x => (x.Name, x.Planet)).ToList());
+        return list;
     }
 
     private static void ShowCuoiMenu(Player player, string titleTd, string titleNm, string titleXd, int star)

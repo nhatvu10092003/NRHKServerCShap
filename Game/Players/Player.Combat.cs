@@ -2711,6 +2711,10 @@ public sealed partial class Player
                 break;
             }
         }
+        if (TaskMain is not null && TaskMain.Id == 0 && TaskMain.Index == 3)
+        {
+            TaskNext();
+        }
         Service.SetItemBag();
         Service.SetItemBox();
     }

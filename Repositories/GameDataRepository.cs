@@ -396,6 +396,7 @@ public sealed class GameDataRepository
                     // Bỏ qua mẫu quái lỗi
                 }
             }
+            mob.BuildTemplateData();
             result.Add(mob);
         }
         var byId = new Dictionary<byte, MobTemplate>();

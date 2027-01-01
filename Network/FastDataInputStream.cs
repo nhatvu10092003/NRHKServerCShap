@@ -27,6 +27,10 @@ public sealed class FastDataInputStream : IDisposable
 
     public int Available => (int)Math.Max(0, _input.Length - _input.Position);
 
+    public long SavePosition() => _input.Position;
+
+    public void RestorePosition(long position) => _input.Position = position;
+
     public byte ReadByte()
     {
         int value = _input.ReadByte();

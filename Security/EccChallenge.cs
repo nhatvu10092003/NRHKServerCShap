@@ -15,7 +15,7 @@ using NgocRongHoanKy.Network;
 
 namespace NgocRongHoanKy.Security;
 
-public static class EccChallenge
+public sealed class EccChallenge
 {
     private static readonly BigInteger P = ParseHex("FFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF");
     private static readonly BigInteger A = ParseHex("FFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFC");
@@ -26,7 +26,7 @@ public static class EccChallenge
     private static BigInteger ParseHex(string hex) =>
         BigInteger.Parse("0" + hex, NumberStyles.AllowHexSpecifier);
 
-    private readonly record struct Point(BigInteger X, BigInteger Y, bool Infinity);
+    public readonly record struct Point(BigInteger X, BigInteger Y, bool Infinity);
 
     private static Point Add(Point left, Point right)
     {
@@ -63,10 +63,10 @@ public static class EccChallenge
         return BigInteger.ModPow(normalized, P - 2, P);
     }
 
-    private static Point MultiplyByGenerator(BigInteger scalar)
+    private static Point Multiply(Point point, BigInteger scalar)
     {
         Point result = new(BigInteger.Zero, BigInteger.Zero, true);
-        Point addend = new(Gx, Gy, false);
+        Point addend = point;
         BigInteger k = scalar;
         while (k > 0)
         {
@@ -78,6 +78,40 @@ public static class EccChallenge
             k >>= 1;
         }
         return result;
+    }
+
+    private static Point MultiplyByGenerator(BigInteger scalar) =>
+        Multiply(new Point(Gx, Gy, false), scalar);
+
+    public static bool IsOnCurve(Point point)
+    {
+        if (point.Infinity || point.X < 0 || point.X >= P || point.Y < 0 || point.Y >= P)
+        {
+            return false;
+        }
+        BigInteger left = (point.Y * point.Y) % P;
+        BigInteger right = ((point.X * point.X % P * point.X + A * point.X + B) % P + P) % P;
+        return left == right;
+    }
+
+    private readonly BigInteger _secret;
+
+    public Point ChallengePoint { get; }
+
+    public EccChallenge()
+    {
+        _secret = RandomScalar();
+        ChallengePoint = MultiplyByGenerator(_secret);
+    }
+
+    public bool Verify(Point r, Point s)
+    {
+        if (!IsOnCurve(r) || !IsOnCurve(s))
+        {
+            return false;
+        }
+        Point expected = Multiply(r, _secret);
+        return !expected.Infinity && expected.X == s.X && expected.Y == s.Y;
     }
 
     private static BigInteger RandomScalar()
@@ -100,15 +134,14 @@ public static class EccChallenge
         writer.Write(bytes, 0, bytes.Length);
     }
 
-    public static void WriteChallenge(FastDataOutputStream writer)
+    public void WriteChallenge(FastDataOutputStream writer)
     {
-        Point challenge = MultiplyByGenerator(RandomScalar());
         WriteBigInt(writer, P);
         WriteBigInt(writer, A);
         WriteBigInt(writer, B);
         WriteBigInt(writer, Gx);
         WriteBigInt(writer, Gy);
-        WriteBigInt(writer, challenge.X);
-        WriteBigInt(writer, challenge.Y);
+        WriteBigInt(writer, ChallengePoint.X);
+        WriteBigInt(writer, ChallengePoint.Y);
     }
 }

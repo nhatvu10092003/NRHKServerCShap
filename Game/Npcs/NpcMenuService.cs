@@ -12,6 +12,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using NgocRongHoanKy.Constants;
 using NgocRongHoanKy.Game.Combining;
+using NgocRongHoanKy.Game.Events;
 using NgocRongHoanKy.Game.Combat;
 using NgocRongHoanKy.Game.Extras;
 using NgocRongHoanKy.Game.Items;
@@ -1058,6 +1059,33 @@ public static class NpcMenuService
             case 586:
                 player.TeleportToMap(MapNames.DAI_HOI_VO_THUAT_2, player.X, (short)Math.Max(0, player.Y - 24));
                 break;
+            case 1139:
+                Tet2025EventService.DoiHopQua(player);
+                break;
+            case 1140:
+                Confirm(player, (short)npcTemplateId,
+                    "Vòng quay tết 2025 \n Giá quay là 1 thỏi vàng 1 lượt\nBạn có thể nhận được các vật phẩm may mắn khi quay",
+                    avatar,
+                    (1141, "Quay 1 lượt", null),
+                    (1142, "Quay 10 lượt", null),
+                    (1143, "Quay 25 lượt", null),
+                    (1144, "Quay 50 lượt", null));
+                break;
+            case 1141:
+                Tet2025EventService.VongQuayStart(player, 1);
+                break;
+            case 1142:
+                Tet2025EventService.VongQuayStart(player, 10);
+                break;
+            case 1143:
+                Tet2025EventService.VongQuayStart(player, 25);
+                break;
+            case 1144:
+                Tet2025EventService.VongQuayStart(player, 50);
+                break;
+            case 1145:
+                DaNangCapEventService.Exchange(player);
+                break;
             case 1146:
                 TopService.Show(player, TopType.DhvtSieuHang);
                 break;
@@ -1085,6 +1113,15 @@ public static class NpcMenuService
             case 1148:
             case 1149:
                 TopService.Show(player, TopType.DhvtSieuHang);
+                break;
+            case 1152:
+                TamThangBaEventService.ChangeItem(player, 1);
+                break;
+            case 1153:
+                TamThangBaEventService.ChangeItem(player, 2);
+                break;
+            case 1155:
+                TamThangBaEventService.ChangeItem(player, 3);
                 break;
             case CommandMenu.OSIN_CHECKIN:
                 OsinCheckInService.CheckIn(player);

@@ -95,13 +95,13 @@ public sealed class ServerSection
     public int VoicePort { get; set; } = 14446;
     public bool Redirect { get; set; }
     public int Backlog { get; set; } = 10000;
-    public int MaxSessionsPerIp { get; set; } = 5;
-    public string WhitelistIp { get; set; } = "222.252.0.116";
+    public int MaxSessionsPerIp { get; set; } = 50;
+    public string WhitelistIp { get; set; } = string.Empty;
     public long AutoSaveDelayMs { get; set; } = 300000;
     public int PingIntervalMs { get; set; } = 600000;
     public int TimeoutMs { get; set; } = 600000;
     public int HeartbeatIntervalSeconds { get; set; } = 5;
-    public int SendQueueLimit { get; set; } = 2048;
+    public int SendQueueLimit { get; set; } = 4096;
     public int SendBatchWindowMs { get; set; } = 2;
     public int SendBatchMaxMessages { get; set; } = 50;
 }
@@ -164,8 +164,8 @@ public sealed class GameSection
     public byte ItemVersion { get; set; } = 1;
     public byte MapVersion { get; set; } = 4;
     public byte SkillVersion { get; set; } = 1;
-    public string DisplayServerVersion { get; set; } = "0.0.7";
-    public string WebsiteUrl { get; set; } = "sieusaongocrong.com";
+    public string DisplayServerVersion { get; set; } = "nv_1.0.0-beta";
+    public string WebsiteUrl { get; set; } = "nrhk.nvstudio.site";
     public string Slogan { get; set; } = "Chào mừng bạn đến với Ngọc Rồng Hoàn Ký";
     public string Abbreviation { get; set; } = "NRHK";
     public FeatureFlags Features { get; set; } = new();

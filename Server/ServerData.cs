@@ -607,7 +607,10 @@ public sealed class ServerData
             string backgroundFolder = Config.Game.Features.ModeMapNoel
                 ? "background_noel"
                 : Config.Game.Features.ModeMapTet ? "background_newyear" : "background";
-            BackgroundVersions[zoom - 1] = BuildFileSizeVersion(Path.Combine(imageRoot, zoom.ToString(), backgroundFolder), string.Empty);
+            BackgroundVersions[zoom - 1] = BuildMergedFileSizeVersion(
+                Path.Combine(imageRoot, zoom.ToString(), backgroundFolder),
+                Path.Combine(imageRoot, zoom.ToString(), "background"),
+                string.Empty);
             string dataFolder = Path.Combine(ServerPaths.ResourcesDirectory, "data", zoom.ToString());
             ResVersions[zoom - 1] = (int)GetFolderSize(dataFolder);
         }
@@ -619,12 +622,25 @@ public sealed class ServerData
 
     private static byte[] BuildFileSizeVersion(string folder, string prefix)
     {
+        var entries = new Dictionary<int, string>();
+        CollectFileSizeEntries(entries, folder, prefix);
+        return PackFileSizeEntries(entries);
+    }
+
+    private static byte[] BuildMergedFileSizeVersion(string primaryFolder, string fallbackFolder, string prefix)
+    {
+        var entries = new Dictionary<int, string>();
+        CollectFileSizeEntries(entries, fallbackFolder, prefix);
+        CollectFileSizeEntries(entries, primaryFolder, prefix);
+        return PackFileSizeEntries(entries);
+    }
+
+    private static void CollectFileSizeEntries(Dictionary<int, string> entries, string folder, string prefix)
+    {
         if (!Directory.Exists(folder))
         {
-            return Array.Empty<byte>();
+            return;
         }
-        var entries = new List<(int Id, string Path)>();
-        int max = 0;
         foreach (var file in Directory.GetFiles(folder, "*.png"))
         {
             string name = Path.GetFileNameWithoutExtension(file);
@@ -632,20 +648,24 @@ public sealed class ServerData
             {
                 name = name[prefix.Length..];
             }
-            if (!int.TryParse(name, out int id))
+            if (int.TryParse(name, out int id))
             {
-                continue;
-            }
-            entries.Add((id, file));
-            if (id > max)
-            {
-                max = id;
+                entries[id] = file;
             }
         }
+    }
+
+    private static byte[] PackFileSizeEntries(Dictionary<int, string> entries)
+    {
+        if (entries.Count == 0)
+        {
+            return Array.Empty<byte>();
+        }
+        int max = entries.Keys.Max();
         var version = new byte[max + 1];
         foreach (var entry in entries)
         {
-            version[entry.Id] = (byte)(new FileInfo(entry.Path).Length % 127);
+            version[entry.Key] = (byte)(new FileInfo(entry.Value).Length % 127);
         }
         return version;
     }

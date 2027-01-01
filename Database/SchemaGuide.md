@@ -8,7 +8,7 @@
 
 - Dump nguồn: **99 bảng**, schema **`nrobaby`**, MySQL/MariaDB **10.4.32**, charset **utf8mb4**, **35.587 dòng** dữ liệu (mọi `INSERT` đều đơn dòng).
 - Dump nguồn **giống hệt từng byte** với `Data\Database\ssnr_1.11.2026.sql` (cùng SHA-1 `9930efbc20e29bb227d89e77284dad60c423ed6a`, 5.004.912 bytes).
-- `Config\database.json` đang trỏ schema `buixuannghia_occac`. Nếu import dump này thì **khuyến nghị đổi `database` thành `nrobaby`** (chỉ khuyến nghị, tài liệu này không sửa config). Kết nối: host `localhost`, port `3306`, charset `utf8mb4`; user/password do người vận hành tự cấu hình (không ghi vào tài liệu).
+- `Config\database.json` hiện trỏ schema `ngocrong`. Dump nguồn xuất từ schema `nrobaby` nhưng không chứa `CREATE DATABASE`; có thể import vào schema `ngocrong` (hoặc đổi `database` trong `Config\database.json` cho khớp tên schema đã import). Kết nối: host `localhost`, port `3306`, charset `utf8mb4`; user/password do người vận hành tự cấu hình (không ghi vào tài liệu).
 - Code C# hiện tại (`Repositories\*.cs`, `Models\*.cs`) **không thiếu bảng/cột nào** so với dump, nhưng có 1 lỗi đọc cột không tồn tại trong `Network\Service.cs` (`nr_effect_data.data`).
 - Bản Java tham chiếu có 1 bảng không tồn tại trong dump: **`nr_dhvt_sieu_hang_reward`** (cùng 1 chỗ viết sai hoa/thường `nr_infoClient`).
 
@@ -37,14 +37,14 @@
 |---|---|
 | Host | `localhost` |
 | Port | `3306` |
-| Database / schema | `nrobaby` (nếu import dump này) |
+| Database / schema | `ngocrong` (schema đích trong `Config\database.json`; dump nguồn xuất từ `nrobaby`) |
 | Charset | `utf8mb4` |
 | User / Password | Do người vận hành cấu hình trong `Config\database.json` — **không lưu trong tài liệu** |
 
-- `Config\database.json` hiện đặt `"database": "buixuannghia_occac"` (cùng host `localhost`, port `3306`, charset `utf8mb4`).
-  **Khuyến nghị:** khi import `D:\NRO\Database Cua TraiDep.sql` (hoặc file tương đương `Data\Database\ssnr_1.11.2026.sql`) vào server MySQL, tạo schema `nrobaby` với `utf8mb4` rồi đổi `database` trong `Config\database.json` thành `nrobaby`. Không cần đổi gì khác; chuỗi kết nối được dựng bởi `ServerConfig.DatabaseSection.BuildConnectionString()` trong `Server\ServerConfig.cs` (dạng `Server=...;Port=...;Database=...;User ID=...;Password=...;CharSet=utf8mb4;SslMode=Preferred;AllowUserVariables=true;Pooling=true;...`).
+- `Config\database.json` hiện đặt `"database": "ngocrong"` (cùng host `localhost`, port `3306`, charset `utf8mb4`).
+  **Khuyến nghị:** khi import `D:\NRO\Database Cua TraiDep.sql` (hoặc file tương đương `Data\Database\ssnr_1.11.2026.sql`) vào server MySQL, tạo schema `ngocrong` với `utf8mb4` rồi import vào đó (hoặc đổi `database` trong `Config\database.json` cho khớp schema đã import). Không cần đổi gì khác; chuỗi kết nối được dựng bởi `ServerConfig.DatabaseSection.BuildConnectionString()` trong `Server\ServerConfig.cs` (dạng `Server=...;Port=...;Database=...;User ID=...;Password=...;CharSet=utf8mb4;SslMode=Preferred;AllowUserVariables=true;Pooling=true;...`).
 - `Data\Database\ssnr_1.11.2026.sql` trong repo **chính là** dump này (trùng SHA-1), nên có thể import file trong repo thay cho file ngoài ổ đĩa.
-- Dump không tạo database (`CREATE DATABASE` không có trong file) — cần tạo schema `nrobaby` trước khi import.
+- Dump không tạo database (`CREATE DATABASE` không có trong file) — cần tạo schema `ngocrong` trước khi import.
 - Dump có `SET FOREIGN_KEY_CHECKS = 0;` và không khai báo khóa ngoại (FK) nào; quan hệ giữa các bảng là quy ước ở tầng code.
 
 > **Cảnh báo hoa/thường tên bảng:** bảng thật là `nr_infoclient` (chữ thường). Trên Windows MySQL thường không phân biệt hoa/thường tên bảng nên câu lệnh dùng `nr_infoClient` vẫn chạy; trên Linux (`lower_case_table_names=0`) sẽ báo lỗi "table doesn't exist". Trong C# luôn dùng đúng `nr_infoclient`.
@@ -664,7 +664,7 @@ public static class Database
 Quy tắc sử dụng:
 - Placeholder tham số là **`@tên`** (không dùng `?`). Tạo tham số bằng `Database.Database.Param("@name", value)`; tên trong `Param` phải trùng placeholder kể cả dấu `@`.
 - Đọc dòng: `row.GetValueOrDefault("col")` (trả `null` nếu không có cột/`DBNull`), sau đó ép kiểu bằng helper trong `NgocRongHoanKy.Models.UserData`: `ToInt`, `ToLong`, `ToByte`, `ToBool`, `ToStr`, `ToDateTime` (internal — dùng được trong cùng assembly; nếu ở namespace khác chỉ cần `using NgocRongHoanKy.Models;` là truy cập được vì `internal` trong cùng project).
-- Chuỗi kết nối: `Server=host;Port=3306;Database=nrobaby;User ID=…;Password=…;CharSet=utf8mb4;SslMode=Preferred;AllowUserVariables=true;Pooling=true;MinimumPoolSize=32;MaximumPoolSize=128;ConnectionTimeout=30;ConnectionIdleTimeout=600;ConnectionLifeTime=1800;` (dựng tự động bởi `ServerConfig.BuildConnectionString()`; `Config\database.json` cần đổi `"database"` thành `"nrobaby"` — khuyến nghị).
+- Chuỗi kết nối: `Server=host;Port=3306;Database=ngocrong;User ID=…;Password=…;CharSet=utf8mb4;SslMode=Preferred;AllowUserVariables=true;Pooling=true;MinimumPoolSize=32;MaximumPoolSize=128;ConnectionTimeout=30;ConnectionIdleTimeout=600;ConnectionLifeTime=1800;` (dựng tự động bởi `ServerConfig.BuildConnectionString()`; `Config\database.json` hiện dùng `"database": "ngocrong"`).
 - `Query`/`Execute` mở và đóng connection cho **từng lệnh** (dựa vào connection pool) — đừng gọi trong vòng lặp dày đặc nếu không cần; với đọc bảng tĩnh hãy cache vào bộ nhớ như `GameDataRepository`.
 - `ExecuteInsert` trả `LastInsertedId` (`command.LastInsertedId`) — dùng cho `nr_player`, `nr_clan`, `nr_clan_member`, `nr_history_trade`.
 - Muốn dùng transaction: `using var conn = Database.Database.OpenConnection(); using var tx = conn.BeginTransaction();` rồi tự tạo `MySqlCommand` gắn `conn` + `tx`.
@@ -843,12 +843,12 @@ if (doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Array) { /* ... 
 
 | Hạng mục | Hiện tại (`Config\database.json`) | Khuyến nghị khi dùng dump này |
 |---|---|---|
-| `database` | `buixuannghia_occac` | **`nrobaby`** |
+| `database` | `ngocrong` | tên schema đã tạo khi import |
 | `host` / `port` / `charset` | `localhost` / `3306` / `utf8mb4` | Giữ nguyên |
 | `user` / `password` | (do người vận hành cấu hình) | Giữ nguyên của môi trường triển khai; không ghi vào tài liệu/tài liệu nội bộ |
 | Pool | min 32 / max 128 | Giữ nguyên |
 
-Sau khi import dump vào schema `nrobaby`, chỉ cần đổi duy nhất trường `"database"` trong `Config\database.json` (và khởi động lại server). Tài liệu này không chỉnh sửa bất kỳ file cấu hình nào.
+Sau khi import dump vào schema `ngocrong` (hoặc schema tự chọn), đảm bảo `"database"` trong `Config\database.json` khớp tên schema rồi khởi động lại server.
 
 ---
 

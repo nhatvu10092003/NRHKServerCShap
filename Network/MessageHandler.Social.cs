@@ -114,7 +114,6 @@ public sealed partial class MessageHandler
                     ClanService.HandleClanInfo(player);
                     break;
                 case Command.CLAN_UPDATE:
-                case Command.SAVE_RMS:
                 case Command.CLIENT_OK:
                     // Các lệnh chỉ gửi từ máy chủ hoặc đã tắt ở phía máy khách
                     break;
@@ -163,7 +162,6 @@ public sealed partial class MessageHandler
             case Command.CREATE_CLAN:
             case Command.CLAN_UPDATE:
             case Command.CLAN_INFO:
-            case Command.SAVE_RMS:
             case Command.CLIENT_OK:
                 return true;
             default:

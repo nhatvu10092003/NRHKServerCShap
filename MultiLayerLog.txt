@@ -1,0 +1,4 @@
+[2027-01-01T06:37:40.4086975Z] sendChallenge: id=32254e84-f59d-40db-87c3-cc6df855fdbd, ts=1798785146944
+[2027-01-01T06:37:40.4133946Z] sendChallenge: done in 0ms
+[2027-01-01T06:37:40.6268253Z] handleResponse: recv for id=32254e84-f59d-40db-87c3-cc6df855fdbd
+[2027-01-01T06:37:40.6309828Z] verifyResult: success=True, msg=All layers verified successfully, time=0ms

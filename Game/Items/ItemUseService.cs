@@ -9,6 +9,7 @@
 // ============================================================================
 
 using NgocRongHoanKy.Constants;
+using NgocRongHoanKy.Game.Events;
 using NgocRongHoanKy.Game.Minigames;
 using NgocRongHoanKy.Game.Players;
 using NgocRongHoanKy.Game.Skills;
@@ -255,6 +256,14 @@ public static partial class ItemUseService
 
         if (type == 0)
         {
+            if (TamThangBaEventService.UseItem(player, item))
+            {
+                return;
+            }
+            if (SummerBeachEventService.UseItem(player, item))
+            {
+                return;
+            }
             if (NuocMiaEventService.UseItem(player, item))
             {
                 return;

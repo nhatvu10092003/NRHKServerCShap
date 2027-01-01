@@ -731,6 +731,7 @@ public sealed partial class Player
         service.SetItemBag();
         service.SetTask();
         service.GameInfo();
+        service.SetTileSet();
         service.SendMapRuntimeInfo();
         if (Shortcut is not null && Shortcut.Length >= 10 && Shortcut.Any(s => s != -1))
         {
@@ -749,7 +750,6 @@ public sealed partial class Player
         service.UpdateMap();
         service.UpdateItem(100);
         service.UpdateData();
-        service.SetTileSet();
         NgocRongHoanKy.Game.Social.ClanService.ReceivePendingItems(this);
         if (IsHuman)
         {

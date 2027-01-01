@@ -5,7 +5,14 @@
                  Điện thoại: 0348253995
                  Email: nhatvu.nvstudio@gmail.com
 ==============================================================
-[20:49:19] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
-[20:49:20] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
-[20:49:20] [INFO] Ngọc Rồng Sao Đen sẽ mở lúc 20:00 31/12/2026
-[20:49:20] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản nv_1.0.0-beta).
+[13:32:26] [INFO] Cấu hình ma trận: PC MOD=4294967291, Mobile MOD=4294967291
+[13:32:26] [OK] Máy chủ TCP đang lắng nghe tại 0.0.0.0:14445
+[13:32:26] [INFO] Ngọc Rồng Sao Đen sẽ mở lúc 20:00 01/01/2027
+[13:32:26] [OK] Ngọc Rồng Hoàn Ký đã khởi động (phiên bản nv_1.0.0-beta).
+[13:32:29] [INFO] MultiLayer challenge sẵn sàng
+[13:37:26] [INFO] Đang lưu dữ liệu toàn bộ người chơi...
+[13:37:40] [INFO] MultiLayer challenge sent in 0ms
+[13:37:40] [INFO] MultiLayer verified in 0ms. Success: True
+[13:37:43] [INFO] Session 1 ECC verify: OK
+[13:38:33] [INFO] Session 2 ECC verify: OK
+[13:42:26] [INFO] Đang lưu dữ liệu toàn bộ người chơi...

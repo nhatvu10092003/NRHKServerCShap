@@ -13,7 +13,7 @@
     "pingIntervalMs": 600000,
     "timeoutMs": 600000,
     "heartbeatIntervalSeconds": 5,
-    "sendQueueLimit": 2048,
+    "sendQueueLimit": 4096,
     "sendBatchWindowMs": 2,
     "sendBatchMaxMessages": 50
   },

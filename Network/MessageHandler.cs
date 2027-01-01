@@ -60,6 +60,10 @@ public sealed partial class MessageHandler : IMessageHandler
         {
             switch (command)
             {
+                case Command.MULTI_LAYER_CHALLENGE:
+                case Command.MULTI_LAYER_RESPONSE:
+                    Security.MultiLayerMessageHandler.HandleMessage(_session, message);
+                    break;
                 case Command.SUB_COMMAND:
                     HandleSubCommand(message);
                     break;

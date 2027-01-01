@@ -112,6 +112,11 @@ public sealed class DragonBallServer
         }
         GameServer = new GameServer(Config);
         GameServer.Start();
+        if (Config.Security.MultiLayerCrypto.Enabled)
+        {
+            MultiLayerCryptoSystem.BeginInitialize();
+        }
+        TelegramNotifier.Start(Config);
         StartedAt = DateTime.Now;
         IsRunning = true;
 
@@ -138,6 +143,7 @@ public sealed class DragonBallServer
         _slowTopTimer?.Dispose();
         _whisRewardTimer?.Dispose();
         _dhvtResetTimer?.Dispose();
+        TelegramNotifier.Stop();
         BlackDragonBallExpansion.Stop();
         NgocRongHoanKy.Game.Extras.BabidiService.Stop();
         try

@@ -16,6 +16,7 @@ public sealed class Message : IDisposable
     private readonly FastDataOutputStream _writer;
     private MemoryStream? _readBuffer;
     private FastDataInputStream? _reader;
+    private byte[]? _outboundPayload;
 
     public byte Command { get; set; }
 
@@ -44,7 +45,14 @@ public sealed class Message : IDisposable
 
     public FastDataOutputStream Writer => _writer;
 
-    public byte[] GetData() => _writeBuffer.ToArray();
+    public byte[] GetData() => _outboundPayload ?? _writeBuffer.ToArray();
+
+    public static Message FromOutboundPayload(byte command, byte[] payload)
+    {
+        var message = new Message(command);
+        message._outboundPayload = payload;
+        return message;
+    }
 
     public void Cleanup()
     {

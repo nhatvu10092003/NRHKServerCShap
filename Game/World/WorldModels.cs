@@ -11,6 +11,7 @@
 using System.Text.Json.Serialization;
 using NgocRongHoanKy.Constants;
 using NgocRongHoanKy.Game.Items;
+using NgocRongHoanKy.Network;
 using NgocRongHoanKy.Server;
 
 namespace NgocRongHoanKy.Game.World;
@@ -378,6 +379,78 @@ public sealed class MobTemplate
     public List<Frame> Frames { get; set; } = new();
     public short[] Run { get; set; } = Array.Empty<short>();
     public sbyte[][] FrameBoss { get; set; } = Array.Empty<sbyte[]>();
+    public byte[] Data { get; private set; } = Array.Empty<byte>();
+    public byte[]? DataBoss { get; private set; }
+
+    public void BuildTemplateData()
+    {
+        if (Images.Count == 0)
+        {
+            return;
+        }
+        using (var stream = new MemoryStream())
+        {
+            using (var writer = new FastDataOutputStream(stream, leaveOpen: true))
+            {
+                writer.WriteByte(Images.Count);
+                foreach (var image in Images)
+                {
+                    writer.WriteByte(image.Id);
+                    if (New1 == 0 || New1 == 1)
+                    {
+                        writer.WriteByte(image.X);
+                        writer.WriteByte(image.Y);
+                    }
+                    else
+                    {
+                        writer.WriteShort(image.X);
+                        writer.WriteShort(image.Y);
+                    }
+                    writer.WriteByte(image.W);
+                    writer.WriteByte(image.H);
+                }
+                writer.WriteShort(Frames.Count);
+                foreach (var frame in Frames)
+                {
+                    int count = Math.Min(frame.Dx.Length, Math.Min(frame.Dy.Length, frame.IdImg.Length));
+                    writer.WriteByte(count);
+                    for (int i = 0; i < count; i++)
+                    {
+                        writer.WriteShort(frame.Dx[i]);
+                        writer.WriteShort(frame.Dy[i]);
+                        writer.WriteByte(frame.IdImg[i]);
+                    }
+                }
+                writer.WriteShort(Run.Length);
+                foreach (short value in Run)
+                {
+                    writer.WriteShort(value);
+                }
+                writer.Flush();
+            }
+            Data = stream.ToArray();
+        }
+        if (FrameBoss.Length == 0)
+        {
+            DataBoss = null;
+            return;
+        }
+        using var bossStream = new MemoryStream();
+        using (var bossWriter = new FastDataOutputStream(bossStream, leaveOpen: true))
+        {
+            bossWriter.WriteByte(FrameBoss.Length);
+            foreach (var frame in FrameBoss)
+            {
+                bossWriter.WriteByte(frame.Length);
+                foreach (sbyte value in frame)
+                {
+                    bossWriter.WriteByte(value);
+                }
+            }
+            bossWriter.Flush();
+        }
+        DataBoss = bossStream.ToArray();
+    }
 }
 
 public sealed class NpcTemplate

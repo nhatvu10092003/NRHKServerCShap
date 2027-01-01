@@ -9,6 +9,7 @@
 // ============================================================================
 
 using System.Collections.Concurrent;
+using System.Numerics;
 using System.Net.Sockets;
 using System.Text;
 using NgocRongHoanKy.Constants;
@@ -32,12 +33,14 @@ public sealed class Session : ISession
     private Task? _collectorTask;
     private Timer? _heartbeatTimer;
     private int _closed;
+    private int _finalized;
 
     private volatile bool _isConnected;
     private volatile bool _isEnter;
     private bool _isClientInfoReady;
     private bool _matrixVerified;
     private long[][]? _matrixChallenge;
+    private Security.EccChallenge? _eccAuth;
     private long _lastReceiveTime;
     private long _lastSendTime;
 
@@ -51,8 +54,8 @@ public sealed class Session : ISession
     public IMessageHandler MessageHandler { get; private set; }
     public IService Service { get; private set; }
 
-    // Zoom tài nguyên theo phiên (client gửi lên khi setClientType), khớp mô hình bản Java/NRO_EXE.
-    public byte ResourceZoomLevel => (byte)Math.Clamp(ZoomLevel, (byte)1, (byte)4);
+    // Gói tài nguyên luôn là x4; ZoomLevel phía client chỉ là mức zoom hiển thị.
+    public byte ResourceZoomLevel => 4;
 
     public byte ZoomLevel { get; private set; }
     public int Width { get; private set; }
@@ -71,8 +74,8 @@ public sealed class Session : ISession
         _client = client;
         _client.NoDelay = true;
         _client.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
-        _client.ReceiveBufferSize = 4096;
-        _client.SendBufferSize = 4096;
+        _client.ReceiveBufferSize = 65536;
+        _client.SendBufferSize = 65536;
         _stream = client.GetStream();
         _input = new FastDataInputStream(_stream, leaveOpen: true);
         _sendQueue = new BlockingCollection<Message>(config.Server.SendQueueLimit);
@@ -106,15 +109,38 @@ public sealed class Session : ISession
         {
             return;
         }
+        byte[] payload;
+        try
+        {
+            payload = message.GetData();
+        }
+        catch (ObjectDisposedException)
+        {
+            return;
+        }
+        var queued = Message.FromOutboundPayload(message.Command, payload);
         _lastSendTime = JavaTime.CurrentTimeMillis();
         if (!_sendQueue.IsAddingCompleted)
         {
-            if (!_sendQueue.TryAdd(message))
+            try
             {
-                Log.Warn($"Hàng đợi gửi đầy, bỏ qua gói lệnh {message.Command}");
-                message.Dispose();
+                if (_sendQueue.TryAdd(queued, 5000, _lifetime.Token))
+                {
+                    return;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+            catch (InvalidOperationException)
+            {
             }
         }
+        Log.Warn($"Hàng đợi gửi đầy hoặc phiên đã đóng, bỏ qua gói lệnh {message.Command}");
+        queued.Dispose();
     }
 
     public void SendMessage(Message message, bool batch)
@@ -235,14 +261,17 @@ public sealed class Session : ISession
 
     public void SendEccChallenge()
     {
+        _eccAuth = new Security.EccChallenge();
         using var ms = new Message(Command.SHOW_ADS);
         var writer = ms.Writer;
-        Security.EccChallenge.WriteChallenge(writer);
+        _eccAuth.WriteChallenge(writer);
         writer.Flush();
         SendMessage(ms);
     }
 
     public bool IsMatrixVerified => _matrixVerified;
+
+    public Security.MultiLayerVerificationResult? MultiLayerResult { get; set; }
 
     public void SendKey()
     {
@@ -328,66 +357,26 @@ public sealed class Session : ISession
 
     public void SetEntered(bool value) => _isEnter = value;
 
-    public async Task DisconnectAsync()
+    private void ShutdownTransport()
     {
-        if (Interlocked.Exchange(ref _closed, 1) == 1)
+        _isConnected = false;
+        _isEnter = false;
+        try { _lifetime.Cancel(); } catch (ObjectDisposedException) { }
+        try { _heartbeatTimer?.Dispose(); } catch (Exception ex) { Log.Error("Session.ShutdownTimer", ex); }
+        try { _sendQueue.CompleteAdding(); } catch (ObjectDisposedException) { }
+        try { _client.Close(); } catch (Exception ex) { Log.Error("Session.ShutdownClient", ex); }
+        try { _input.Dispose(); } catch { }
+        try { _stream.Dispose(); } catch { }
+    }
+
+    private void FinalizeSession()
+    {
+        if (Interlocked.Exchange(ref _finalized, 1) == 1)
         {
             return;
         }
         try
         {
-            _isConnected = false;
-            _isEnter = false;
-            _lifetime.Cancel();
-            _heartbeatTimer?.Dispose();
-            _sendQueue.CompleteAdding();
-            _input.Dispose();
-            _stream.Dispose();
-            _client.Close();
-            if (_collectorTask is not null)
-            {
-                try { await _collectorTask.WaitAsync(TimeSpan.FromSeconds(2)); } catch { }
-            }
-            if (_senderTask is not null)
-            {
-                try { await _senderTask.WaitAsync(TimeSpan.FromSeconds(2)); } catch { }
-            }
-            MessageHandler.OnDisconnected();
-            Player?.Logout();
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Session.Disconnect", ex);
-        }
-        finally
-        {
-            ServerStats.DecrementIp(Ip);
-            SessionManager.RemoveSession(this);
-            if (User is not null)
-            {
-                SessionManager.AddUserLogin(User.Username);
-            }
-        }
-    }
-
-    public void Disconnect()
-    {
-        if (Interlocked.CompareExchange(ref _closed, 1, 0) == 0)
-        {
-            try
-            {
-                _isConnected = false;
-                _isEnter = false;
-                _lifetime.Cancel();
-                _heartbeatTimer?.Dispose();
-                _sendQueue.CompleteAdding();
-                try { _client.Close(); } catch { }
-            }
-            catch (Exception ex)
-            {
-                Log.Error("Session.Disconnect", ex);
-            }
-
             ServerStats.DecrementIp(Ip);
             SessionManager.RemoveSession(this);
             if (User is not null)
@@ -400,6 +389,38 @@ public sealed class Session : ISession
             }
             try { MessageHandler.OnDisconnected(); } catch { }
         }
+        catch (Exception ex)
+        {
+            Log.Error("Session.Finalize", ex);
+        }
+    }
+
+    public async Task DisconnectAsync()
+    {
+        if (Interlocked.Exchange(ref _closed, 1) == 0)
+        {
+            ShutdownTransport();
+        }
+        if (_senderTask is not null)
+        {
+            try { await _senderTask.WaitAsync(TimeSpan.FromSeconds(2)); } catch { }
+        }
+        if (_collectorTask is not null)
+        {
+            try { await _collectorTask.WaitAsync(TimeSpan.FromSeconds(2)); } catch { }
+        }
+        FinalizeSession();
+    }
+
+    public void Disconnect()
+    {
+        if (Interlocked.Exchange(ref _closed, 1) == 1)
+        {
+            FinalizeSession();
+            return;
+        }
+        ShutdownTransport();
+        FinalizeSession();
     }
 
     public void Close() => _ = DisconnectAsync();
@@ -429,8 +450,7 @@ public sealed class Session : ISession
                 }
                 finally
                 {
-                    // Gói tin có thể được đưa vào hàng đợi gửi lô nên chỉ giải phóng bộ đọc.
-                    message.Cleanup();
+                    message.Dispose();
                 }
             }
         }
@@ -440,7 +460,7 @@ public sealed class Session : ISession
         }
         finally
         {
-            await DisconnectAsync();
+            Disconnect();
         }
     }
 
@@ -854,6 +874,27 @@ public sealed class Session : ISession
         {
             return;
         }
+        if (_eccAuth is not null && message.Reader.Available > 16)
+        {
+            long savedPosition = message.Reader.SavePosition();
+            try
+            {
+                var pointR = new Security.EccChallenge.Point(
+                    ReadBigInt(message.Reader), ReadBigInt(message.Reader), false);
+                var pointS = new Security.EccChallenge.Point(
+                    ReadBigInt(message.Reader), ReadBigInt(message.Reader), false);
+                bool eccOk = _eccAuth.Verify(pointR, pointS);
+                Log.Info($"Session {Id} ECC verify: {(eccOk ? "OK" : "FAIL")}");
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"Session {Id} ECC parse: {ex.Message}");
+            }
+            finally
+            {
+                message.Reader.RestorePosition(savedPosition);
+            }
+        }
         int available = message.Reader.Available;
         if (available == sizeof(int))
         {
@@ -894,6 +935,18 @@ public sealed class Session : ISession
                 service.CreateChar();
             }
         }
+    }
+
+    private static BigInteger ReadBigInt(FastDataInputStream reader)
+    {
+        int length = reader.ReadInt();
+        if (length <= 0)
+        {
+            return BigInteger.Zero;
+        }
+        byte[] bytes = new byte[length];
+        reader.ReadFully(bytes);
+        return new BigInteger(bytes, isUnsigned: true, isBigEndian: true);
     }
 
     public bool LoadChar()

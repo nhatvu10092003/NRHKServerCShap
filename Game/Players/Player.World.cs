@@ -104,6 +104,40 @@ public sealed partial class Player
         TaskMain.LastTask = unchecked((int)JavaTime.CurrentTimeMillis());
     }
 
+    /// <summary>Kiểm tra ngưỡng sức mạnh/bang hội để tự chuyển bước nhiệm vụ (khuôn mẫu Player.updateEveryOneSeconds).</summary>
+    public void CheckTaskPowerThresholds()
+    {
+        if (TaskMain is null)
+        {
+            return;
+        }
+        long power = Info.Power;
+        switch (TaskMain.Id)
+        {
+            case 7 when TaskMain.Index == 0 && power >= 16000:
+                TaskNext();
+                break;
+            case 8 when TaskMain.Index == 0 && power >= 40000:
+                TaskNext();
+                break;
+            case 12 when TaskMain.Index == 0 && ClanRef is not null:
+                TaskNext();
+                break;
+            case 14 when TaskMain.Index == 0 && power >= 200000:
+                TaskNext();
+                break;
+            case 15 when TaskMain.Index == 0 && power >= 500000:
+                TaskNext();
+                break;
+            case 20 when TaskMain.Index == 0 && power >= 600000000:
+                TaskNext();
+                break;
+            case 21 when TaskMain.Index == 0 && power >= 2000000000:
+                TaskNext();
+                break;
+        }
+    }
+
     /// <summary>Kiểm tra quyền vào bản đồ theo sức mạnh, nhiệm vụ và tài khoản (khuôn mẫu Player.checkCanEnter).</summary>
     public bool CheckCanEnter(int mapId)
     {
