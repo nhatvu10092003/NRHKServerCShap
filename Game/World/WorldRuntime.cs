@@ -8,6 +8,7 @@
 //            đất, bộ đếm mã, hồi sinh, hết hạn đồ rơi và vòng cập nhật mỗi giây theo khu.
 // ============================================================================
 
+using NgocRongHoanKy.Constants;
 using NgocRongHoanKy.Game.Extras;
 using NgocRongHoanKy.Game.Players;
 using NgocRongHoanKy.Network;
@@ -94,12 +95,27 @@ public sealed partial class Zone
         }
     }
 
+    /// <summary>Dừng bộ đếm giờ của khu vực khi khu vực tạm thời bị gỡ khỏi bản đồ.</summary>
+    public void StopRuntime()
+    {
+        lock (_runtimeSync)
+        {
+            _runtimeTimer?.Dispose();
+            _runtimeTimer = null;
+        }
+    }
+
     /// <summary>Sinh quái theo danh sách MobCoordinate của bản đồ (khuôn mẫu Zone.initial).</summary>
     public void InitialMobs()
     {
         var map = Map;
         if (map is null)
         {
+            return;
+        }
+        if (Treasure is not null)
+        {
+            TreasureService.InitializeMobs(this, Treasure);
             return;
         }
         foreach (var coordinate in map.Mobs)
@@ -157,6 +173,19 @@ public sealed partial class Zone
         foreach (var mob in GetMobsSnapshot())
         {
             if (!mob.IsDead())
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Khu vực có boss (nhân vật bot) đang tồn tại hay không (khuôn mẫu getListChar(TYPE_BOSS)).</summary>
+    public bool HasBoss()
+    {
+        foreach (var player in GetPlayersSnapshot())
+        {
+            if (player.IsBot && !player.IsDeadFlag)
             {
                 return true;
             }
@@ -383,12 +412,13 @@ public sealed partial class Zone
             }
         }
 
-        // Hồi sinh quái đã chết sau 5 giây; khu doanh trại không hồi sinh
+        // Hồi sinh quái đã chết sau 5 giây; khu doanh trại và hang kho báu không hồi sinh
         var respawnReady = new List<MobRuntime>();
         bool isBarrack = Map is not null && Map.IsBarrack();
+        bool noRespawn = isBarrack || IsTreasureZone;
         lock (_runtimeSync)
         {
-            if (!isBarrack)
+            if (!noRespawn)
             {
                 foreach (var mob in _waitForRespawn)
                 {
@@ -441,8 +471,13 @@ public sealed partial class Zone
             player.CheckTaskPowerThresholds();
         }
         MiniDiscipleService.Tick(this, now);
+        DiscipleBotService.Tick(this, now);
         BabidiService.TickZone(this, now);
         BossManager.TickZone(this, now);
+        if (IsTreasureZone && MapId == MapNames.DONG_HAI_TAC)
+        {
+            TreasureService.HandleTrap(this, now);
+        }
     }
 
     /// <summary>Hồi HP/MP định kỳ cho chủ vệ tinh và đồng bang trong bán kính (khuôn mẫu Zone.updateSatellite).</summary>

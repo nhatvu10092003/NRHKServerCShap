@@ -14,7 +14,9 @@ using NgocRongHoanKy.Game.Extras;
 using NgocRongHoanKy.Game.Players;
 using NgocRongHoanKy.Game.Rankings;
 using NgocRongHoanKy.Game.Skills;
+using NgocRongHoanKy.Game.Social;
 using NgocRongHoanKy.Game.World;
+using NgocRongHoanKy.Network;
 using NgocRongHoanKy.Server;
 using NgocRongHoanKy.Utils;
 
@@ -121,26 +123,91 @@ public static class CombatService
             {
                 return;
             }
-            if (p.HasItemTime(ItemTimeNames.DA_MA_THUAT_SELECT4)) exp += Utils.Utils.PercentOf(exp, 100);
-            if (p.HasItemTime(ItemTimeNames.KEM_TRAI_CAY)) exp += Utils.Utils.PercentOf(exp, 100);
-            if (p.HasItemTime(ItemTimeNames.NUOC_MA_THUAT)) exp += Utils.Utils.PercentOf(exp, 100);
-            if (p.HasItemTime(ItemTimeNames.NUOC_GIAI_KHAT)) exp += Utils.Utils.PercentOf(exp, 20);
-            if (p.HasItemTime(ItemTimeNames.BANH_SU_KEM)) exp += Utils.Utils.PercentOf(exp, 30);
-            if (p.HasItemTime(ItemTimeNames.BANH_KEM_CHOCOLATE)) exp += Utils.Utils.PercentOf(exp, 20);
-            if (p.HasItemTime(ItemTimeNames.PHIEU_X2_TNSM)) exp += Utils.Utils.PercentOf(exp, 100);
-            if (p.IsRewardClan(4)) exp += Utils.Utils.PercentOf(exp, 10);
-            if (p.Info.IsRewardTNSMDragonNamek) exp += Utils.Utils.PercentOf(exp, 10);
-            if (p.IsSachDacBiet(0)) exp += Utils.Utils.PercentOf(exp, 100);
-            if (p.IsSachDacBiet(1)) exp += Utils.Utils.PercentOf(exp, 20);
-            if (p.HasItemTime(ItemTimeNames.TOM_CHIEN_GION)) exp *= 2;
-            if (p.HasItemTime(ItemTimeNames.HUYET_THACH)) exp += Utils.Utils.PercentOf(exp, 30);
-            if (p.HasItemTime(ItemTimeNames.KIM_THACH)) exp *= 2;
-            if (p.HasItemTime(ItemTimeNames.NUOC_MIA_XOAI)) exp += Utils.Utils.PercentOf(exp, 30);
-            if (p.HasItemTime(ItemTimeNames.NUOC_MIA_TAC)) exp += Utils.Utils.PercentOf(exp, 100);
-            if (p.HasItemTime(ItemTimeNames.DUI_GA_THOM_NGON)) exp += Utils.Utils.PercentOf(exp, 20);
-            if (p.HasItemTime(ItemTimeNames.MAM_TRAI_CAY)) exp += Utils.Utils.PercentOf(exp, 20);
-            if (p.IsUocThienMenhSuPhu) exp *= 2;
-            if (p.IsUocLocPhat1) exp *= 2;
+            long exp2 = 0;
+            if (p.IsDisciple)
+            {
+                exp2 = exp;
+                if (p.HasItemTime(ItemTimeNames.TRAI_TIM_CHUNG_TAY))
+                {
+                    exp += Utils.Utils.PercentOf(exp, 100);
+                }
+                Player? master = p.Master;
+                if (master is not null)
+                {
+                    if (master.Info.IsRewardTNSMDragonNamek) exp += Utils.Utils.PercentOf(exp, 10);
+                    if (master.IsPhieuX2TNSM) exp += Utils.Utils.PercentOf(exp, 20);
+                    if (master.IsTomChienGion) exp *= 2;
+                    if (master.IsNuocMiaXoai) exp += Utils.Utils.PercentOf(exp, 30);
+                    if (master.IsNuocMiaTac) exp += Utils.Utils.PercentOf(exp, 100);
+                    if (master.IsSachDacBiet(0)) exp += Utils.Utils.PercentOf(exp, 100);
+                    if (master.IsSachDacBiet(1)) exp += Utils.Utils.PercentOf(exp, 20);
+                    if (master.IsXoai) exp += Utils.Utils.PercentOf(exp, 20);
+                    if (master.IsTraiSung) exp += Utils.Utils.PercentOf(exp, 30);
+                    if (master.HasItemTime(ItemTimeNames.KEO_DEO)) exp += Utils.Utils.PercentOf(exp, 30);
+                    if (master.HasItemTime(ItemTimeNames.DA_MA_THUAT_SELECT4)) exp += Utils.Utils.PercentOf(exp, 100);
+                    if (master.HasItemTime(ItemTimeNames.DAU_THAN_KY)) exp += Utils.Utils.PercentOf(exp, 100);
+                    if (master.HasItemTime(ItemTimeNames.NUOC_GIAI_KHAT_)) exp += Utils.Utils.PercentOf(exp, 20);
+                    if (master.HasItemTime(ItemTimeNames.BANH_DEO_THO_NGOC)) exp += Utils.Utils.PercentOf(exp, 30);
+                    if (master.HasItemTime(ItemTimeNames.SAO_VANG)) exp += Utils.Utils.PercentOf(exp, 30);
+                    if (master.HasItemTime(ItemTimeNames.BANH_DEO_HANG_NGA)) exp += Utils.Utils.PercentOf(exp, 100);
+                    if (master.HasItemTime(ItemTimeNames.NU_HOA_SEN)) exp += Utils.Utils.PercentOf(exp, 100);
+                    if (master.HasItemTime(ItemTimeNames.TRA_SEN_TRANG_RAM)) exp += Utils.Utils.PercentOf(exp, 50);
+                    if (master.HasItemTime(ItemTimeNames.TRAI_TIM_CHUNG_TAY)) exp += Utils.Utils.PercentOf(exp, 50);
+                    if (master.IsRewardClan(4)) exp += Utils.Utils.PercentOf(exp, 10);
+                    if (master.IsUocThienMenhDeTu) exp *= 2;
+                    if (master.IsQuaHongDao) exp *= 2;
+                    if (master.IsBangThach) exp += Utils.Utils.PercentOf(exp, 30);
+                    if (master.IsKimThach) exp *= 2;
+                    if (p.TypeDisciple == 2)
+                    {
+                        bool mabu2 = master.IsBuaMabu2;
+                        bool mabu3 = master.IsBuaMabu3;
+                        bool mabu4 = master.IsBuaMabu4;
+                        int mabuMul = 1;
+                        if (mabu4 && mabu3 && mabu2) mabuMul = 7;
+                        else if (mabu4 && mabu3) mabuMul = 6;
+                        else if (mabu4 && mabu2) mabuMul = 5;
+                        else if (mabu4) mabuMul = 4;
+                        else if (mabu3 && mabu2) mabuMul = 4;
+                        else if (mabu3) mabuMul = 3;
+                        else if (mabu2) mabuMul = 2;
+                        exp *= mabuMul;
+                    }
+                }
+            }
+            else
+            {
+                if (p.HasItemTime(ItemTimeNames.DA_MA_THUAT_SELECT4)) exp += Utils.Utils.PercentOf(exp, 100);
+                if (p.HasItemTime(ItemTimeNames.KEM_TRAI_CAY)) exp += Utils.Utils.PercentOf(exp, 100);
+                if (p.HasItemTime(ItemTimeNames.NUOC_MA_THUAT)) exp += Utils.Utils.PercentOf(exp, 100);
+                if (p.HasItemTime(ItemTimeNames.NUOC_GIAI_KHAT)) exp += Utils.Utils.PercentOf(exp, 20);
+                if (p.HasItemTime(ItemTimeNames.BANH_SU_KEM)) exp += Utils.Utils.PercentOf(exp, 30);
+                if (p.HasItemTime(ItemTimeNames.BANH_KEM_CHOCOLATE)) exp += Utils.Utils.PercentOf(exp, 20);
+                if (p.HasItemTime(ItemTimeNames.PHIEU_X2_TNSM)) exp += Utils.Utils.PercentOf(exp, 100);
+                if (p.IsRewardClan(4)) exp += Utils.Utils.PercentOf(exp, 10);
+                if (p.Info.IsRewardTNSMDragonNamek) exp += Utils.Utils.PercentOf(exp, 10);
+                if (p.IsSachDacBiet(0)) exp += Utils.Utils.PercentOf(exp, 100);
+                if (p.IsSachDacBiet(1)) exp += Utils.Utils.PercentOf(exp, 20);
+                if (p.HasItemTime(ItemTimeNames.TOM_CHIEN_GION)) exp *= 2;
+                if (p.HasItemTime(ItemTimeNames.HUYET_THACH)) exp += Utils.Utils.PercentOf(exp, 30);
+                if (p.HasItemTime(ItemTimeNames.KIM_THACH)) exp *= 2;
+                if (p.HasItemTime(ItemTimeNames.NUOC_MIA_XOAI)) exp += Utils.Utils.PercentOf(exp, 30);
+                if (p.HasItemTime(ItemTimeNames.NUOC_MIA_TAC)) exp += Utils.Utils.PercentOf(exp, 100);
+                if (p.HasItemTime(ItemTimeNames.DUI_GA_THOM_NGON)) exp += Utils.Utils.PercentOf(exp, 20);
+                if (p.HasItemTime(ItemTimeNames.MAM_TRAI_CAY)) exp += Utils.Utils.PercentOf(exp, 20);
+                if (p.IsUocThienMenhSuPhu) exp *= 2;
+                if (p.IsUocLocPhat1) exp *= 2;
+                if (p.BaiSuId != -1)
+                {
+                    Player? baiSu = SessionManager.FindChar(p.BaiSuId);
+                    if (baiSu is not null && ReferenceEquals(baiSu.Zone, p.Zone)
+                        && p.Info.Power < 100_000_000_000L
+                        && baiSu.Info.Power < 100_000_000_000L)
+                    {
+                        exp *= 2;
+                    }
+                }
+            }
             exp /= 5;
             exp = CallExp(p, exp);
             if (exp <= 0)
@@ -151,7 +218,14 @@ public static class CombatService
             {
                 return;
             }
-            if (isAddForMember && p.ClanRef is not null && p.Zone is not null)
+            if (p.IsDisciple)
+            {
+                if (p.Master is { } master)
+                {
+                    AddExp(master, type, exp2 / 2, false, isAddForMember);
+                }
+            }
+            else if (isAddForMember && p.ClanRef is not null && p.Zone is not null)
             {
                 List<Player> members = new();
                 foreach (Player other in p.Zone.GetPlayersSnapshot())
@@ -804,6 +878,11 @@ public static class CombatService
                 long damageFull = p.Info.DamageFull;
                 long dame = damageFull + Utils.Utils.PercentOf(damageFull, percentDame - 100);
                 dame = Utils.Utils.NextLong(dame - (dame / 10), dame);
+                dame += Utils.Utils.PercentOf(dame, p.Info.GetOption(19));
+                if (p.IsBuaManhMe)
+                {
+                    dame *= 2;
+                }
                 if (skillTemplateId == SkillIds.ChieuKamejoko)
                 {
                     dame += dame * p.Info.OptionKame / 100;
@@ -815,6 +894,10 @@ public static class CombatService
                 if (skillTemplateId == SkillIds.ChieuDamGalick && p.Info.IsSetKakarot)
                 {
                     dame += Utils.Utils.PercentOf(dame, 150);
+                }
+                if (p.IsDisciple && p.Master?.IsBuaDeTu == true && p.TypeDisciple != 2)
+                {
+                    dame *= 2;
                 }
                 bool skillXChuong = skillTemplateId is SkillIds.ChieuKamejoko or SkillIds.ChieuMasenko or SkillIds.ChieuAntomic;
                 if (skillXChuong && p.Info.GetOption(159) > 0 && now - p.LastXChuong >= 60000 && target.IsHuman)
@@ -1051,6 +1134,15 @@ public static class CombatService
                         return;
                     }
                     p.Service.SetSkillPaint2(p, targets, (byte)skill.Id);
+                    if (target.MyDisciple is { IsDisciple: true } targetDisciple
+                        && ReferenceEquals(targetDisciple.Zone, zone))
+                    {
+                        DiscipleBotService.AddTarget(target, p);
+                    }
+                    if (target.IsDisciple && target.Master is not null)
+                    {
+                        DiscipleBotService.AddTarget(target.Master, p);
+                    }
                     if (skillTemplateId == SkillIds.DichChuyenTucThoi)
                     {
                         zone.BroadcastSetPosition(p, 1);

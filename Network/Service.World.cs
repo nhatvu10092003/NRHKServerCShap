@@ -245,13 +245,20 @@ public sealed partial class Service
         SendMessage(ms);
     }
 
-    /// <summary>Gửi TELEPORT (hiệu ứng dịch chuyển tức thời).</summary>
-    public void AddTeleport(int id, byte type)
+    /// <summary>Dựng gói TELEPORT (hiệu ứng dịch chuyển tức thời) cho nhân vật.</summary>
+    public static Message BuildTeleportMessage(int id, byte type)
     {
-        using var ms = new Message(Command.TELEPORT);
+        var ms = new Message(Command.TELEPORT);
         ms.Writer.WriteInt(id);
         ms.Writer.WriteByte(type);
         ms.Writer.Flush();
+        return ms;
+    }
+
+    /// <summary>Gửi TELEPORT (hiệu ứng dịch chuyển tức thời).</summary>
+    public void AddTeleport(int id, byte type)
+    {
+        using var ms = BuildTeleportMessage(id, type);
         SendMessage(ms);
     }
 

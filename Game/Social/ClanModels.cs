@@ -12,6 +12,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using NgocRongHoanKy.Game.Items;
 using NgocRongHoanKy.Game.Players;
+using NgocRongHoanKy.Game.World;
 using NgocRongHoanKy.Network;
 using NgocRongHoanKy.Server;
 using NgocRongHoanKy.Utils;
@@ -80,6 +81,14 @@ public sealed class ClanMemberInfo
 
     public string GetStrJoinTime() => JoinTime.ToString("HH:mm:ss dd-MM-yyyy");
 
+    /// <summary>Số ngày trọn vẹn kể từ khi thành viên gia nhập bang hội.</summary>
+    public int GetNumberOfDaysJoinClan()
+    {
+        long nowMs = JavaTime.CurrentTimeMillis();
+        long joinMs = new DateTimeOffset(DateTime.SpecifyKind(JoinTime, DateTimeKind.Local)).ToUnixTimeMilliseconds();
+        return (int)Math.Max(0, (nowMs - joinMs) / 1000 / 60 / 60 / 24);
+    }
+
     public void AddPendingItem(string giver, Item item)
     {
         lock (_pendingLock)
@@ -118,6 +127,10 @@ public sealed class ClanInfo
     public byte MaxMember { get; set; } = 10;
     public DateTime CreateTime { get; set; } = DateTime.Now;
     public string ItemBox { get; set; } = "[]";
+    public long LastTimeRename { get; set; }
+    public int RemainingTimesCanEnterTreasure { get; set; }
+    public long LastTimeEnterTreasure { get; set; } = -1;
+    public TreasureSession? Treasure { get; set; }
 
     public string GetStrCreateTime() => CreateTime.ToString("HH:mm:ss dd-MM-yyyy");
 

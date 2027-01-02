@@ -26,7 +26,8 @@ public static class BossManager
         Yajiro,
         TaoPaiPai,
         Dhvt,
-        Barrack
+        Barrack,
+        Treasure
     }
 
     private sealed class BossState
@@ -185,6 +186,41 @@ public static class BossManager
         AttachBot(bot, zone, x, y);
         state.NextActionAt = JavaTime.CurrentTimeMillis() + 1000;
         return true;
+    }
+
+    public static bool SpawnTreasureBoss(Zone zone, string name, short head, short body, short leg,
+        long hp, long mp, long damage, int defense, int critical, int percentMiss, short x, short y,
+        (int TemplateId, int Point)[] skillSpecs)
+    {
+        if (zone is null)
+        {
+            return false;
+        }
+        var bot = CreateBot(name, head, body, leg, hp, mp, damage, defense, critical,
+            skillSpecs.Length > 0 ? skillSpecs : new[] { (0, 7), (1, 7), (6, 3) });
+        bot.Info.PercentMiss = percentMiss;
+        bot.TypePk = 5;
+        var state = Register(new BossState { Bot = bot, Kind = BossKind.Treasure, TrainingMode = true });
+        AttachBot(bot, zone, x, y);
+        state.NextActionAt = JavaTime.CurrentTimeMillis() + 1000;
+        return true;
+    }
+
+    public static void DespawnBosses(Zone? zone)
+    {
+        if (zone is null)
+        {
+            return;
+        }
+        List<BossState> states;
+        lock (Sync)
+        {
+            states = BossStates.Values.Where(s => ReferenceEquals(s.Bot.Zone, zone)).ToList();
+        }
+        foreach (var state in states)
+        {
+            RemoveState(state, zone);
+        }
     }
 
     public static void DespawnDhvtBoss(Player? bot)
@@ -669,7 +705,7 @@ public static class BossManager
     private static Player? FindTarget(Player bot, BossState state, Zone zone)
     {
         var candidates = new List<Player>();
-        int limit = state.Kind == BossKind.TaoPaiPai ? -1 : 400;
+        int limit = state.Kind is BossKind.TaoPaiPai or BossKind.Treasure ? -1 : 400;
         foreach (var other in zone.GetPlayersSnapshot())
         {
             if (ReferenceEquals(other, bot) || other.IsBot || other.IsDeadFlag)
@@ -756,6 +792,8 @@ public static class BossManager
                 break;
             case BossKind.Barrack:
                 break;
+            case BossKind.Treasure:
+                break;
         }
     }
 
@@ -827,6 +865,14 @@ public static class BossManager
                 {
                     killer.ClearPk();
                     BarrackService.OnBossKilled(bot, killer);
+                }
+                break;
+            case BossKind.Treasure:
+                ScheduleRemove(state, now + 1000, false);
+                if (killer is not null)
+                {
+                    killer.ClearPk();
+                    TreasureService.OnBossKilled(bot, killer);
                 }
                 break;
         }

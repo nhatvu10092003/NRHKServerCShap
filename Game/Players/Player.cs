@@ -117,8 +117,18 @@ public sealed partial class Player
     public long TrainDurationAccumulated { get; set; }
 
     public bool IsBot { get; set; }
+    public bool IsDisciple { get; set; }
+    public Player? MyDisciple { get; set; }
+    public byte SkillOpened { get; set; }
+    public byte PetBonus { get; set; }
+    public byte DiscipleStatus { get; set; }
+    public bool IsAttacking { get; set; }
+    public long DiscipleDeadTime { get; set; }
+    public long TimeAtSplitFusion { get; set; }
+    public long LastTimeUsePorata { get; set; }
     public int TestCharId { get; set; } = -1;
     public int KillCharId { get; set; } = -1;
+    public int BaiSuId { get; set; } = -1;
 
     public Session? Session { get; private set; }
     public Service Service => (Session?.Service as Service) ?? _localService;
@@ -164,7 +174,8 @@ public sealed partial class Player
             ShipData = data.Ship,
             FusionType = data.Fusion,
             TypePorata = data.Porata,
-            IsNhapThe = data.Fusion != 1,
+            IsNhapThe = data.Fusion == 4,
+            TimeAtSplitFusion = data.TimeAtSplitFusion,
             ItemTimeData = data.ItemTime,
             AmuletData = data.Amulet,
             StudyingData = data.Studying,
@@ -634,6 +645,7 @@ public sealed partial class Player
             Ship = ShipData,
             Fusion = FusionType,
             Porata = TypePorata,
+            TimeAtSplitFusion = TimeAtSplitFusion,
             ItemTime = ItemTimeData,
             Amulet = AmuletData,
             Achievement = AchievementData,
@@ -708,6 +720,7 @@ public sealed partial class Player
             LastSaveData = JavaTime.CurrentTimeMillis();
             new PlayerRepository().Save(ToData());
             MabuEggService.SaveIfPresent(this);
+            DiscipleBotService.Persist(this);
         }
         catch (Exception ex)
         {
@@ -748,6 +761,16 @@ public sealed partial class Player
             MapId = startingMapId;
         }
         map = Map ?? ServerData.Current?.GetMap(GetStartingMapId());
+        if (IsHuman)
+        {
+            if (FusionType == 4 && !HasItemTime(ItemTimeNames.HOP_THE))
+            {
+                IsNhapThe = true;
+                AddItemTime(ItemTimeNames.HOP_THE, Gender == 1 ? 3901 : 3790, 10);
+            }
+            DiscipleBotService.RestoreOnLogin(this);
+            BaiSuId = NgocRongHoanKy.Game.Social.BaiSuService.LoadPartnerId(Id);
+        }
         if (map is not null)
         {
             if (map.IsBlackDragonBall())
@@ -856,6 +879,62 @@ public sealed partial class Player
         {
             text = text[..100];
         }
+        if (MyDisciple is not null && !IsNhapThe)
+        {
+            string tmp = Utils.Utils.Unaccent(text).Trim();
+            if (tmp.Equals("di theo", StringComparison.OrdinalIgnoreCase)
+                || tmp.Equals("follow", StringComparison.OrdinalIgnoreCase))
+            {
+                DiscipleBotService.PetStatus(this, 0);
+                return;
+            }
+            if (tmp.Equals("bao ve", StringComparison.OrdinalIgnoreCase)
+                || tmp.Equals("protect", StringComparison.OrdinalIgnoreCase))
+            {
+                DiscipleBotService.PetStatus(this, 1);
+                return;
+            }
+            if (tmp.Equals("tan cong", StringComparison.OrdinalIgnoreCase)
+                || tmp.Equals("attack", StringComparison.OrdinalIgnoreCase))
+            {
+                DiscipleBotService.PetStatus(this, 2);
+                return;
+            }
+            if (tmp.Equals("ve nha", StringComparison.OrdinalIgnoreCase)
+                || tmp.Equals("go home", StringComparison.OrdinalIgnoreCase))
+            {
+                DiscipleBotService.PetStatus(this, 3);
+                return;
+            }
+            const string renamePrefix = "ten con la ";
+            if (tmp.StartsWith(renamePrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                string name = text.Substring(renamePrefix.Length).Trim();
+                if (string.IsNullOrWhiteSpace(tmp) || name.Length < 5 || name.Length > 15)
+                {
+                    Service.SendThongBao("Tên không hợp lệ!");
+                    return;
+                }
+                int index = GetIndexBagById(400);
+                if (index == -1)
+                {
+                    return;
+                }
+                RemoveItem(index, 1);
+                Player bot = MyDisciple;
+                bot.Name = name;
+                if (Zone is not null)
+                {
+                    foreach (var other in Zone.Players.ToArray())
+                    {
+                        other.Service.PlayerLoadAll(bot);
+                    }
+                }
+                Service.SendChatById(bot.Id, "Cảm ơn sư phụ, tên con từ nay sẽ là " + name);
+                DiscipleBotService.Persist(this);
+                return;
+            }
+        }
         if (Zone is not null)
         {
             foreach (var other in Zone.Players.ToList())
@@ -869,6 +948,7 @@ public sealed partial class Player
     {
         X = x;
         Y = y;
+        DiscipleBotService.OnOwnerMove(this);
         if (Zone is not null)
         {
             foreach (var other in Zone.Players.ToList())
@@ -899,6 +979,7 @@ public sealed partial class Player
             if (zone is not null)
             {
                 MiniDiscipleService.Detach(this);
+                DiscipleBotService.Detach(this, false);
                 BossManager.OnPlayerLeaveMap(this);
                 Game.Combat.DuelService.ResolveOnLeave(this);
                 zone.RuntimeRemovePlayer(this);

@@ -15,6 +15,8 @@ using System.Text.Json;
 using NgocRongHoanKy.Constants;
 using NgocRongHoanKy.Game.Items;
 using NgocRongHoanKy.Game.Players;
+using NgocRongHoanKy.Game.Social;
+using NgocRongHoanKy.Game.World;
 using NgocRongHoanKy.Models;
 using NgocRongHoanKy.Network;
 using NgocRongHoanKy.Utils;
@@ -69,6 +71,69 @@ public static class ClientInputService
             new InputField("Số lượng muốn bán", InputField.InputTypeNumeric)
         };
         OpenTextBox(p, CommandTextBox.SELL_GOLD_BAR, "Bán thỏi vàng", fields);
+    }
+
+    /// <summary>Mở hộp thoại nhập tên viết tắt bang hội cho trưởng bang.</summary>
+    public static void ShowRenameClanInput(Player? player)
+    {
+        var p = player;
+        if (p is null || p.ClanRef is null)
+        {
+            return;
+        }
+        var fields = new List<InputField>
+        {
+            new InputField("Tên viết tắt từ 2 đến 4 ký tự", InputField.InputTypeAny)
+        };
+        OpenTextBox(p, CommandTextBox.RENAME_CLAN, "Nhập tên viết tắt bang hội", fields);
+    }
+
+    /// <summary>Mở hộp thoại nhập cấp độ hang kho báu của bang hội.</summary>
+    public static void ShowTreasureInput(Player? player)
+    {
+        var p = player;
+        if (p is null || p.ClanRef is null)
+        {
+            return;
+        }
+        var fields = new List<InputField>
+        {
+            new InputField("Cấp độ", InputField.InputTypeNumeric)
+        };
+        OpenTextBox(p, CommandTextBox.TREASURE, "Hãy chọn cấp độ hang kho báu từ 1-110", fields);
+    }
+
+    /// <summary>Mở hộp thoại báo cáo người chơi kèm mã xác nhận ngẫu nhiên.</summary>
+    public static void ShowReportInput(Player? player, int targetId, string targetName)
+    {
+        var p = player;
+        if (p is null)
+        {
+            return;
+        }
+        p.PlayerReportedId = targetId;
+        p.PlayerReportedName = targetName ?? string.Empty;
+        p.ReportCaptcha = GenerateCaptcha(5);
+        string title = $"Báo cáo {p.PlayerReportedName}";
+        p.Service.ServerMessage2(title);
+        var fields = new List<InputField>
+        {
+            new InputField("Vấn đề báo cáo", InputField.InputTypeAny),
+            new InputField("Nội dung cáo", InputField.InputTypeAny),
+            new InputField($"Nhập mã: {p.ReportCaptcha}", InputField.InputTypeAny)
+        };
+        OpenTextBox(p, CommandTextBox.REPORT, title, fields);
+    }
+
+    private static string GenerateCaptcha(int length)
+    {
+        const string chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        var buffer = new char[length];
+        for (int i = 0; i < length; i++)
+        {
+            buffer[i] = chars[Random.Shared.Next(chars.Length)];
+        }
+        return new string(buffer);
     }
 
     /// <summary>Lưu hộp thoại nhập liệu đang chờ và gửi yêu cầu hiển thị tới máy khách.</summary>
@@ -130,6 +195,15 @@ public static class ClientInputService
                 case CommandTextBox.SELL_GOLD_BAR:
                     ItemUseService.SellGoldBar(p, pending.GetLong());
                     break;
+                case CommandTextBox.REPORT:
+                    HandleReport(p, pending);
+                    break;
+                case CommandTextBox.RENAME_CLAN:
+                    ClanService.RenameClan(p, pending.GetText());
+                    break;
+                case CommandTextBox.TREASURE:
+                    HandleTreasure(p, pending);
+                    break;
 
                 default:
                     p.Service.SendThongBao("Tính năng đang bảo trì.");
@@ -144,6 +218,45 @@ public static class ClientInputService
         finally
         {
             p.PendingInput = null;
+        }
+    }
+
+    /// <summary>Hiển thị hộp thoại xác nhận vào hang kho báu theo cấp độ vừa nhập.</summary>
+    public static void HandleTreasure(Player player, PendingInputDialog dialog)
+    {
+        int level = dialog.GetInt();
+        if (level < 1 || level > TreasureSession.MaxLevel)
+        {
+            return;
+        }
+        string text = $"Con có chắc muốn đến\nhang kho báu cấp độ {level} ?";
+        player.Menus.Clear();
+        player.Menus.Add(new MenuEntry(610, "Đồng ý", level));
+        player.Menus.Add(new MenuEntry(CommandMenu.CANCEL, "Từ chối", null));
+        player.Service.SendOpenUIConfirm((short)NpcNames.QUY_LAO_KAME, text, player.Head,
+            player.Menus.Select(m => m.Title).ToArray());
+    }
+
+    /// <summary>Kiểm tra mã xác nhận và ghi nhận báo cáo người chơi.</summary>
+    public static void HandleReport(Player player, PendingInputDialog dialog)
+    {
+        string title = dialog.GetText(0);
+        string content = dialog.GetText(1);
+        string captcha = dialog.GetText(2);
+        if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(content) || string.IsNullOrEmpty(captcha))
+        {
+            return;
+        }
+        if (string.Equals(player.ReportCaptcha, captcha, StringComparison.Ordinal))
+        {
+            player.Service.DialogMessage("Báo cáo thành công!");
+            player.PlayerReportedId = -1;
+            player.PlayerReportedName = string.Empty;
+            player.ReportCaptcha = string.Empty;
+        }
+        else
+        {
+            player.Service.DialogMessage("Nhập mã không hợp lệ!");
         }
     }
 

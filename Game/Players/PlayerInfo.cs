@@ -251,6 +251,83 @@ public sealed class PlayerInfo
         return 0;
     }
 
+    private void ApplyBonusLevelItem(Player owner, ref long hpFullTemp, ref long mpFullTemp)
+    {
+        if (owner.ItemBody is null)
+        {
+            return;
+        }
+        int[] num = new int[10];
+        foreach (var item in owner.ItemBody)
+        {
+            if (item is null || item.IsNull() || item.Template is null || item.Template.Type >= 5)
+            {
+                continue;
+            }
+            int count = item.GetOptionParam(72);
+            if (count == -1)
+            {
+                continue;
+            }
+            for (int i = 0; i < count && i < num.Length; i++)
+            {
+                num[i]++;
+            }
+        }
+        for (int i = 7; i <= num.Length; i++)
+        {
+            if (num[i - 1] != 5)
+            {
+                continue;
+            }
+            int bonus = i switch
+            {
+                6 => 2,
+                7 => 4,
+                8 => 6,
+                9 => 20,
+                10 => 30,
+                _ => 0
+            };
+            hpFullTemp += Utils.Utils.PercentOf(hpFullTemp, bonus);
+            mpFullTemp += Utils.Utils.PercentOf(mpFullTemp, bonus);
+            DamageFull += Utils.Utils.PercentOf(DamageFull, bonus);
+        }
+    }
+
+    private void ApplyClanZoneOptions(Player owner, ref long hpFullTemp, ref long mpFullTemp)
+    {
+        int paramHp = GetOption(223);
+        int paramMp = GetOption(224);
+        int paramSd = GetOption(225);
+        if (owner.ClanId != -1 && owner.Zone is not null)
+        {
+            foreach (var member in owner.Zone.GetPlayersSnapshot())
+            {
+                if (member is null || member.ClanId != owner.ClanId)
+                {
+                    continue;
+                }
+                paramHp += member.Info.GetOption(223);
+                paramMp += member.Info.GetOption(224);
+                paramSd += member.Info.GetOption(225);
+            }
+        }
+        paramHp = Math.Min(5, paramHp);
+        paramMp = Math.Min(5, paramMp);
+        paramSd = Math.Min(5, paramSd);
+        hpFullTemp += Utils.Utils.PercentOf(hpFullTemp, paramHp);
+        mpFullTemp += Utils.Utils.PercentOf(mpFullTemp, paramMp);
+        DamageFull += Utils.Utils.PercentOf(DamageFull, paramSd);
+        if (owner.IsHuman && owner.MyDisciple?.Info is { } petInfo)
+        {
+            int option = petInfo.GetOption(226);
+            hpFullTemp += Utils.Utils.PercentOf(hpFullTemp, option);
+            mpFullTemp += Utils.Utils.PercentOf(mpFullTemp, option);
+            DamageFull += Utils.Utils.PercentOf(DamageFull, option);
+        }
+    }
+
     public void SetInfo(Item?[]? itemBody, int optionTemplateCount, Player? owner = null)
     {
         IsRewardTNSMDragonNamek = false;
@@ -463,16 +540,26 @@ public sealed class PlayerInfo
 
         if (owner is not null)
         {
-            if (owner.TypePorata > 0)
+            if (owner.IsNhapThe && owner.MyDisciple is not null)
             {
-                Item? porata = owner.GetItemInBag(ItemNames.BONG_TAI_PORATA_CAP_3)
-                    ?? owner.GetItemInBag(ItemNames.BONG_TAI_PORATA_CAP_2);
-                if (porata is not null)
+                if (owner.TypePorata > 0)
                 {
-                    foreach (var option in porata.ItemOptions)
+                    Item? porata = owner.GetItemInBag(ItemNames.BONG_TAI_PORATA_CAP_3)
+                        ?? owner.GetItemInBag(ItemNames.BONG_TAI_PORATA_CAP_2);
+                    if (porata is not null)
                     {
-                        AddOption(option.Id, option.Param);
+                        foreach (var option in porata.ItemOptions)
+                        {
+                            AddOption(option.Id, option.Param);
+                        }
                     }
+                }
+                byte petBonus = owner.MyDisciple.PetBonus;
+                if (petBonus > 0)
+                {
+                    DamageFull += Utils.Utils.PercentOf(DamageFull, petBonus);
+                    hpFullTemp += Utils.Utils.PercentOf(hpFullTemp, petBonus);
+                    mpFullTemp += Utils.Utils.PercentOf(mpFullTemp, petBonus);
                 }
             }
             if (owner.IsHuman)
@@ -491,6 +578,21 @@ public sealed class PlayerInfo
             {
                 int[] option = ambient.GetItemOption();
                 AddOption(option[0], option[1]);
+            }
+            if (owner.IsDisciple && owner.Master is not null)
+            {
+                if (owner.Master.IsUocLocPhat7)
+                {
+                    OptionHp.Add(5);
+                    OptionMp.Add(5);
+                    OptionDamage.Add(5);
+                }
+                if (owner.Master.IsUocThienMenh5)
+                {
+                    OptionHp.Add(10);
+                    OptionMp.Add(10);
+                    OptionDamage.Add(10);
+                }
             }
         }
         DamageFull += GetOption(0);
@@ -683,6 +785,12 @@ public sealed class PlayerInfo
             {
                 DamageFull += Utils.Utils.PercentOf(DamageFull, 15);
             }
+            if (owner.IsDisciple && owner.Master?.HasItemTime(ItemTimeNames.DA_MA_THUAT_SELECT3) == true)
+            {
+                hpFullTemp += Utils.Utils.PercentOf(hpFullTemp, 10);
+                mpFullTemp += Utils.Utils.PercentOf(mpFullTemp, 10);
+                DamageFull += Utils.Utils.PercentOf(DamageFull, 10);
+            }
             if (owner.HasItemTime(ItemTimeNames.BANH_CUPCAKE))
             {
                 DamageFull += Utils.Utils.PercentOf(DamageFull, 5);
@@ -835,6 +943,8 @@ public sealed class PlayerInfo
                 DamageFull += 100_000;
             }
             ApplyClanRewardBuffs(owner, ref hpFullTemp, ref mpFullTemp);
+            ApplyBonusLevelItem(owner, ref hpFullTemp, ref mpFullTemp);
+            ApplyClanZoneOptions(owner, ref hpFullTemp, ref mpFullTemp);
             if (owner.IsHuytSao)
             {
                 hpFullTemp += Utils.Utils.PercentOf(hpFullTemp, owner.HpPercent);
@@ -852,6 +962,12 @@ public sealed class PlayerInfo
         if (mpFullTemp <= 0)
         {
             mpFullTemp = 1;
+        }
+        if (owner is not null && owner.IsNhapThe && owner.MyDisciple?.Info is { } fusedDiscipleInfo)
+        {
+            hpFullTemp += fusedDiscipleInfo.HpFull;
+            mpFullTemp += fusedDiscipleInfo.MpFull;
+            DamageFull += fusedDiscipleInfo.DamageFull;
         }
         HpFull = hpFullTemp;
         MpFull = mpFullTemp;

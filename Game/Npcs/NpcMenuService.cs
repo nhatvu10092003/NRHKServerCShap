@@ -943,6 +943,16 @@ public static class NpcMenuService
                     DuelService.HandleBetSelection(player, key, duelTargetId);
                 }
                 break;
+            case 303:
+                if (entry.Payload is int inviterId)
+                {
+                    Player? inviter = player.Zone?.FindCharById(inviterId);
+                    if (inviter is not null)
+                    {
+                        BaiSuService.Accept(player, inviter);
+                    }
+                }
+                break;
             case 402:
                 Confirm(player, (short)npcTemplateId, "Con có chắc muốn luyện tập với ta?", avatar,
                     (412, "Đồng ý\nluyện tập", null),
@@ -1569,10 +1579,67 @@ public static class NpcMenuService
                     avatar);
                 break;
             case 605:
-                service.SendThongBao("Tính năng bảng xếp hạng đang được phát triển.");
+                TopService.Update(TopType.Power);
+                TopService.Show(player, TopType.Power);
+                break;
+            case CommandMenu.CLAN_FUNCTION:
+                if (player.ClanRef is not null)
+                {
+                    ClanInfo clan = player.ClanRef;
+                    List<MenuEntry> entries = new()
+                    {
+                        new MenuEntry(CommandMenu.RENAME_CLAN, "Đổi tên\ntên bang\nviết tắt"),
+                        new MenuEntry(CommandMenu.RANDOM_CLAN_NAME, "Chọn\nngẫu nhiên\ntên bang\nviết tắt")
+                    };
+                    if (clan.Level < 20)
+                    {
+                        entries.Add(new MenuEntry(CommandMenu.CLAN_UPGRADE, "Nâng cấp\nBang hội"));
+                    }
+                    entries.Add(new MenuEntry(CommandMenu.CANCEL, "Đóng"));
+                    Confirm(player, (short)npcTemplateId,
+                        "Tôi có thể giúp gì cho bang hội của bạn ?", avatar,
+                        entries.Select(m => (m.Key, m.Title, m.Payload)).ToArray());
+                }
+                break;
+            case CommandMenu.CLAN_UPGRADE:
+                if (player.ClanRef is not null && player.ClanRef.Level < 20)
+                {
+                    ClanInfo clan = player.ClanRef;
+                    string text =
+                        $"Cần {Utils.Utils.FormatNumber(clan.Level * 10000)} capsule bang " +
+                        $"[đang có {Utils.Utils.FormatNumber(clan.ClanPoint)} capsule bang] " +
+                        $"để nâng cấp bang hội lên cấp {clan.Level + 1}\n" +
+                        "+ 1 tối đa số lượng thành viên\n" +
+                        "+ 1 ô trống tối đa rương bang.\n" +
+                        $"+Mở bán bùa bang cấp {clan.Level + 1}";
+                    Confirm(player, (short)npcTemplateId, text, avatar,
+                        (CommandMenu.CLAN_UPGRADE_CONFIRM, "Đồng ý", null),
+                        (CommandMenu.CANCEL, "từ chối", null));
+                }
+                break;
+            case CommandMenu.CLAN_UPGRADE_CONFIRM:
+                ClanService.UpgradeClan(player);
+                break;
+            case CommandMenu.RENAME_CLAN:
+                if (player.ClanRef is not null && ClanService.CanRenameClan(player))
+                {
+                    ClientInputService.ShowRenameClanInput(player);
+                }
+                break;
+            case CommandMenu.RANDOM_CLAN_NAME:
+                ClanService.RandomRenameClan(player);
                 break;
             case 606:
                 service.SendOpenUISay((short)npcTemplateId, "Chức năng đã tạm đóng", avatar);
+                break;
+            case 609:
+                TreasureService.HandleSelectLevel(player, (short)npcTemplateId, avatar);
+                break;
+            case 610:
+                if (entry.Payload is int treasureLevel)
+                {
+                    TreasureService.HandleConfirmEnter(player, (short)npcTemplateId, avatar, treasureLevel);
+                }
                 break;
             case 617:
             case 1110:
@@ -1745,6 +1812,19 @@ public static class NpcMenuService
                 break;
             case 10000:
                 HandleAddFriend(player, entry);
+                break;
+            case CommandMenu.REPORT:
+                if (entry.Payload is int reportId
+                    && player.Zone?.FindCharById(reportId) is { } reported)
+                {
+                    ClientInputService.ShowReportInput(player, reported.Id, reported.Name);
+                }
+                break;
+            case CommandMenu.MUA_CAI_TRANG:
+                HandleBuyCosmeticMenu(player, entry, service);
+                break;
+            case CommandMenu.BUY_FROM_PLAYER:
+                // Giao dịch cải trang giữa người chơi đang tắt giống bản Java.
                 break;
             case 10022:
                 player.TeleportToMap(MapNames.NGU_HANH_SON_2, 60, 384);
@@ -2125,9 +2205,68 @@ public static class NpcMenuService
             return;
         }
         player.Menus.Clear();
+        Item? headItem = target.ItemBody is { Length: > 5 } ? target.ItemBody[5] : null;
+        if (player.Info.Power >= 15_000_000L && headItem is not null
+            && !headItem.ItemOptions.Any(option => option.Id == 154))
+        {
+            int gem = headItem.Template.BuyGem;
+            if (gem > 0
+                && ((headItem.Template.Gender < 3 && headItem.Template.Gender == player.Gender)
+                    || headItem.Template.Gender >= 3))
+            {
+                AddMenu(player, CommandMenu.MUA_CAI_TRANG, $"Cải trang {gem} ngọc xanh", target.Id);
+            }
+        }
         AddMenu(player, CommandMenu.REPORT, "Báo cáo", target.Id);
         player.Service.SendOpenUIConfirm(NpcNames.CON_MEO, "Hãy chọn điều muốn thực hiện",
             player.GetPetAvatar(), player.Menus.Select(m => m.Title).ToArray());
+    }
+
+    private static void HandleBuyCosmeticMenu(Player player, MenuEntry entry, Service service)
+    {
+        if (entry.Payload is not int targetId)
+        {
+            return;
+        }
+        Player? target = player.Zone?.FindCharById(targetId);
+        if (target is null)
+        {
+            return;
+        }
+        Item? item = target.ItemBody is { Length: > 5 } ? target.ItemBody[5] : null;
+        if (item is null)
+        {
+            service.ServerMessage2("Có lỗi xảy ra");
+            return;
+        }
+        if (item.ItemOptions.Any(option => option.Id == 154))
+        {
+            return;
+        }
+        int gem = item.Template.BuyGem;
+        if (gem <= 0)
+        {
+            return;
+        }
+        if (item.Template.Gender < 3 && item.Template.Gender != player.Gender)
+        {
+            return;
+        }
+        const int km = 5;
+        const int hoaHong = 20;
+        int giaSauKhiGiam = gem - ((gem * km) / 100);
+        int tienHoaHong = gem * hoaHong / 100;
+        player.Menus.Clear();
+        AddMenu(player, CommandMenu.BUY_FROM_PLAYER, "Đồng ý", target.Id);
+        AddMenu(player, CommandMenu.CANCEL, "Từ chối");
+        string info =
+            $"Bạn có muốn mua {item.Template.Description} từ {target.Name} không?\n" +
+            $"Giá của hàng {gem} ngọc\n" +
+            $"Giá tại đây là {giaSauKhiGiam} ngọc xanh\n" +
+            $"Bạn cũng có thể nhận được {tienHoaHong} hồng ngọc khi người khác mua từ bạn " +
+            "(Cải trang của bạn sẽ không bị mất)";
+        service.SendOpenUIConfirm(NpcNames.CON_MEO, info, player.GetPetAvatar(),
+            player.Menus.Select(m => m.Title).ToArray());
     }
 
     /// <summary>Lấy giá ngọc xanh của một vật phẩm theo mã vật phẩm.</summary>

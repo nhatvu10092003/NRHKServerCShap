@@ -27,6 +27,8 @@ public static class ClanService
     private const int RequestPeanCooldownSeconds = 300;
     private const int MaxClanMemberDefault = 10;
     private const int ClanNameMaxLength = 30;
+    private const byte LevelMax = 20;
+    private const long RenameCooldownMs = 60_000L;
 
     private static readonly object Sync = new();
     private static readonly Dictionary<int, ClanInfo> Clans = new();
@@ -822,7 +824,11 @@ public static class ClanService
                 {
                     return;
                 }
-                // Tính năng bái sư nằm ngoài phạm vi hệ thống xã hội
+                Player? target = player.Zone?.FindCharById(playerId);
+                if (target is not null)
+                {
+                    BaiSuService.Action(player, target);
+                }
             }
         }
         catch (EndOfStreamException)
@@ -1353,5 +1359,109 @@ public static class ClanService
         {
             Log.Error("ClanService.ReceivePendingItems", ex);
         }
+    }
+
+    public static bool CanRenameClan(Player player)
+    {
+        ClanInfo? clan = player.ClanRef;
+        if (clan is null)
+        {
+            return false;
+        }
+        long elapsed = JavaTime.CurrentTimeMillis() - clan.LastTimeRename;
+        if (elapsed < RenameCooldownMs)
+        {
+            int seconds = (int)Math.Max(0, (RenameCooldownMs - elapsed) / 1000);
+            player.Service.SendThongBao($"Vui lòng đợi {Utils.Utils.TimeAgo(seconds)} nữa");
+            return false;
+        }
+        return true;
+    }
+
+    public static void RenameClan(Player player, string? rawName)
+    {
+        ClanInfo? clan = player.ClanRef;
+        if (clan is null)
+        {
+            return;
+        }
+        ClanMemberInfo? member = clan.GetMember(player.Id);
+        if (member is null || member.Role != 0)
+        {
+            return;
+        }
+        long now = JavaTime.CurrentTimeMillis();
+        long elapsed = now - clan.LastTimeRename;
+        if (elapsed < RenameCooldownMs)
+        {
+            int seconds = (int)Math.Max(0, (RenameCooldownMs - elapsed) / 1000);
+            player.Service.SendThongBao($"Vui lòng đợi {Utils.Utils.TimeAgo(seconds)} nữa");
+            return;
+        }
+        string name = rawName ?? string.Empty;
+        bool validChars = name.Length is >= 2 and <= 4
+            && name.All(c => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'));
+        if (!validChars)
+        {
+            player.Service.DialogMessage("Chỉ chấp nhận các ký tự a-z, 0-9 và chiều dài từ 2 đến 4 ký tự");
+            return;
+        }
+        string upper = name.ToUpperInvariant();
+        clan.Abbreviation = upper;
+        clan.LastTimeRename = now;
+        PersistClan(clan);
+        player.Service.SendThongBao($"[{upper}] OK");
+    }
+
+    public static void RandomRenameClan(Player player)
+    {
+        if (player.ClanRef is null)
+        {
+            return;
+        }
+        const string chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        int length = Utils.Utils.NextInt(2, 4);
+        char[] buffer = new char[length];
+        for (int i = 0; i < length; i++)
+        {
+            buffer[i] = chars[Utils.Utils.NextInt(chars.Length)];
+        }
+        RenameClan(player, new string(buffer));
+    }
+
+    public static bool CanUpgradeClan(Player player)
+    {
+        ClanInfo? clan = player.ClanRef;
+        return clan is not null && clan.Level < LevelMax;
+    }
+
+    public static void UpgradeClan(Player player)
+    {
+        ClanInfo? clan = player.ClanRef;
+        if (clan is null || clan.Level >= LevelMax)
+        {
+            return;
+        }
+        ClanMemberInfo? member = clan.GetMember(player.Id);
+        if (member is null || member.Role != 0)
+        {
+            return;
+        }
+        int pointNeedUpgrade = clan.Level * 10000;
+        if (clan.ClanPoint < pointNeedUpgrade)
+        {
+            player.Service.SendThongBao(
+                $"Không đủ capsule bang. cần {Utils.Utils.FormatNumber(pointNeedUpgrade - clan.ClanPoint)} capsule bang nữa.");
+            return;
+        }
+        clan.ClanPoint -= pointNeedUpgrade;
+        clan.Level++;
+        if (clan.MaxMember < 20)
+        {
+            clan.MaxMember++;
+        }
+        PersistClan(clan);
+        BroadcastClanInfo(clan);
+        player.Service.SendThongBao($"Đã nâng cấp bang hội lên cấp {clan.Level}");
     }
 }

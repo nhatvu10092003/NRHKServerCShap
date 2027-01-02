@@ -38,7 +38,13 @@ public sealed partial class Player
     public bool IsSachDacBiet(int index) => HasItemTime(39 + index);
 
     public bool IsHaveFood()
-        => HasItemTime(16) || HasItemTime(17) || HasItemTime(18) || HasItemTime(19) || HasItemTime(20);
+    {
+        if (IsDisciple && Master is not null)
+        {
+            return Master.IsHaveFood();
+        }
+        return HasItemTime(16) || HasItemTime(17) || HasItemTime(18) || HasItemTime(19) || HasItemTime(20);
+    }
 
     public bool IsCuongNo => HasItemTime(7);
     public bool IsBoHuyet => HasItemTime(8);
@@ -51,6 +57,7 @@ public sealed partial class Player
     public bool IsCuongNo2 => HasItemTime(22);
     public bool IsBoHuyet2 => HasItemTime(23);
     public bool IsBoKhi2 => HasItemTime(24);
+    public bool IsUocThienMenh5 => HasItemTime(ItemTimeNames.UOC_THIEN_MENH_5);
     public bool IsUocThienMenhHp => HasItemTime(95);
     public bool IsUocThienMenhKi => HasItemTime(96);
     public bool IsUocThienMenhDame => HasItemTime(97);
@@ -62,6 +69,19 @@ public sealed partial class Player
     public bool IsUocLocPhat7 => HasItemTime(38);
     public bool IsCaNoiGianActive => HasItemTime(49);
     public bool IsNgocThachActive => HasItemTime(103);
+    public bool IsPhieuX2TNSM => HasItemTime(ItemTimeNames.PHIEU_X2_TNSM);
+    public bool IsXoai => HasItemTime(ItemTimeNames.XOAI_CHIN);
+    public bool IsTraiSung => HasItemTime(ItemTimeNames.TRAI_SUNG);
+    public bool IsQuaHongDao => HasItemTime(ItemTimeNames.QUA_HONG_DAO);
+    public bool IsTomChienGion => HasItemTime(ItemTimeNames.TOM_CHIEN_GION);
+    public bool IsNuocMiaXoai => HasItemTime(ItemTimeNames.NUOC_MIA_XOAI);
+    public bool IsNuocMiaTac => HasItemTime(ItemTimeNames.NUOC_MIA_TAC);
+    public bool IsBangThach => HasItemTime(ItemTimeNames.BANG_THACH);
+    public bool IsKimThach => HasItemTime(ItemTimeNames.KIM_THACH);
+    public bool IsHuyetThach => HasItemTime(ItemTimeNames.HUYET_THACH);
+    public bool IsBuaMabu2 => HasActiveAmulet(ItemNames._2375);
+    public bool IsBuaMabu3 => HasActiveAmulet(ItemNames._2376);
+    public bool IsBuaMabu4 => HasActiveAmulet(ItemNames._2377);
 
     /// <summary>Gỡ các hiệu ứng vật phẩm theo thời gian đã hết hạn và cập nhật trạng thái nhân vật.</summary>
     public void UpdateItemTimeExpiry(long now)
@@ -122,6 +142,10 @@ public sealed partial class Player
                     Service.SetEffect(Id, SkillHold.RemoveEffect, SkillHold.Character, 39);
                     BroadcastLoadBody();
                 }
+                break;
+            case ItemTimeNames.HOP_THE:
+                Fusion(1);
+                TimeAtSplitFusion = JavaTime.CurrentTimeMillis();
                 break;
             case ItemTimeNames.THOI_MIEN:
                 IsSleep = false;
@@ -282,11 +306,15 @@ public sealed partial class Player
 
     public void UpdateBag()
     {
-        short bag;
-        var bagItem = ItemBody.Length > 8 ? ItemBody[8] : null;
+        short bag = Bag;
+        var bagItem = ItemBody is not null && ItemBody.Length > 8 ? ItemBody[8] : null;
         if (ItemLoot is not null)
         {
-            bag = BagAppearanceByItem(ItemLoot.Id);
+            short mapped = BagAppearanceByItem(ItemLoot.Id);
+            if (mapped != -1)
+            {
+                bag = mapped;
+            }
         }
         else if (bagItem?.Template is not null)
         {
@@ -296,7 +324,11 @@ public sealed partial class Player
             }
             else
             {
-                bag = BagAppearanceByItem(bagItem.Id);
+                short mapped = BagAppearanceByItem(bagItem.Id);
+                if (mapped != -1)
+                {
+                    bag = mapped;
+                }
             }
         }
         else if (ClanRef is not null)
@@ -305,7 +337,9 @@ public sealed partial class Player
         }
         else
         {
-            bag = -1;
+            bag = TaskMain is not null && TaskMain.Id == 3 && TaskMain.Index == 2
+                ? (short)ClanImageNames.DUA_BE_51
+                : (short)-1;
         }
         Bag = bag;
         Info.SetInfo(ItemBody, ServerData.Current?.ItemOptionTemplates.Count ?? 0, this);

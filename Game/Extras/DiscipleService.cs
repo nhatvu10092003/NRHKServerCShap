@@ -197,6 +197,12 @@ public static class DiscipleService
         }
         try
         {
+            Player? live = p.MyDisciple ?? DiscipleBotService.EnsureLive(p);
+            if (live is not null)
+            {
+                DiscipleBotService.PetStatus(p, status);
+                return;
+            }
             var disciple = LoadDisciple(p.Id);
             if (disciple is null)
             {
@@ -219,11 +225,8 @@ public static class DiscipleService
                     break;
                 case 3:
                     service.SendChatById(disciple.Id, "Ok con về, bibi sư phụ");
-                    // Ghi chú: việc xóa hiệu ứng, hết khỉ và rời khu vực của đệ tử
-                    // thuộc mô-đun đệ tử/bot (chưa có trong bản C#).
                     break;
                 case 4:
-                    // Hợp thể (Porata) thuộc mô-đun đệ tử; trạng thái trở về 3 như bản Java.
                     disciple.Status = 3;
                     service.SendThongBao("Không thể thực hiện");
                     stopAfterMessage = true;
@@ -299,6 +302,52 @@ public static class DiscipleService
         {
             return;
         }
+        if (p.MyDisciple is { IsDisciple: true } live)
+        {
+            live.Info.ApplyCharLevelPercent(ServerData.Current?.Powers ?? new List<long>());
+            live.Info.SetInfo(live.ItemBody, ServerData.Current?.ItemOptionTemplates.Count ?? 0, live);
+            var liveSkills = new List<DiscipleSkillView>();
+            foreach (var skill in live.Skills)
+            {
+                liveSkills.Add(new DiscipleSkillView
+                {
+                    Id = skill.Id,
+                    MoreInfo = skill.Template.Name
+                });
+            }
+            var allPetSkills = GetPetSkills();
+            for (int i = liveSkills.Count; i < allPetSkills.Count; i++)
+            {
+                liveSkills.Add(new DiscipleSkillView
+                {
+                    Id = -1,
+                    MoreInfo = allPetSkills[i].MoreInfo
+                });
+            }
+            var liveView = new DiscipleInfoView
+            {
+                Head = live.Head,
+                Items = live.ItemBody,
+                Hp = live.Info.Hp,
+                HpFull = live.Info.HpFull,
+                Mp = live.Info.Mp,
+                MpFull = live.Info.MpFull,
+                DamageFull = live.Info.DamageFull,
+                Name = live.Name,
+                StrLevel = GetStrLevel(live.Gender, live.Info),
+                Power = live.Info.Power,
+                Potential = live.Info.Potential,
+                DiscipleStatus = live.DiscipleStatus,
+                PetBonus = live.PetBonus,
+                Stamina = live.Info.Stamina,
+                MaxStamina = live.Info.MaxStamina,
+                CriticalFull = (byte)Math.Clamp(live.Info.CriticalFull, 0, 255),
+                DefenseFull = (short)Math.Clamp(live.Info.DefenseFull, short.MinValue, short.MaxValue),
+                Skills = liveSkills
+            };
+            p.Service.SendPetInfo(liveView);
+            return;
+        }
         var disciple = LoadDisciple(p.Id);
         if (disciple is null)
         {
@@ -338,7 +387,7 @@ public static class DiscipleService
     }
 
     /// <summary>Sắp xếp trang bị đệ tử vào 15 ô hiển thị như bản Java.</summary>
-    private static Item?[] BuildItemBody(List<Item> items)
+    public static Item?[] BuildItemBody(List<Item> items)
     {
         var itemBody = new Item?[15];
         foreach (var item in items)
@@ -394,7 +443,7 @@ public static class DiscipleService
         return templateType;
     }
 
-    private static short GetDefaultHead(DiscipleRecord disciple, PlayerInfo info)
+    public static short GetDefaultHead(DiscipleRecord disciple, PlayerInfo info)
     {
         if (disciple.Type == 2)
         {
@@ -449,7 +498,7 @@ public static class DiscipleService
     }
 
     /// <summary>Tìm kỹ năng theo mã mẫu trong mọi hệ nếu lớp hiện tại không có.</summary>
-    private static Skill? FindAnySkill(int templateId, int level)
+    public static Skill? FindAnySkill(int templateId, int level)
     {
         var data = ServerData.Current;
         if (data is null)
@@ -540,6 +589,7 @@ public static class DiscipleService
             player.SortBag(index, false);
         }
         SaveDiscipleEquipment(disciple, body);
+        ApplyLiveEquipment(player, body);
         player.Service.SetItemBag();
         SendInfo(player);
     }
@@ -598,9 +648,25 @@ public static class DiscipleService
         player.ItemBag[bagIndex] = clone;
         body[index] = null;
         SaveDiscipleEquipment(disciple, body);
+        ApplyLiveEquipment(player, body);
         player.Service.SetItemBag();
         SendInfo(player);
         player.Service.LoadPoint();
+    }
+
+    private static void ApplyLiveEquipment(Player player, Item?[] body)
+    {
+        if (player.MyDisciple is not { IsDisciple: true } bot)
+        {
+            return;
+        }
+        bot.ItemBody = body;
+        bot.UpdateSkin();
+        bot.Info.SetInfo(body, ServerData.Current?.ItemOptionTemplates.Count ?? 0, bot);
+        if (bot.Zone is not null)
+        {
+            bot.BroadcastLoadBody();
+        }
     }
 
     private static void SaveDiscipleEquipment(DiscipleRecord disciple, Item?[] body)
@@ -665,30 +731,112 @@ public static class DiscipleService
     /// <summary>Đổi kỹ năng đệ tử theo vật phẩm (1: Kamejoko, 2: Thái Dương Hạ San, 3: Biến Hình).</summary>
     public static bool UpdateSkillFromItem(Player player, int index)
     {
-        DiscipleRecord? disciple = LoadDisciple(player.Id);
-        if (disciple is null)
+        Player? bot = player.MyDisciple ?? DiscipleBotService.EnsureLive(player);
+        if (bot is null)
         {
             player.Service.SendThongBao("Bạn chưa có đệ tử");
             return false;
         }
-        if (disciple.SkillOpened < index + 1)
+        if (bot.SkillOpened < index + 1)
         {
             player.Service.ServerMessage2("Đệ tử của bạn cần học kĩ năng trước khi sử dụng vật phẩm này");
             return false;
         }
-        int skillId = index switch
-        {
-            1 => 1,
-            2 => 6,
-            3 => 13,
-            _ => -1
-        };
-        if (skillId < 0 || !SetDiscipleSkill(player.Id, index, skillId))
+        if (!DiscipleBotService.UpdateSkillFromItem(bot, index))
         {
             return false;
         }
+        DiscipleBotService.Persist(player);
         player.Service.ServerMessage2("Bạn đã đổi skill thành công");
         return true;
+    }
+
+    /// <summary>Nâng cấp kỹ năng đệ tử theo vật phẩm 402/403/404/759 (khuôn mẫu typeOrder).</summary>
+    public static bool UpgradeSkillByItem(Player player, int slotNumber)
+    {
+        if (player is null || slotNumber < 1)
+        {
+            return false;
+        }
+        Player? bot = player.MyDisciple ?? DiscipleBotService.EnsureLive(player);
+        if (bot is null || bot.SkillOpened < slotNumber || bot.Skills is null)
+        {
+            return false;
+        }
+        int index = slotNumber - 1;
+        if (index >= bot.Skills.Count)
+        {
+            return false;
+        }
+        Skill skill = bot.Skills[index];
+        if (skill.Point >= 7)
+        {
+            player.Service.SendThongBao($"Kỹ năng cấp {slotNumber} đã đạt cấp tối đa");
+            return false;
+        }
+        int nextLevel = skill.Point + 1;
+        Skill? next = ServerData.Current?.FindSkill(bot.ClassId, skill.Template.Id, nextLevel)
+            ?? FindAnySkill(skill.Template.Id, nextLevel);
+        if (next is null)
+        {
+            return false;
+        }
+        Skill clone = next.Clone();
+        clone.LastTimeUseThisSkill = skill.LastTimeUseThisSkill;
+        clone.CoolDown = skill.CoolDown;
+        bot.Skills[index] = clone;
+        if (ReferenceEquals(bot.Select, skill))
+        {
+            bot.Select = clone;
+        }
+        DiscipleBotService.Persist(player);
+        return true;
+    }
+
+    /// <summary>Đổi đệ tử lấy đệ tử mới cùng hệ, giữ nguyên phẩm chất (khuôn mẫu Player.changeDisciple).</summary>
+    public static void ChangeDisciple(Player player)
+    {
+        if (player is null)
+        {
+            return;
+        }
+        if (HasDiscipleEquipment(player))
+        {
+            player.Service.DialogMessage("Hãy tháo trang bị của đệ tử");
+            return;
+        }
+        Player? bot = player.MyDisciple ?? DiscipleBotService.EnsureLive(player);
+        byte oldBonus;
+        if (bot is not null)
+        {
+            oldBonus = bot.PetBonus;
+        }
+        else
+        {
+            DiscipleRecord? record = LoadDisciple(player.Id);
+            if (record is null)
+            {
+                return;
+            }
+            oldBonus = record.Bonus;
+        }
+        DeleteDisciple(player);
+        CreateDisciple(player, 0, oldBonus);
+    }
+
+    /// <summary>Mở trứng Uub: xóa đệ tử Mabu cũ, tạo đệ tử Mabư mới và gửi PET_INFO loại 2.</summary>
+    public static void OpenUubEgg(Player player)
+    {
+        if (player is null)
+        {
+            return;
+        }
+        if (player.MyDisciple is not null || LoadDisciple(player.Id) is not null)
+        {
+            DeleteDisciple(player);
+        }
+        CreateDisciple(player, 2, 3);
+        player.Service.SendPetInfoType(2);
     }
 
     /// <summary>Đổi chiêu đệ tử ngẫu nhiên theo vật phẩm 2297..2299 (index 2..4).</summary>
@@ -703,6 +851,13 @@ public static class DiscipleService
         if (disciple.SkillOpened < index)
         {
             player.Service.SendThongBao("Đệ tử của bạn chưa mở khóa kĩ năng này");
+            return;
+        }
+        if (player.MyDisciple is { IsDisciple: true } live)
+        {
+            DiscipleBotService.ChangeSkillIndex(live, index);
+            DiscipleBotService.Persist(player);
+            SendInfo(player);
             return;
         }
         int random = Utils.Utils.NextInt(100);
@@ -771,7 +926,7 @@ public static class DiscipleService
         }
     }
 
-    private static List<(int Id, int Level, long LastTime)> ParseSkillEntries(string? json)
+    public static List<(int Id, int Level, long LastTime)> ParseSkillEntries(string? json)
     {
         var result = new List<(int Id, int Level, long LastTime)>();
         if (string.IsNullOrWhiteSpace(json))
@@ -813,6 +968,17 @@ public static class DiscipleService
     /// <summary>Kiểm tra đệ tử có đang mặc trang bị hay không.</summary>
     public static bool HasDiscipleEquipment(Player player)
     {
+        if (player.MyDisciple is { IsDisciple: true } live)
+        {
+            foreach (var item in live.ItemBody)
+            {
+                if (item is not null && !item.IsNull())
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
         var disciple = LoadDisciple(player.Id);
         if (disciple is null)
         {
@@ -833,6 +999,10 @@ public static class DiscipleService
     {
         try
         {
+            if (player.MyDisciple is not null)
+            {
+                DiscipleBotService.Detach(player, false);
+            }
             Database.Database.Execute(
                 "DELETE FROM nr_disciple WHERE id IN (@negativeId, @positiveId)",
                 Database.Database.Param("@negativeId", -player.Id),
@@ -849,29 +1019,45 @@ public static class DiscipleService
     }
 
     /// <summary>Tạo đệ tử Mabư sau khi trứng nở (tương đương Player.createDisciple type 2).</summary>
-    public static void CreateMabuDisciple(Player player) => CreateDisciple(player, 2);
+    public static void CreateMabuDisciple(Player player) => CreateDisciple(player, 2, 3);
 
     /// <summary>Tạo đệ tử mới từ NPC (type 0 ngẫu nhiên hệ, type 1/2 theo hệ của sư phụ).</summary>
     public static void CreateDisciple(Player player, byte type)
     {
+        int gender = type == 0 ? Utils.Utils.NextInt(0, 3) : player.Gender;
+        CreateDiscipleInternal(player, type, gender);
+    }
+
+    /// <summary>Tạo đệ tử với hành tinh chỉ định (hỗ trợ trứng Mabư gender 3).</summary>
+    public static void CreateDisciple(Player player, byte type, int gender)
+    {
+        if (type == 0)
+        {
+            gender = player.Gender;
+        }
+        else if (gender < 0)
+        {
+            gender = Utils.Utils.NextInt(0, 3);
+        }
+        CreateDiscipleInternal(player, type, gender);
+    }
+
+    private static void CreateDiscipleInternal(Player player, byte type, int gender)
+    {
         try
         {
+            if (player.MyDisciple is not null)
+            {
+                return;
+            }
             int serverId = DragonBallServer.Current?.Config?.Server?.Id ?? 1;
-            byte bonus;
-            if (type == 2)
+            byte bonus = type != 2 ? (byte)10 : (byte)20;
+            if (serverId == 2)
             {
-                bonus = serverId == 2 ? (byte)Utils.Utils.NextInt(0, 21) : (byte)20;
+                bonus = type == 2 ? (byte)Utils.Utils.NextInt(0, 21) : (byte)0;
             }
-            else if (serverId == 2)
-            {
-                bonus = (byte)Utils.Utils.NextInt(0, 21);
-            }
-            else
-            {
-                bonus = 0;
-            }
-            int gender = type == 0 ? Utils.Utils.NextInt(0, 3) : player.Gender;
-            var info = new PlayerInfo(gender)
+            int classId = gender == 3 ? player.ClassId : gender;
+            var info = new PlayerInfo(classId)
             {
                 Power = type switch
                 {
@@ -884,19 +1070,28 @@ public static class DiscipleService
             info.ApplyCharLevelPercent(powers);
             info.SetMaxStamina();
             info.Stamina = info.MaxStamina;
-            info.SetInfo(new Item?[15], ServerData.Current?.ItemOptionTemplates.Count ?? 0);
-            info.Recovery(PlayerInfo.All, 100);
 
             int skillOpened = 0;
             var skills = new List<(int TemplateId, int Level)>();
             var petSkills = GetPetSkills();
-            if (petSkills.Count > 0 && info.Power >= petSkills[0].PowerRequire && petSkills[0].Skills.Count > 0)
+            if (petSkills.Count > 0 && info.Power >= petSkills[0].PowerRequire)
             {
-                int templateId = petSkills[0].Skills[Utils.Utils.NextInt(petSkills[0].Skills.Count)];
+                int templateId;
+                if (type == 2)
+                {
+                    templateId = 1;
+                }
+                else
+                {
+                    int r = Utils.Utils.NextInt(100);
+                    templateId = r < 40 ? 1 : r < 70 ? 3 : 5;
+                }
                 skills.Add((templateId, 1));
-                skillOpened++;
+                skillOpened = 1;
             }
 
+            info.SetInfo(new Item?[15], ServerData.Current?.ItemOptionTemplates.Count ?? 0);
+            info.Recovery(PlayerInfo.All, 100);
             string infoJson = JsonSerializer.Serialize(info);
             string skillJson = JsonSerializer.Serialize(skills.Select(s => new
             {
@@ -905,7 +1100,7 @@ public static class DiscipleService
                 last_time_use = 0L
             }));
             int id = -player.Id;
-            byte planet = type == 2 ? (byte)3 : (byte)gender;
+            byte planet = (byte)gender;
             DeleteDisciple(player, false);
             Database.Database.Execute(
                 "INSERT INTO nr_disciple (id, name, item_body, skill, info, planet, status, skill_opened, type, bonus) " +
@@ -920,6 +1115,20 @@ public static class DiscipleService
                 Database.Database.Param("@skill_opened", skillOpened),
                 Database.Database.Param("@type", type),
                 Database.Database.Param("@bonus", bonus));
+
+            Player? bot = DiscipleBotService.EnsureLive(player);
+            if (bot is not null)
+            {
+                bot.DiscipleStatus = 0;
+                bot.UpdateSkin();
+                bot.Info.SetInfo(bot.ItemBody, ServerData.Current?.ItemOptionTemplates.Count ?? 0, bot);
+                DiscipleBotService.FollowMaster(player, bot);
+                if (player.Zone is not null)
+                {
+                    DiscipleBotService.EnterWithOwner(player, player.Zone);
+                }
+                DiscipleBotService.Persist(player);
+            }
             player.Service.SendPetInfoType(1);
             player.Service.SendChatById(id, "Sư phụ hãy nhận con làm đệ tử");
         }

@@ -77,6 +77,14 @@ public sealed partial class Player
     /// <summary>Mốc thời gian dùng giftcode gần nhất (mili-giây).</summary>
     public long LastTimeUseGiftCode { get; set; }
 
+    /// <summary>Mã nhân vật đang bị báo cáo cùng tên hiển thị tại thời điểm mở hộp thoại.</summary>
+    public int PlayerReportedId { get; set; } = -1;
+
+    public string PlayerReportedName { get; set; } = string.Empty;
+
+    /// <summary>Mã xác nhận hiện tại của hộp thoại báo cáo.</summary>
+    public string ReportCaptcha { get; set; } = string.Empty;
+
     /// <summary>Hành trang đã đầy hay chưa.</summary>
     public bool IsBagFull() => GetSlotNullInBag() == 0;
 

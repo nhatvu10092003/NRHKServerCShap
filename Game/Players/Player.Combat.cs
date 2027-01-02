@@ -1157,6 +1157,10 @@ public sealed partial class Player
     /// <summary>Đếm số vệ tinh cùng loại của bản thân/đồng bang trong bán kính ảnh hưởng.</summary>
     public int CheckEffectOfSatellite(int itemId)
     {
+        if (IsDisciple && Master is not null)
+        {
+            return Master.CheckEffectOfSatellite(itemId);
+        }
         int number = 0;
         var zone = Zone;
         if (zone is null)
@@ -1215,16 +1219,12 @@ public sealed partial class Player
     /// <summary>Điều kiện tấn công người chơi khác theo cờ PK (khuôn mẫu Player.isMeCanAttackOtherPlayer).</summary>
     public bool MeCanAttackOtherPlayer(Player target)
     {
-        if (target is null)
+        if (target is null || target.IsMiniDisciple)
         {
             return false;
         }
         var select = Select;
-        if (select is null || select.Point <= 0 || select.Id < 0 || select.Template.Type == 2)
-        {
-            return false;
-        }
-        if (IsBot && target.IsBot)
+        if (select is null || select.Template.Type == 2)
         {
             return false;
         }
@@ -1232,17 +1232,24 @@ public sealed partial class Player
         {
             return false;
         }
+        bool isLang = IsLangMap();
         bool pkAllowed = (TypePk == 3 && target.TypePk == 3)
             || TypePk == 5 || target.TypePk == 5
             || (TypePk == 1 && target.TypePk == 1)
             || (TypePk == 4 && target.TypePk == 4)
             || (TestCharId >= 0 && TestCharId == target.Id)
-            || (KillCharId >= 0 && KillCharId == target.Id)
-            || (target.KillCharId >= 0 && target.KillCharId == Id)
+            || (KillCharId >= 0 && KillCharId == target.Id && !isLang)
+            || (target.KillCharId >= 0 && target.KillCharId == Id && !isLang)
             || (Flag == 8 && target.Flag != 0)
             || (Flag != 0 && target.Flag == 8)
             || (Flag != target.Flag && Flag != 0 && target.Flag != 0);
         return pkAllowed && target.StatusMe != 14 && target.StatusMe != 5;
+    }
+
+    public bool IsLangMap()
+    {
+        int mapId = Zone?.MapId ?? MapId;
+        return mapId is 1 or 10 or 17 or 22 or 27 or 32 or 38 or 43 or 48 or 72;
     }
 
     public void SetTypePk(byte typePk)
@@ -1939,6 +1946,10 @@ public sealed partial class Player
             }
             StatusMe = 5;
             IsDeadFlag = true;
+            if (IsDisciple)
+            {
+                DiscipleDeadTime = JavaTime.CurrentTimeMillis();
+            }
             Info.Hp = 0;
             IsFreeze = false;
             IsSleep = false;

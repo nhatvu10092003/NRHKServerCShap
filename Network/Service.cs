@@ -611,11 +611,17 @@ public sealed partial class Service : IService
 
     public void PlayerLoadBody(Player player)
     {
-        using var ms = new Message(Command.PLAYER_LOAD_BODY);
+        using var ms = BuildPlayerLoadBodyMessage(player);
+        SendMessage(ms);
+    }
+
+    public static Message BuildPlayerLoadBodyMessage(Player player)
+    {
+        var ms = new Message(Command.PLAYER_LOAD_BODY);
         ms.Writer.WriteInt(player.Id);
         WriteCharInfo(ms.Writer, player);
         ms.Writer.Flush();
-        SendMessage(ms);
+        return ms;
     }
 
     public static void WriteCharInfo(FastDataOutputStream writer, Player player)

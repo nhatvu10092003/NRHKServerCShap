@@ -9,17 +9,29 @@
 //            quanh và lưu dữ liệu nhân vật.
 // ============================================================================
 
-using NgocRongHoanKy.Constants;
-using NgocRongHoanKy.Network;
-using NgocRongHoanKy.Server;
+using NgocRongHoanKy.Game.Extras;
 
 namespace NgocRongHoanKy.Game.Players;
 
 public sealed partial class Player
 {
+    /// <summary>Thực hiện hợp thể/tách hợp thể theo khuôn mẫu Player.fusion của máy chủ gốc.</summary>
+    public void Fusion(byte type)
+    {
+        if (IsBot || IsDisciple)
+        {
+            return;
+        }
+        if (type is 4 or 6 && MyDisciple is null)
+        {
+            return;
+        }
+        DiscipleBotService.Fusion(this, type);
+        SaveData();
+    }
+
     /// <summary>
-    /// Áp dụng trạng thái hợp thể do máy khách gửi lên. Không gửi lại gói FUSION
-    /// cho chính người gửi để tránh vòng lặp phản hồi từ máy khách.
+    /// Áp dụng yêu cầu hợp thể do máy khách gửi lên sau khi kiểm tra trạng thái hiện tại.
     /// </summary>
     public void ApplyFusionFromClient(byte fusion)
     {
@@ -27,38 +39,18 @@ public sealed partial class Player
         {
             return;
         }
-        if (fusion != 1 && fusion != 4 && fusion != 5 && fusion != 6)
+        if (fusion is not (1 or 4 or 5 or 6))
         {
             return;
         }
-        FusionType = fusion == 6 ? 6 : fusion >= 4 ? 4 : 1;
-        IsNhapThe = fusion != 1;
-        UpdateSkin();
-        Info.SetInfo(ItemBody, ServerData.Current?.ItemOptionTemplates.Count ?? 0, this);
-        Service.LoadPoint();
-        BroadcastFusion(fusion);
-        Service.UpdateBody(0, this);
-        SaveData();
-    }
-
-    private void BroadcastFusion(byte fusion)
-    {
-        var zone = Zone;
-        if (zone is null)
+        if (fusion is 4 or 6 && (IsNhapThe || MyDisciple is null))
         {
             return;
         }
-        using var ms = new Message(Command.FUSION);
-        ms.Writer.WriteByte(fusion);
-        ms.Writer.WriteInt(Id);
-        ms.Writer.Flush();
-        foreach (Player other in zone.Players.ToArray())
+        if (fusion == 1 && !IsNhapThe)
         {
-            if (other is null || ReferenceEquals(other, this))
-            {
-                continue;
-            }
-            other.Service.SendMessage(ms);
+            return;
         }
+        Fusion(fusion);
     }
 }

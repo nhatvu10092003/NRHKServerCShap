@@ -177,6 +177,7 @@ public sealed class GameDataRepository
                 existing.Part = resourceTemplate.Part;
                 existing.IsUpToUpFlag = resourceTemplate.IsUpToUpFlag;
                 existing.Require = resourceTemplate.Require;
+                existing.BuyGem = resourceTemplate.BuyGem;
                 existing.Head = resourceTemplate.Head;
                 existing.Body = resourceTemplate.Body;
                 existing.Leg = resourceTemplate.Leg;

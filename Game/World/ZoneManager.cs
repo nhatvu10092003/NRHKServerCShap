@@ -17,6 +17,8 @@ public sealed partial class Zone
     public TMap? Map { get; set; }
     public List<Players.Player> Players { get; } = new();
     public bool IsBarrackZone { get; set; }
+    public TreasureSession? Treasure { get; set; }
+    public bool IsTreasureZone => Treasure is not null;
 
     public Zone(int mapId, int zoneId)
     {

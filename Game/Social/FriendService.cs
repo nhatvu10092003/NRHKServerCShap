@@ -180,6 +180,7 @@ public static class FriendService
         player.Friends.Remove(friend);
         player.Service.SendFriendRemove(friendId);
         player.Service.SendThongBao($"Đã xóa thành công {friend.Name} ra khỏi danh sách bạn bè.");
+        BaiSuService.UnlinkIfPartner(player, friendId);
         player.SaveData();
     }
 

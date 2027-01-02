@@ -42,6 +42,7 @@ public sealed class TemplateResourceRepository
                 Part = unchecked((short)GetInt(element, "part")),
                 IsUpToUpFlag = GetInt(element, "is_up_to_up") != 0,
                 Require = GetLong(element, "power_require"),
+                BuyGem = GetInt(element, "gem", GetInt(element, "buyGem")),
                 Head = GetInt(element, "head", -1),
                 Body = GetInt(element, "body", -1),
                 Leg = GetInt(element, "leg", -1)

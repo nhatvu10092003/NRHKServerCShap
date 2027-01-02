@@ -35,7 +35,6 @@ public sealed class MabuEggState
 public static class MabuEggService
 {
     private const short MabuEggItemId = 50;
-    private const long DefaultTimeDone = 30000L;
 
     /// <summary>Tạo trứng mới cho nhân vật, gửi gói tin và lưu vào cơ sở dữ liệu.</summary>
     public static void Create(Player player)
@@ -43,7 +42,7 @@ public static class MabuEggService
         long currentTime = JavaTime.CurrentTimeMillis();
         var target = new DateTimeOffset(2025, 8, 2, 19, 0, 0, TimeSpan.FromHours(7));
         long timeUntilTarget = target.ToUnixTimeMilliseconds() - currentTime;
-        long timeDone = timeUntilTarget < 0 ? 10000L : Math.Max(DefaultTimeDone, timeUntilTarget);
+        long timeDone = timeUntilTarget < 0 ? 10000L : timeUntilTarget;
         player.MabuEgg = new MabuEggState
         {
             PlayerId = player.Id,
@@ -192,12 +191,16 @@ public static class MabuEggService
                 return;
             }
             player.TeleportToMap(player.Gender * 7, 100, 336);
-            if (DiscipleService.LoadDisciple(player.Id) is not null)
+            if (player.MyDisciple is not null || DiscipleService.LoadDisciple(player.Id) is not null)
             {
                 DiscipleService.DeleteDisciple(player);
             }
             DiscipleService.CreateMabuDisciple(player);
-            DiscipleService.SendInfo(player);
+            player.Service.SendPetInfoType(2);
+            if (player.MyDisciple is { IsDisciple: true } mabu)
+            {
+                DiscipleBotService.LeaveBotZone(mabu);
+            }
             player.MabuEgg = null;
         }
         catch (Exception ex)

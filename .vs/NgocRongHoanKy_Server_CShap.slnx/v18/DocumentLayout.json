@@ -3,6 +3,18 @@
   "WorkspaceRootPath": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{9FBE27B3-FF67-1BD0-334A-A49F696D3F6C}|..\\NROMapTool\\NROMapTool.csproj|d:\\nro\\nromaptool\\wwwroot\\admin\\app.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9FBE27B3-FF67-1BD0-334A-A49F696D3F6C}|..\\NROMapTool\\NROMapTool.csproj|d:\\nro\\nromaptool\\data\\mapworkspaces\\20270101-231839-1c39f6\\workspace.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9FBE27B3-FF67-1BD0-334A-A49F696D3F6C}|..\\NROMapTool\\NROMapTool.csproj|d:\\nro\\nromaptool\\views\\site\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9FBE27B3-FF67-1BD0-334A-A49F696D3F6C}|..\\NROMapTool\\NROMapTool.csproj|d:\\nro\\nromaptool\\wwwroot\\site\\site.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{9FBE27B3-FF67-1BD0-334A-A49F696D3F6C}|..\\NROMapTool\\NROMapTool.csproj|d:\\nro\\nromaptool\\workspace.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
@@ -11,9 +23,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|d:\\nro\\ngocronghoanky_server_cshap\\.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}",
       "RelativeMoniker": "D:0:0:{785584CA-EB80-003C-2165-5DC615C7D71E}|NgocRongHoanKy_Server_CShap.csproj|solutionrelative:.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9FBE27B3-FF67-1BD0-334A-A49F696D3F6C}|..\\NROMapTool\\NROMapTool.csproj|d:\\nro\\nromaptool\\wwwroot\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{9FBE27B3-FF67-1BD0-334A-A49F696D3F6C}|..\\NROMapTool\\NROMapTool.csproj|d:\\nro\\nromaptool\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
@@ -106,30 +115,73 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "index.html",
-              "DocumentMoniker": "D:\\NRO\\NROMapTool\\wwwroot\\index.html",
-              "RelativeDocumentMoniker": "..\\NROMapTool\\wwwroot\\index.html",
-              "ToolTip": "D:\\NRO\\NROMapTool\\wwwroot\\index.html",
-              "RelativeToolTip": "..\\NROMapTool\\wwwroot\\index.html",
-              "ViewState": "AgIAAIcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
-              "WhenOpened": "2027-01-01T12:18:41.465Z",
+              "DocumentIndex": 0,
+              "Title": "app.js",
+              "DocumentMoniker": "D:\\NRO\\NROMapTool\\wwwroot\\admin\\app.js",
+              "RelativeDocumentMoniker": "..\\NROMapTool\\wwwroot\\admin\\app.js",
+              "ToolTip": "D:\\NRO\\NROMapTool\\wwwroot\\admin\\app.js",
+              "RelativeToolTip": "..\\NROMapTool\\wwwroot\\admin\\app.js",
+              "ViewState": "AgIAAFoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2027-01-02T16:35:15.609Z",
+              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
+              "Title": "workspace.json",
+              "DocumentMoniker": "D:\\NRO\\NROMapTool\\Data\\MapWorkspaces\\20270101-231839-1c39f6\\workspace.json",
+              "RelativeDocumentMoniker": "..\\NROMapTool\\Data\\MapWorkspaces\\20270101-231839-1c39f6\\workspace.json",
+              "ToolTip": "D:\\NRO\\NROMapTool\\Data\\MapWorkspaces\\20270101-231839-1c39f6\\workspace.json",
+              "RelativeToolTip": "..\\NROMapTool\\Data\\MapWorkspaces\\20270101-231839-1c39f6\\workspace.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2027-01-02T16:34:58.888Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "index.html",
+              "DocumentMoniker": "D:\\NRO\\NROMapTool\\Views\\site\\index.html",
+              "RelativeDocumentMoniker": "..\\NROMapTool\\Views\\site\\index.html",
+              "ToolTip": "D:\\NRO\\NROMapTool\\Views\\site\\index.html",
+              "RelativeToolTip": "..\\NROMapTool\\Views\\site\\index.html",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
+              "WhenOpened": "2027-01-02T16:34:42.633Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "site.js",
+              "DocumentMoniker": "D:\\NRO\\NROMapTool\\wwwroot\\site\\site.js",
+              "RelativeDocumentMoniker": "..\\NROMapTool\\wwwroot\\site\\site.js",
+              "ToolTip": "D:\\NRO\\NROMapTool\\wwwroot\\site\\site.js",
+              "RelativeToolTip": "..\\NROMapTool\\wwwroot\\site\\site.js",
+              "ViewState": "AgIAAB8AAAAAAAAAAAAgwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2027-01-02T16:34:31.08Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
               "Title": "Workspace.cs",
               "DocumentMoniker": "D:\\NRO\\NROMapTool\\Workspace.cs",
               "RelativeDocumentMoniker": "..\\NROMapTool\\Workspace.cs",
               "ToolTip": "D:\\NRO\\NROMapTool\\Workspace.cs",
               "RelativeToolTip": "..\\NROMapTool\\Workspace.cs",
-              "ViewState": "AgIAAB0BAAAAAAAAAAAAwC8BAAAJAAAAAAAAAA==",
+              "ViewState": "AgIAADUBAAAAAAAAAAAAwEABAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2027-01-01T12:18:25.31Z",
               "EditorCaption": "",
@@ -137,7 +189,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 7,
               "Title": "Program.cs",
               "DocumentMoniker": "D:\\NRO\\NROMapTool\\Program.cs",
               "RelativeDocumentMoniker": "..\\NROMapTool\\Program.cs",
@@ -150,7 +202,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 8,
               "Title": "DatabaseAdmin.cs",
               "DocumentMoniker": "D:\\NRO\\NROMapTool\\DatabaseAdmin.cs",
               "RelativeDocumentMoniker": "..\\NROMapTool\\DatabaseAdmin.cs",
@@ -163,7 +215,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 5,
               "Title": "SqlDump.cs",
               "DocumentMoniker": "D:\\NRO\\NROMapTool\\SqlDump.cs",
               "RelativeDocumentMoniker": "..\\NROMapTool\\SqlDump.cs",
@@ -177,7 +229,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 11,
               "Title": "Program.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
@@ -190,7 +242,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 12,
               "Title": "README.md",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\README.md",
               "RelativeDocumentMoniker": "README.md",
@@ -203,7 +255,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 9,
               "Title": "Microsoft.Common.CurrentVersion.targets",
               "DocumentMoniker": "G:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
               "ToolTip": "G:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
@@ -214,7 +266,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 14,
               "Title": "BarrackService.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\World\\BarrackService.cs",
               "RelativeDocumentMoniker": "Game\\World\\BarrackService.cs",
@@ -227,7 +279,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 15,
               "Title": "TopRewardService.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\Rankings\\TopRewardService.cs",
               "RelativeDocumentMoniker": "Game\\Rankings\\TopRewardService.cs",
@@ -240,7 +292,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 16,
               "Title": "TopLoader.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\Rankings\\TopLoader.cs",
               "RelativeDocumentMoniker": "Game\\Rankings\\TopLoader.cs",
@@ -253,7 +305,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 17,
               "Title": "SchemaGuide.md",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Database\\SchemaGuide.md",
               "RelativeDocumentMoniker": "Database\\SchemaGuide.md",
@@ -266,7 +318,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 13,
               "Title": "MapBinary.cs",
               "DocumentMoniker": "D:\\NRO\\NROMapTool\\MapBinary.cs",
               "RelativeDocumentMoniker": "..\\NROMapTool\\MapBinary.cs",
@@ -279,7 +331,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 10,
               "Title": "NROMapTool",
               "DocumentMoniker": "D:\\NRO\\NROMapTool\\NROMapTool.csproj",
               "RelativeDocumentMoniker": "..\\NROMapTool\\NROMapTool.csproj",
@@ -292,7 +344,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 18,
               "Title": "Session.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\Session.cs",
               "RelativeDocumentMoniker": "Network\\Session.cs",
@@ -305,7 +357,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 6,
               "Title": ".gitignore",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\.gitignore",
               "RelativeDocumentMoniker": ".gitignore",
@@ -318,7 +370,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 19,
               "Title": "Service.Social.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\Service.Social.cs",
               "RelativeDocumentMoniker": "Network\\Service.Social.cs",
@@ -331,7 +383,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 20,
               "Title": "Service.World.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\Service.World.cs",
               "RelativeDocumentMoniker": "Network\\Service.World.cs",
@@ -344,7 +396,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 21,
               "Title": "MobRuntime.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\World\\MobRuntime.cs",
               "RelativeDocumentMoniker": "Game\\World\\MobRuntime.cs",
@@ -357,7 +409,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
+              "DocumentIndex": 22,
               "Title": "WorldModels.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\World\\WorldModels.cs",
               "RelativeDocumentMoniker": "Game\\World\\WorldModels.cs",
@@ -370,7 +422,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 23,
               "Title": "BlackDragonBallExpansion.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\World\\BlackDragonBallExpansion.cs",
               "RelativeDocumentMoniker": "Game\\World\\BlackDragonBallExpansion.cs",
@@ -383,7 +435,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 21,
+              "DocumentIndex": 24,
               "Title": "server-20261222.log",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Logs\\server-20261222.log",
               "RelativeDocumentMoniker": "Logs\\server-20261222.log",
@@ -396,7 +448,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
+              "DocumentIndex": 25,
               "Title": "MessageHandler.World.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\MessageHandler.World.cs",
               "RelativeDocumentMoniker": "Network\\MessageHandler.World.cs",
@@ -409,7 +461,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 23,
+              "DocumentIndex": 26,
               "Title": "TradeService.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Game\\Social\\TradeService.cs",
               "RelativeDocumentMoniker": "Game\\Social\\TradeService.cs",
@@ -422,7 +474,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 24,
+              "DocumentIndex": 27,
               "Title": "MessageHandler.Dragon.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Network\\MessageHandler.Dragon.cs",
               "RelativeDocumentMoniker": "Network\\MessageHandler.Dragon.cs",
@@ -435,7 +487,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 25,
+              "DocumentIndex": 28,
               "Title": "ServerData.cs",
               "DocumentMoniker": "D:\\NRO\\NgocRongHoanKy_Server_CShap\\Server\\ServerData.cs",
               "RelativeDocumentMoniker": "Server\\ServerData.cs",

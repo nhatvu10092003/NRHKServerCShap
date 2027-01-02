@@ -28,6 +28,7 @@ public sealed class ItemTemplate
     public byte Level { get; set; }
     public long Require { get; set; }
     public int ResalePrice { get; set; } = -1;
+    public int BuyGem { get; set; }
     public short IconId { get; set; }
     public short Part { get; set; }
     public bool IsUpToUpFlag { get; set; }

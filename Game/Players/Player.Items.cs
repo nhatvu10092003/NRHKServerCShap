@@ -729,23 +729,26 @@ public sealed partial class Player
     /// <summary>Cập nhật lại ngoại hình từ trang bị đang mặc, biến hình và trạng thái nhập thế.</summary>
     public void UpdateSkin()
     {
-        if (HeadDefault > 0)
+        Bag = TaskMain is not null && TaskMain.Id == 3 && TaskMain.Index == 2
+            ? (short)ClanImageNames.DUA_BE_51
+            : (short)-1;
+        UpdateBag();
+        ApplyDefaultPart();
+        bool isMabuPet = IsDisciple && TypeDisciple == 2;
+        var bodyItem = ItemBody is not null && ItemBody.Length > 0 ? ItemBody[0] : null;
+        var legItem = ItemBody is not null && ItemBody.Length > 1 ? ItemBody[1] : null;
+        if (!isMabuPet)
         {
-            Head = HeadDefault;
+            if (bodyItem is not null)
+            {
+                Body = bodyItem.Template.Part;
+            }
+            if (legItem is not null)
+            {
+                Leg = legItem.Template.Part;
+            }
         }
-        Body = Gender == 1 ? (short)59 : (short)57;
-        Leg = Gender == 1 ? (short)60 : (short)58;
-        var bodyItem = ItemBody.Length > 0 ? ItemBody[0] : null;
-        if (bodyItem?.Template is not null && bodyItem.Template.Part >= 0)
-        {
-            Body = bodyItem.Template.Part;
-        }
-        var legItem = ItemBody.Length > 1 ? ItemBody[1] : null;
-        if (legItem?.Template is not null && legItem.Template.Part >= 0)
-        {
-            Leg = legItem.Template.Part;
-        }
-        var headItem = ItemBody.Length > 5 ? ItemBody[5] : null;
+        var headItem = ItemBody is not null && ItemBody.Length > 5 ? ItemBody[5] : null;
         if (IsStone)
         {
             Head = 454;
@@ -873,6 +876,63 @@ public sealed partial class Player
                 };
             }
         }
+    }
+
+    /// <summary>Đặt bộ phận mặc định theo hệ, cấp sức mạnh và loại đệ tử (khuôn mẫu setDefaultPart).</summary>
+    private void ApplyDefaultPart()
+    {
+        if (IsDisciple)
+        {
+            if (TypeDisciple == 2)
+            {
+                Head = 421;
+                Body = 422;
+                Leg = 423;
+                return;
+            }
+            if (TypeDisciple == 1)
+            {
+                Head = 297;
+                Body = 298;
+                Leg = 299;
+                return;
+            }
+            if (Info.Power < 1_500_000L)
+            {
+                switch (Gender)
+                {
+                    case 0:
+                        Head = 285;
+                        Body = 286;
+                        Leg = 287;
+                        break;
+                    case 1:
+                        Head = 288;
+                        Body = 289;
+                        Leg = 290;
+                        break;
+                    case 2:
+                        Head = 282;
+                        Body = 283;
+                        Leg = 284;
+                        break;
+                }
+                return;
+            }
+            Head = Gender switch
+            {
+                0 => 304,
+                1 => 305,
+                2 => 303,
+                _ => Head
+            };
+        }
+        else if (HeadDefault > 0)
+        {
+            Head = HeadDefault;
+        }
+        Body = Gender == 1 ? (short)59 : (short)57;
+        Leg = Gender == 1 ? (short)60 : (short)58;
     }
 
     /// <summary>Gửi lại thông tin nhân vật cho những người chơi cùng khu vực.</summary>

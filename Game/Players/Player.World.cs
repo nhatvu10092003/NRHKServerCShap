@@ -383,8 +383,8 @@ public sealed partial class Player
             }
             if (map.IsBarrack() || map.IsTreasure())
             {
-                // Doanh trại / kho báu: chỉ đi tiếp khi đã hạ hết quái (khuôn mẫu Player.requestChangeMap)
-                if (zone.HasAliveMob())
+                // Doanh trại / kho báu: chỉ đi tiếp khi đã hạ hết quái và boss (khuôn mẫu Player.requestChangeMap)
+                if (zone.HasAliveMob() || zone.HasBoss())
                 {
                     var back2 = nextMap.GetWaypointByNextId(map.MapId);
                     if (back2 is not null)
@@ -416,6 +416,12 @@ public sealed partial class Player
                 }
                 if (nextMap.IsTreasure())
                 {
+                    if (TreasureService.TryGetChangeMapZone(zone, nextMap.MapId, out Zone? treasureZone)
+                        && treasureZone is not null)
+                    {
+                        TeleportToMap(nextMap.MapId, way.X, way.Y, treasureZone.ZoneId);
+                        return;
+                    }
                     GoHome();
                     return;
                 }
@@ -764,6 +770,7 @@ public sealed partial class Player
             }
             LastTimeMove = JavaTime.CurrentTimeMillis();
             MiniDiscipleService.MoveOnOwnerMove(this);
+            DiscipleBotService.OnOwnerMove(this);
             Service.PlayerMove(this);
             int width = map.Width;
             int height = map.Height;
@@ -1111,6 +1118,27 @@ public sealed partial class Player
             int mapId = TransportToMap;
             TransportToMap = -1;
             TransportMaxTime = 0;
+            var map = ServerData.Current?.GetMap(mapId);
+            if (map is null)
+            {
+                Teleport = 0;
+                return;
+            }
+            if (map.IsTreasure())
+            {
+                var treasure = ClanRef?.Treasure;
+                if (treasure is not null && treasure.Running)
+                {
+                    short landY = map.CollisionLand(100, 0);
+                    TeleportToMap(mapId, 100, landY);
+                }
+                else
+                {
+                    GoHome();
+                }
+                Teleport = 0;
+                return;
+            }
             TeleportToMap(mapId, 100, 0);
             Teleport = 0;
         }
@@ -1231,6 +1259,36 @@ public sealed partial class Player
         }
     }
 
+    /// <summary>Bắt đầu hành trình vận chuyển tới bản đồ đích (khuôn mẫu Player.transport).</summary>
+    public void Transport(int mapId, byte type, int time)
+    {
+        if (type == 0)
+        {
+            if (ShipData == 1)
+            {
+                Teleport = 3;
+                Info.Recovery(PlayerInfo.All, 100);
+            }
+            else
+            {
+                Teleport = 1;
+            }
+            if (Zone is not null)
+            {
+                Zone.BroadcastToZone(() => Service.BuildTeleportMessage(Id, Teleport));
+            }
+        }
+        TransportMaxTime = time;
+        TransportToMap = mapId;
+        LastEnterMap = JavaTime.CurrentTimeMillis();
+        var zone = Zone;
+        if (zone is not null)
+        {
+            LeaveZoneRuntime(zone, clearMap: false);
+        }
+        Service.Transport((short)time, type);
+    }
+
     /// <summary>Dịch chuyển tới bản đồ chỉ định, giữ hiệu ứng dịch chuyển (khuôn mẫu Player.teleport).</summary>
     public void TeleportToMap(int mapId, short x, short y = 0, int zoneId = -1)
     {
@@ -1281,6 +1339,10 @@ public sealed partial class Player
     /// <summary>Chọn khu vực đích: khu chỉ định hoặc khu ít người nhất (khuôn mẫu TMap.getZoneID).</summary>
     private Zone? ResolveZone(TMap map, int zoneId)
     {
+        if (map.IsTreasure())
+        {
+            return TreasureService.ResolveZone(map, this);
+        }
         if (map.IsBlackDragonBall())
         {
             return BlackDragonBallExpansion.ResolveZone(map, zoneId, LastZoneId);
@@ -1320,9 +1382,10 @@ public sealed partial class Player
     }
 
     /// <summary>Rời khu vực hiện tại: gỡ nhân vật, dọn cảnh và thông báo cho người còn lại.</summary>
-    private void LeaveZoneRuntime(Zone zone)
+    private void LeaveZoneRuntime(Zone zone, bool clearMap = true)
     {
         MiniDiscipleService.Detach(this);
+        DiscipleBotService.LeaveWithOwner(this);
         BossManager.OnPlayerLeaveMap(this);
         DuelService.ResolveOnLeave(this);
         if (MobMe is not null)
@@ -1334,8 +1397,15 @@ public sealed partial class Player
         ReleaseAllEffects();
         ClearAmbientEffect();
         zone.RuntimeRemovePlayer(this);
+        if (zone.IsTreasureZone)
+        {
+            TreasureService.OnLeaveZone(this, zone);
+        }
         ResetCombineState();
-        Service.ClearMap();
+        if (clearMap)
+        {
+            Service.ClearMap();
+        }
     }
 
     /// <summary>Vào khu vực: cập nhật vị trí, thêm nhân vật và gửi thông tin bản đồ (khuôn mẫu Zone.enter).</summary>
@@ -1360,7 +1430,15 @@ public sealed partial class Player
             Info.Hp = Math.Min(Info.HpFull, 100);
         }
         zone.RuntimeAddPlayer(this);
+        if (IsHuman)
+        {
+            DiscipleBotService.EnterWithOwner(this, zone);
+        }
         Service.MapChange();
+        if (zone.IsTreasureZone)
+        {
+            TreasureService.OnEnterZone(this, zone);
+        }
         bool wasCold = IsCold;
         bool nowCold = map.IsCold();
         IsCold = nowCold;

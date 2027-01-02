@@ -126,37 +126,94 @@ public static partial class ItemUseService
             case 2299:
             {
                 int skillIndex = item.Id - 2295;
-                DiscipleRecord? disciple = DiscipleService.LoadDisciple(player.Id);
-                if (disciple is null)
+                Player? bot = player.MyDisciple ?? DiscipleBotService.EnsureLive(player);
+                if (bot is null)
                 {
                     player.Service.SendThongBao("Bạn chưa có đệ tử");
                     break;
                 }
-                if (disciple.SkillOpened < skillIndex)
+                if (bot.SkillOpened < skillIndex)
                 {
                     player.Service.SendThongBao("Đệ tử của bạn chưa mở khóa kĩ năng này");
                     break;
                 }
                 player.RemoveItem(item.IndexUI, 1);
-                DiscipleService.ChangeSkillIndex(player, skillIndex);
+                DiscipleBotService.ChangeSkillIndex(bot, skillIndex);
+                DiscipleBotService.Persist(player);
                 break;
             }
             case 402:
             case 403:
             case 404:
             case 759:
-                player.Service.SendThongBao("Bạn chưa có đệ tử");
+            {
+                int slot = item.Id switch
+                {
+                    402 => 1,
+                    403 => 2,
+                    404 => 3,
+                    _ => 4
+                };
+                if (DiscipleService.UpgradeSkillByItem(player, slot))
+                {
+                    player.RemoveItem(item.IndexUI, 1);
+                    player.Service.SendChatById(-player.Id, "Cảm ơn sư phụ");
+                }
                 break;
+            }
 
             case 401:
-                player.Service.SendThongBao("Không thể thực hiện");
+            {
+                Player? bot = player.MyDisciple ?? DiscipleBotService.EnsureLive(player);
+                if (bot is null || player.IsNhapThe || bot.IsDead())
+                {
+                    player.Service.SendThongBao("Không thể thực hiện");
+                    break;
+                }
+                DiscipleService.ChangeDisciple(player);
+                player.RemoveItem(item.IndexUI, 1);
                 break;
+            }
 
             case 454:
             case 921:
             case 2379:
-                player.Service.SendThongBao("Bạn cần phải có đệ tử");
+            {
+                int porataType = item.Id == 454 ? 0 : item.Id == 921 ? 1 : 2;
+                Player? bot = player.MyDisciple ?? DiscipleBotService.EnsureLive(player);
+                if (bot is null)
+                {
+                    player.Service.SendThongBao("Bạn cần phải có đệ tử");
+                    break;
+                }
+                if (player.Zone?.Map?.IsDauTruong() == true || bot.IsDead())
+                {
+                    player.Service.SendThongBao("Không thể thực hiện");
+                    break;
+                }
+                long now = Utils.JavaTime.CurrentTimeMillis();
+                long time = now - player.LastTimeUsePorata;
+                if (time < 10000 && !player.IsNhapThe)
+                {
+                    int seconds = (int)((10000 - time) / 1000);
+                    player.Service.SendThongBao($"Vui lòng đợi {Utils.Utils.TimeAgo(seconds)} nữa");
+                    break;
+                }
+                if (!player.IsNhapThe)
+                {
+                    player.TypePorata = porataType;
+                    player.Fusion(6);
+                }
+                else if (player.FusionType == 6 && player.TypePorata == porataType)
+                {
+                    player.Fusion(1);
+                }
+                else
+                {
+                    player.Service.SendThongBao("Không thể thực hiện");
+                }
                 break;
+            }
 
             case 2098:
                 UseTangThoiGianGiapTapLuyen(player, item);
@@ -353,8 +410,33 @@ public static partial class ItemUseService
             }
 
             case 2197:
-                player.Service.ServerMessage2("Bạn cần phải có đệ tử trước tiên");
+            {
+                Player? bot = player.MyDisciple ?? DiscipleBotService.EnsureLive(player);
+                if (bot is not null && DiscipleService.HasDiscipleEquipment(player))
+                {
+                    player.Service.ServerMessage2("Hãy tháo hết trang bị của đệ tử xuống để sử dụng vật phẩm này");
+                    break;
+                }
+                if (bot is null)
+                {
+                    player.Service.ServerMessage2("Bạn cần phải có đệ tử trước tiên");
+                    break;
+                }
+                if (bot.TypeDisciple != 1 && bot.TypeDisciple != 2)
+                {
+                    player.Service.DialogMessage("Bạn cần phải có đệ tử Mabu trước tiên");
+                    break;
+                }
+                int eggIndex = player.GetIndexBagById(2197);
+                if (eggIndex == -1)
+                {
+                    player.Service.ServerMessage2("Bạn không có trứng trong hành trang");
+                    break;
+                }
+                player.RemoveItem(eggIndex, 1);
+                DiscipleService.OpenUubEgg(player);
                 break;
+            }
 
             case ItemNames.QUA_TRUNG:
                 if (player.MabuEgg is not null)

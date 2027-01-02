@@ -10,6 +10,7 @@
 
 using NgocRongHoanKy.Constants;
 using NgocRongHoanKy.Game.Events;
+using NgocRongHoanKy.Game.Extras;
 using NgocRongHoanKy.Game.Minigames;
 using NgocRongHoanKy.Game.Players;
 using NgocRongHoanKy.Game.Skills;
@@ -397,6 +398,11 @@ public static partial class ItemUseService
             player.Info.Recovery(PlayerInfo.All, (long)recovery);
             player.Service.LoadHP();
             player.Service.LoadMP();
+            DiscipleBotService.BroadcastPlayerLoadHP(player, 1);
+            if (player.MyDisciple is { IsDisciple: true } bot && !bot.IsDead())
+            {
+                DiscipleBotService.HealFromMasterPotion(player, recovery, item);
+            }
             player.RemoveItem(item.IndexUI, 1);
         }
     }
