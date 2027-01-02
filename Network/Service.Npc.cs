@@ -60,7 +60,7 @@ public sealed partial class Service
         var writer = message.Writer;
         writer.WriteShort((short)state.Id);
         writer.WriteByte((byte)state.Index);
-        writer.WriteUTF(template?.Name ?? string.Empty);
+        writer.WriteUTF(TaskService.GetName(template, gender));
         writer.WriteUTF(TaskService.GetDetail(template, gender));
         string[] subNames = TaskService.GetSubNames(template, gender);
         int[] npcs = TaskService.GetNpcs(template, gender);

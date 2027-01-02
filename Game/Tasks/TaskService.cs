@@ -202,6 +202,36 @@ public static class TaskService
         return null;
     }
 
+    public static string GetName(TaskTemplate? template, int gender)
+    {
+        return TransformTaskText(template?.Name ?? string.Empty, gender);
+    }
+
+    private static string TransformTaskText(string text, int gender)
+    {
+        int g = Math.Clamp(gender, 0, 2);
+        string Planet(string earth, string namek, string vegeta) => g switch
+        {
+            0 => earth,
+            1 => namek,
+            _ => vegeta
+        };
+
+        return (text ?? string.Empty)
+            .Replace("%10", Planet("Quy Lão Kame", "Trưởng lão Guru", "Vua Vegeta"), StringComparison.Ordinal)
+            .Replace("%11", Planet("Đảo Kamê", "Đảo Guru", "Vách núi đen"), StringComparison.Ordinal)
+            .Replace("%12", Planet("ốc mượn hồn", "ốc sên", "heo Xayda mẹ"), StringComparison.Ordinal)
+            .Replace("%1", Planet("Làng Aru", "Làng Mori", "Làng Kakarot"), StringComparison.Ordinal)
+            .Replace("%2", Planet("Ông Gôhan", "Ông Moori", "Ông Paragus"), StringComparison.Ordinal)
+            .Replace("%3", Planet("Đồi hoa cúc", "Đồi nấm tím", "Đồi hoang"), StringComparison.Ordinal)
+            .Replace("%4", Planet("khủng long", "lợn lòi", "quỷ đất"), StringComparison.Ordinal)
+            .Replace("%5", Planet("Vách núi Aru", "Vách núi Moori", "Vách núi Kakarot"), StringComparison.Ordinal)
+            .Replace("%6", Planet("Thung lũng tre", "Thị trấn Moori", "Làng Plane"), StringComparison.Ordinal)
+            .Replace("%7", Planet("Dr. Brief", "Cargo", "Cui"), StringComparison.Ordinal)
+            .Replace("%8", Planet("Bunma", "Dende", "Appule"), StringComparison.Ordinal)
+            .Replace("%9", Planet("thằn lằn bay", "phi long", "quỷ bay"), StringComparison.Ordinal);
+    }
+
     /// <summary>Lấy chi tiết nhiệm vụ theo hành tinh (hỗ trợ cả chuỗi JSON mảng).</summary>
     public static string GetDetail(TaskTemplate? template, int gender)
     {
@@ -225,6 +255,7 @@ public static class TaskService
                 // Giữ nguyên nội dung gốc nếu không phải mảng JSON hợp lệ
             }
         }
+        detail = TransformTaskText(detail, gender);
         if (template.RewardPower > 0)
         {
             detail += $"\nThưởng {Utils.Utils.FormatNumber(template.RewardPower)} sức mạnh";
@@ -254,7 +285,13 @@ public static class TaskService
         {
             return Array.Empty<string>();
         }
-        return template.SubNames ?? Array.Empty<string>();
+        string[] source = template.SubNames ?? Array.Empty<string>();
+        string[] result = new string[source.Length];
+        for (int i = 0; i < source.Length; i++)
+        {
+            result[i] = TransformTaskText(source[i] ?? string.Empty, gender);
+        }
+        return result;
     }
 
     public static int[] GetNpcs(TaskTemplate? template, int gender)
@@ -361,15 +398,26 @@ public static class TaskService
         {
             return Array.Empty<string>();
         }
+        string[] selected;
         if (gender >= 0 && gender < contents.Length && contents[gender].Length > 0)
         {
-            return contents[gender];
+            selected = contents[gender];
         }
-        if (contents.Length == 1)
+        else if (contents.Length == 1)
         {
-            return contents[0];
+            selected = contents[0];
         }
-        return Array.Empty<string>();
+        else
+        {
+            return Array.Empty<string>();
+        }
+
+        string[] result = new string[selected.Length];
+        for (int i = 0; i < selected.Length; i++)
+        {
+            result[i] = TransformTaskText(selected[i] ?? string.Empty, gender);
+        }
+        return result;
     }
 
     public static int[] GetCounts(TaskTemplate? template, int gender)

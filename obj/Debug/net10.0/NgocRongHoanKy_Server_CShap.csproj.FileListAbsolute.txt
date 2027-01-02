@@ -332,3 +332,15 @@ D:\NRO\_buildcheck_panel_spin_server\NgocRongHoanKy.Server.runtimeconfig.json
 D:\NRO\_buildcheck_panel_spin_server\NgocRongHoanKy.Server.runtimeconfig.dev.json
 D:\NRO\_buildcheck_panel_spin_server\NgocRongHoanKy.Server.dll
 D:\NRO\_buildcheck_panel_spin_server\NgocRongHoanKy.Server.pdb
+D:\NRO\_buildcheck_taskplanet\Config\database.json
+D:\NRO\_buildcheck_taskplanet\Config\game.json
+D:\NRO\_buildcheck_taskplanet\Config\rates.ini
+D:\NRO\_buildcheck_taskplanet\Config\rates.json
+D:\NRO\_buildcheck_taskplanet\Config\security.json
+D:\NRO\_buildcheck_taskplanet\Config\server.json
+D:\NRO\_buildcheck_taskplanet\Config\telegram.json
+D:\NRO\_buildcheck_taskplanet\NgocRongHoanKy.Server.deps.json
+D:\NRO\_buildcheck_taskplanet\NgocRongHoanKy.Server.runtimeconfig.json
+D:\NRO\_buildcheck_taskplanet\NgocRongHoanKy.Server.runtimeconfig.dev.json
+D:\NRO\_buildcheck_taskplanet\NgocRongHoanKy.Server.dll
+D:\NRO\_buildcheck_taskplanet\NgocRongHoanKy.Server.pdb
